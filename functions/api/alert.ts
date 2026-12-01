@@ -16,7 +16,7 @@ export const onRequestOptions = async () => {
   return new Response(null, {
     status: 204,
     headers: {
-      "Access-Control-Allow-Origin": "https://saga-bus.midnight480.com",
+      "Access-Control-Allow-Origin": "https://bus.saga-city.link",
       "Access-Control-Allow-Methods": "GET, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Max-Age": "600",
@@ -53,7 +53,7 @@ export const onRequestGet = async (ctx: any) => {
             status: 502,
             headers: {
               "Content-Type": "text/plain; charset=utf-8",
-              "Access-Control-Allow-Origin": "https://saga-bus.midnight480.com",
+              "Access-Control-Allow-Origin": "https://bus.saga-city.link",
               "Vary": "Origin",
             }
           }
@@ -66,7 +66,7 @@ export const onRequestGet = async (ctx: any) => {
         headers: {
           "Content-Type": "application/x-protobuf",
           "Cache-Control": "public, max-age=30, s-maxage=30",
-          "Access-Control-Allow-Origin": "https://saga-bus.midnight480.com",
+          "Access-Control-Allow-Origin": "https://bus.saga-city.link",
           "Vary": "Origin",
         },
       });
@@ -85,7 +85,7 @@ export const onRequestGet = async (ctx: any) => {
         status: 502,
         headers: {
           "Content-Type": "text/plain; charset=utf-8",
-          "Access-Control-Allow-Origin": "https://saga-bus.midnight480.com",
+          "Access-Control-Allow-Origin": "https://bus.saga-city.link",
           "Vary": "Origin",
         }
       }

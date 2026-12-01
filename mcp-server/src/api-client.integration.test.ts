@@ -17,7 +17,7 @@ describe('ApiClient Integration', () => {
     it('should use environment variable or default URL', () => {
       // シングルトンインスタンスが正しく初期化されていることを確認
       // 実際のURLは環境変数API_BASE_URLまたはデフォルト値
-      const expectedUrl = process.env.API_BASE_URL || 'https://saga-bus.midnight480.com/api';
+      const expectedUrl = process.env.API_BASE_URL || 'https://bus.saga-city.link/api';
       
       // apiClientが正しく動作することを確認（URLは内部プロパティなので直接確認できない）
       expect(apiClient).toBeDefined();
@@ -27,7 +27,7 @@ describe('ApiClient Integration', () => {
         expect(process.env.API_BASE_URL).toBe(expectedUrl);
       } else {
         // デフォルトURLが使用されることを確認
-        expect(expectedUrl).toBe('https://saga-bus.midnight480.com/api');
+        expect(expectedUrl).toBe('https://bus.saga-city.link/api');
       }
     });
   });

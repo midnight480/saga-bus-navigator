@@ -185,7 +185,7 @@ Cloudflare Pagesは自動的にHTTPS対応し、HTTP → HTTPSの自動リダイ
 
 ### 6. CORS対策
 
-- CSVファイルは同一オリジン（saga-bus.midnight480.com）から読み込み
+- CSVファイルは同一オリジン（bus.saga-city.link）から読み込み
 - 外部API（NTP、祝日カレンダー）は読み取り専用で使用
 
 ### 7. 依存関係の脆弱性チェック

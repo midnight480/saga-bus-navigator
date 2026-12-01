@@ -65,7 +65,7 @@ Build output directory: /
 - `https://saga-bus-navigator.pages.dev`
 
 ### カスタムドメイン（設定後）
-- `https://saga-bus.midnight480.com`
+- `https://bus.saga-city.link`
 
 ## ✅ デプロイ後の確認項目
 

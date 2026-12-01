@@ -4,7 +4,7 @@
 
 - GitHubリポジトリが作成されていること
 - Cloudflareアカウントが作成されていること
-- カスタムドメイン `saga-bus.midnight480.com` の準備ができていること
+- カスタムドメイン `bus.saga-city.link` の準備ができていること
 
 ## デプロイ手順
 
@@ -47,13 +47,13 @@
 
 1. デプロイ完了後、プロジェクトの「Custom domains」タブを開く
 2. 「Set up a custom domain」をクリック
-3. ドメイン名 `saga-bus.midnight480.com` を入力
+3. ドメイン名 `bus.saga-city.link` を入力
 4. 「Continue」をクリック
 5. DNS設定の指示に従う：
    - Cloudflareで管理している場合：自動的にDNSレコードが追加されます
    - 外部DNSの場合：CNAMEレコードを追加
      ```
-     saga-bus.midnight480.com CNAME <your-project>.pages.dev
+     bus.saga-city.link CNAME <your-project>.pages.dev
      ```
 6. DNS伝播を待つ（最大24時間、通常は数分）
 
@@ -67,7 +67,7 @@
 デプロイ完了後、以下の項目を確認：
 
 #### 基本動作確認
-- [ ] `https://saga-bus.midnight480.com` にアクセスできる
+- [ ] `https://bus.saga-city.link` にアクセスできる
 - [ ] HTTPSが有効になっている
 - [ ] ページが正しく表示される
 - [ ] データ読み込みが完了する（3秒以内）

@@ -4,6 +4,6 @@ services:
   mcp-server:
     image: midnight480/saga-bus-mcp-server:latest
     environment:
-      - API_BASE_URL=${API_BASE_URL:-https://saga-bus.midnight480.com/api}
+      - API_BASE_URL=${API_BASE_URL:-https://bus.saga-city.link/api}
     stdin_open: true
     tty: true

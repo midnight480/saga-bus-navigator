@@ -4,7 +4,7 @@
 
 ## 📋 確認環境
 
-- **本番URL**: https://saga-bus.midnight480.com
+- **本番URL**: https://bus.saga-city.link
 - **一時URL**: https://saga-bus-navigator.pages.dev
 - **確認日時**: _______________
 - **確認者**: _______________
@@ -21,7 +21,7 @@
 
 **確認方法**:
 ```
-1. ブラウザで https://saga-bus.midnight480.com にアクセス
+1. ブラウザで https://bus.saga-city.link にアクセス
 2. ページが正しく表示されることを確認
 3. 開発者ツールのコンソールでエラーがないことを確認
 ```

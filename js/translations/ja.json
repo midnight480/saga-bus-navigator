@@ -89,7 +89,7 @@
     "overview_title": "佐賀バスナビ API",
     "overview_desc": "佐賀バスナビでは、外部アプリケーションから利用可能なREST APIを提供しています。バス停情報、時刻表、経路検索機能をプログラマティックに利用できます。",
     "base_url_title": "ベースURL",
-    "base_url": "https://saga-bus.midnight480.com/api",
+    "base_url": "https://bus.saga-city.link/api",
     "authentication_title": "認証",
     "authentication_desc": "現在、APIの利用に認証は不要です。全てのエンドポイントは自由にアクセスできます。",
     "response_format_title": "レスポンス形式",

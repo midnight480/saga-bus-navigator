@@ -157,7 +157,7 @@ describe('ApiClient', () => {
 
     it('should create client with default URL', () => {
       const defaultClient = new ApiClient({
-        baseUrl: 'https://saga-bus.midnight480.com/api'
+        baseUrl: 'https://bus.saga-city.link/api'
       });
       
       expect(defaultClient).toBeDefined();

@@ -71,7 +71,7 @@
 
 7. **カスタムドメイン設定**
    - Custom domains → Set up a custom domain
-   - ドメイン: `saga-bus.midnight480.com`
+   - ドメイン: `bus.saga-city.link`
 
 8. **動作確認**
    - [POST_DEPLOYMENT_VERIFICATION.md](POST_DEPLOYMENT_VERIFICATION.md) の手順に従う

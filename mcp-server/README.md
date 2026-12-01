@@ -111,7 +111,7 @@ Claude Desktopの設定ファイル（`~/Library/Application Support/Claude/clau
 
 ### 環境変数
 
-- `API_BASE_URL`: REST APIのベースURL（デフォルト: `https://saga-bus.midnight480.com/api`）
+- `API_BASE_URL`: REST APIのベースURL（デフォルト: `https://bus.saga-city.link/api`）
 
 カスタムAPIエンドポイントを使用する場合：
 
@@ -143,7 +143,7 @@ Claude Desktopの設定ファイル（`~/Library/Application Support/Claude/clau
 
 ## データソース
 
-このMCPサーバは、佐賀市のバス情報を提供するREST API（https://saga-bus.midnight480.com/api）を使用しています。
+このMCPサーバは、佐賀市のバス情報を提供するREST API（https://bus.saga-city.link/api）を使用しています。
 
 対象事業者：
 - 佐賀市営バス
@@ -164,6 +164,6 @@ MIT License
 
 ## 関連リンク
 
-- [佐賀バスナビゲーター](https://saga-bus.midnight480.com/)
+- [佐賀バスナビゲーター](https://bus.saga-city.link/)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 - [Claude Desktop](https://claude.ai/desktop)

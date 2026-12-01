@@ -90,7 +90,7 @@ Cloudflare のログで、`.env` や `phpinfo.php`、`.git/HEAD` などを探す
 
 ブラウザ以外からの呼び出しを完全には防げないので、いくつかの対策を重ねる。
 
-1. CORS の許可元を `https://saga-bus.midnight480.com` と `https://bus.saga-city.link` に絞る。`Access-Control-Allow-Origin` は値を 1 つしか返せないので、リクエストの `Origin` を許可リストと照合して一致した値をそのまま返し、`Vary: Origin` を付ける方式にする。なお `vehicle.ts`、`route.ts`、`alert.ts` は `saga-bus.midnight480.com` だけを固定で返しており、`bus.saga-city.link` は入っていない。フロントは同一オリジンで呼ぶため実害はないが、揃えるかどうかは別途決める。
+1. CORS の許可元を `https://bus.saga-city.link` と `https://bus.saga-city.link` に絞る。`Access-Control-Allow-Origin` は値を 1 つしか返せないので、リクエストの `Origin` を許可リストと照合して一致した値をそのまま返し、`Vary: Origin` を付ける方式にする。なお `vehicle.ts`、`route.ts`、`alert.ts` は `bus.saga-city.link` だけを固定で返しており、`bus.saga-city.link` は入っていない。フロントは同一オリジンで呼ぶため実害はないが、揃えるかどうかは別途決める。
 2. `Origin` ヘッダーを確認し、許可リストにないオリジンからの POST は 403 で断る。`Origin` がない場合は `Sec-Fetch-Site` を見て `same-origin` 以外を断り、どちらのヘッダーも無いリクエスト（curl など）も 403 にする。ローカル開発のために `localhost` は許可する。OPTIONS のプリフライトも同じ許可リストで応答する。
 3. 言語の組み合わせを `ja` から `en` に固定する。リクエストで指定された値は使わない。
 4. 文字数の上限を、運行情報の実際の長さに合わせて下げる（目安は 1,000 文字）。

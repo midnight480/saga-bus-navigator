@@ -8,7 +8,7 @@
 
 - Cloudflare Pagesプロジェクトが既に作成されていること
 - GitHubリポジトリとCloudflare Pagesが連携されていること
-- 本番環境のドメイン: `https://saga-bus.midnight480.com`
+- 本番環境のドメイン: `https://bus.saga-city.link`
 
 ## デプロイ対象ファイル
 
@@ -96,24 +96,24 @@ GitHubにプッシュすると、Cloudflare Pagesが自動的にデプロイを�
 
 ```bash
 # vehicle.pbエンドポイント
-curl -I https://saga-bus.midnight480.com/api/vehicle
+curl -I https://bus.saga-city.link/api/vehicle
 
 # 期待されるレスポンスヘッダー:
 # HTTP/2 200
 # content-type: application/x-protobuf
 # cache-control: public, max-age=30, s-maxage=30
-# access-control-allow-origin: https://saga-bus.midnight480.com
+# access-control-allow-origin: https://bus.saga-city.link
 
 # route.pbエンドポイント
-curl -I https://saga-bus.midnight480.com/api/route
+curl -I https://bus.saga-city.link/api/route
 
 # alert.pbエンドポイント
-curl -I https://saga-bus.midnight480.com/api/alert
+curl -I https://bus.saga-city.link/api/alert
 ```
 
 #### 5.2 クライアントサイドの動作確認
 
-1. ブラウザで `https://saga-bus.midnight480.com` を開く
+1. ブラウザで `https://bus.saga-city.link` を開く
 2. 開発者ツールのコンソールを開く
 3. 以下のログを確認:
 
@@ -152,7 +152,7 @@ curl -I https://saga-bus.midnight480.com/api/alert
 
 **対処法**:
 1. Cloudflare Functionsのコードで`Access-Control-Allow-Origin`ヘッダーを確認
-2. 本番環境のドメインが`https://saga-bus.midnight480.com`と一致しているか確認
+2. 本番環境のドメインが`https://bus.saga-city.link`と一致しているか確認
 3. 開発環境の場合、ローカルプロキシを使用するか、CORSヘッダーを調整
 
 ### 問題3: 車両マーカーが表示されない
