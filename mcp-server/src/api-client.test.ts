@@ -60,6 +60,24 @@ describe('ApiClient', () => {
       );
     });
 
+    it.each([
+      'https://bus.saga-city.link/api',
+      'https://bus.saga-city.link/api/'
+    ])('should keep the base path of %s', async (baseUrl) => {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({})
+      });
+
+      const client = new ApiClient({ baseUrl });
+      await client.get('/stops/search', { q: '佐賀駅' });
+
+      expect(fetch).toHaveBeenCalledWith(
+        'https://bus.saga-city.link/api/stops/search?q=%E4%BD%90%E8%B3%80%E9%A7%85',
+        expect.anything()
+      );
+    });
+
     it('should add query parameters to URL', async () => {
       const mockResponse = { data: 'test' };
       
