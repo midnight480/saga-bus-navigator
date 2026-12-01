@@ -89,7 +89,7 @@
     "overview_title": "Saga Bus Navigator API",
     "overview_desc": "Saga Bus Navigator provides REST API endpoints that can be used by external applications. You can programmatically access bus stop information, timetables, and route search functionality.",
     "base_url_title": "Base URL",
-    "base_url": "https://saga-bus.midnight480.com/api",
+    "base_url": "https://bus.saga-city.link/api",
     "authentication_title": "Authentication",
     "authentication_desc": "Currently, no authentication is required to use the API. All endpoints are freely accessible.",
     "response_format_title": "Response Format",

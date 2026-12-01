@@ -18,7 +18,7 @@
 - [ ] `functions/api/alert.ts` が存在する
 - [ ] 各ファイルにOPTIONSハンドラー（CORSプリフライト）が実装されている
 - [ ] 各ファイルにGETハンドラー（データ取得とキャッシュ）が実装されている
-- [ ] CORSヘッダーに`Access-Control-Allow-Origin: https://saga-bus.midnight480.com`が設定されている
+- [ ] CORSヘッダーに`Access-Control-Allow-Origin: https://bus.saga-city.link`が設定されている
 - [ ] キャッシュヘッダーに`Cache-Control: public, max-age=30, s-maxage=30`が設定されている
 
 ### 3. 静的ファイル
@@ -66,41 +66,41 @@
 #### vehicle.pbエンドポイント
 
 ```bash
-curl -I https://saga-bus.midnight480.com/api/vehicle
+curl -I https://bus.saga-city.link/api/vehicle
 ```
 
 - [ ] ステータスコード: 200
 - [ ] Content-Type: application/x-protobuf
 - [ ] Cache-Control: public, max-age=30, s-maxage=30
-- [ ] Access-Control-Allow-Origin: https://saga-bus.midnight480.com
+- [ ] Access-Control-Allow-Origin: https://bus.saga-city.link
 
 #### route.pbエンドポイント
 
 ```bash
-curl -I https://saga-bus.midnight480.com/api/route
+curl -I https://bus.saga-city.link/api/route
 ```
 
 - [ ] ステータスコード: 200
 - [ ] Content-Type: application/x-protobuf
 - [ ] Cache-Control: public, max-age=30, s-maxage=30
-- [ ] Access-Control-Allow-Origin: https://saga-bus.midnight480.com
+- [ ] Access-Control-Allow-Origin: https://bus.saga-city.link
 
 #### alert.pbエンドポイント
 
 ```bash
-curl -I https://saga-bus.midnight480.com/api/alert
+curl -I https://bus.saga-city.link/api/alert
 ```
 
 - [ ] ステータスコード: 200
 - [ ] Content-Type: application/x-protobuf
 - [ ] Cache-Control: public, max-age=30, s-maxage=30
-- [ ] Access-Control-Allow-Origin: https://saga-bus.midnight480.com
+- [ ] Access-Control-Allow-Origin: https://bus.saga-city.link
 
 ### 9. クライアントサイドの動作確認
 
 #### 基本動作
 
-- [ ] ブラウザで https://saga-bus.midnight480.com にアクセスできる
+- [ ] ブラウザで https://bus.saga-city.link にアクセスできる
 - [ ] 地図が正常に表示される
 - [ ] 開発者ツールのコンソールを開く
 - [ ] 「RealtimeDataLoader initialized」が表示される

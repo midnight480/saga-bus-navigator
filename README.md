@@ -27,10 +27,19 @@
 - 📅 **カレンダー登録**: バスの時刻をiCalまたはGoogle Calendarに登録
 - 📱 **レスポンシブデザイン**: スマートフォン、タブレット、デスクトップに対応
 - 🔒 **セキュリティ**: XSS対策、CSPヘッダー設定済み
+- 🔌 **REST API・MCPサーバー**: バス停検索・経路検索・始発終電をAPIで提供。AIアシスタントから使えるMCPサーバー（Docker）も公開
 
 ## 🚀 デモ
 
-本番環境: https://saga-bus.midnight480.com
+本番環境: https://bus.saga-city.link/
+
+REST APIのベースURL: `https://bus.saga-city.link/api`
+
+```bash
+curl "https://bus.saga-city.link/api/stops/search?q=佐賀駅&limit=5"
+```
+
+APIの一覧と使い方はアプリ内の「API」ページ、MCPサーバーは [mcp-server/README.md](mcp-server/README.md) を参照してください。
 
 ## 📖 使い方
 
@@ -126,7 +135,7 @@
 
 ```bash
 # リポジトリをクローン
-git clone https://github.com/yourusername/saga-bus-navigator.git
+git clone https://github.com/midnight480/saga-bus-navigator.git
 cd saga-bus-navigator
 
 # 依存関係をインストール（wranglerを含む）
@@ -214,9 +223,14 @@ Pages Functions は Cloudflare Pages でサーバーサイド処理を実行す�
 ```
 functions/
 ├── api/
-│   ├── alert.ts      # /api/alert エンドポイント
-│   ├── route.ts      # /api/route エンドポイント
-│   └── vehicle.ts    # /api/vehicle エンドポイント
+│   ├── alert.ts      # /api/alert（GTFS-Realtime 運行情報のプロキシ）
+│   ├── route.ts      # /api/route（GTFS-Realtime 運行予測 TripUpdates のプロキシ）
+│   ├── vehicle.ts    # /api/vehicle（GTFS-Realtime 車両位置のプロキシ）
+│   ├── health.ts     # /api/health
+│   ├── mcp.ts        # /api/mcp（MCP Apps）
+│   ├── translate.ts  # /api/translate
+│   ├── stops/        # /api/stops/search, /api/stops/first-last
+│   └── routes/       # /api/routes/search, /api/routes/first-last
 ├── package.json      # Functions 用の依存関係
 └── tsconfig.json     # TypeScript 設定
 ```
@@ -326,23 +340,22 @@ npm run format
 
 ### ブランチ戦略
 
-- `main`: 本番環境（自動デプロイ）
-- `develop`: 開発環境
+- `main`: 本番環境（マージで自動デプロイ）
+- 作業ブランチ: `feature/*`、`fix/*`、`data/*`（GTFS更新）など
 
 ### 開発フロー
 
-1. `develop`ブランチから機能ブランチを作成
+1. `main`ブランチから作業ブランチを作成
 2. 機能を実装
 3. テストを実行
-4. `develop`ブランチにマージ
-5. 動作確認後、`main`ブランチにマージ
-6. 自動的に本番環境にデプロイ
+4. プルリクエストを作成し、`main`ブランチにマージ
+5. 自動的に本番環境にデプロイ
 
 ## 🚀 デプロイ
 
 ### Cloudflare Pagesへのデプロイ
 
-詳細は [DEPLOYMENT.md](DEPLOYMENT.md) を参照してください。
+詳細は [DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md) を参照してください。
 
 #### 簡易手順
 
@@ -352,7 +365,7 @@ npm run format
    - Framework preset: `None`
    - Build command: （空欄）
    - Build output directory: `/`
-4. カスタムドメインを設定: `saga-bus.midnight480.com`
+4. カスタムドメインを設定: `bus.saga-city.link`
 5. 自動デプロイを有効化
 
 ## 📂 プロジェクト構成
@@ -414,7 +427,9 @@ saga-bus-navigator/
 
 ### その他
 
-- [APIドキュメント](docs/API.md)
+- [APIドキュメント（フロントエンドのクラス）](docs/API.md)
+- [MCPサーバー](mcp-server/README.md)
+- [MCP Apps](docs/MCP_APPS.md)
 - [デプロイ手順](docs/deployment/DEPLOYMENT.md)
 - [KVデプロイメントガイド](docs/deployment/KV_DEPLOYMENT.md)
 - [KV運用手順書](docs/KV_OPERATIONS.md)

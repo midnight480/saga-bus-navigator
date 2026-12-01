@@ -14,7 +14,7 @@
 ### エンドポイント
 
 ```
-https://saga-bus.midnight480.com/api/mcp
+https://bus.saga-city.link/api/mcp
 ```
 
 ### プロトコル
@@ -331,7 +331,7 @@ X-XSS-Protection: 1; mode=block
 {
   "mcpServers": {
     "saga-bus": {
-      "url": "https://saga-bus.midnight480.com/api/mcp",
+      "url": "https://bus.saga-city.link/api/mcp",
       "transport": "http"
     }
   }
@@ -347,7 +347,7 @@ X-XSS-Protection: 1; mode=block
 2. MCP Serversセクションで「Add Server」をクリック
 3. 以下の情報を入力：
    - Name: `saga-bus`
-   - URL: `https://saga-bus.midnight480.com/api/mcp`
+   - URL: `https://bus.saga-city.link/api/mcp`
    - Transport: `HTTP`
 4. 保存して再起動
 
@@ -361,7 +361,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 
 // クライアントを初期化
 const transport = new StreamableHTTPClientTransport({
-  url: 'https://saga-bus.midnight480.com/api/mcp',
+  url: 'https://bus.saga-city.link/api/mcp',
 });
 
 const client = new Client(
@@ -392,7 +392,7 @@ console.log(result);
 ```python
 import requests
 
-url = 'https://saga-bus.midnight480.com/api/mcp'
+url = 'https://bus.saga-city.link/api/mcp'
 
 # バス停を検索
 payload = {
@@ -414,7 +414,7 @@ print(response.json())
 #### cURL
 
 ```bash
-curl -X POST https://saga-bus.midnight480.com/api/mcp \
+curl -X POST https://bus.saga-city.link/api/mcp \
   -H "Content-Type: application/json" \
   -d '{
     "jsonrpc": "2.0",
@@ -525,7 +525,7 @@ curl -X POST https://saga-bus.midnight480.com/api/mcp \
 ### 関連リンク
 
 - [MCP仕様](https://spec.modelcontextprotocol.io/)
-- [佐賀バスナビゲーター](https://saga-bus.midnight480.com/)
+- [佐賀バスナビゲーター](https://bus.saga-city.link/)
 - [佐賀市オープンデータ](https://www.city.saga.lg.jp/main/3697.html)
 
 ---
@@ -540,7 +540,7 @@ Saga Bus Navigator is available as MCP Apps (Model Context Protocol Applications
 ### Endpoint
 
 ```
-https://saga-bus.midnight480.com/api/mcp
+https://bus.saga-city.link/api/mcp
 ```
 
 ### Protocol
@@ -857,7 +857,7 @@ X-XSS-Protection: 1; mode=block
 {
   "mcpServers": {
     "saga-bus": {
-      "url": "https://saga-bus.midnight480.com/api/mcp",
+      "url": "https://bus.saga-city.link/api/mcp",
       "transport": "http"
     }
   }
@@ -873,7 +873,7 @@ X-XSS-Protection: 1; mode=block
 2. Click "Add Server" in the MCP Servers section
 3. Enter the following information:
    - Name: `saga-bus`
-   - URL: `https://saga-bus.midnight480.com/api/mcp`
+   - URL: `https://bus.saga-city.link/api/mcp`
    - Transport: `HTTP`
 4. Save and restart
 
@@ -887,7 +887,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 
 // Initialize client
 const transport = new StreamableHTTPClientTransport({
-  url: 'https://saga-bus.midnight480.com/api/mcp',
+  url: 'https://bus.saga-city.link/api/mcp',
 });
 
 const client = new Client(
@@ -918,7 +918,7 @@ console.log(result);
 ```python
 import requests
 
-url = 'https://saga-bus.midnight480.com/api/mcp'
+url = 'https://bus.saga-city.link/api/mcp'
 
 # Search for bus stops
 payload = {
@@ -940,7 +940,7 @@ print(response.json())
 #### cURL
 
 ```bash
-curl -X POST https://saga-bus.midnight480.com/api/mcp \
+curl -X POST https://bus.saga-city.link/api/mcp \
   -H "Content-Type: application/json" \
   -d '{
     "jsonrpc": "2.0",
@@ -1051,5 +1051,5 @@ You can send multiple requests in a single HTTP request.
 ### Related Links
 
 - [MCP Specification](https://spec.modelcontextprotocol.io/)
-- [Saga Bus Navigator](https://saga-bus.midnight480.com/)
+- [Saga Bus Navigator](https://bus.saga-city.link/)
 - [Saga City Open Data](https://www.city.saga.lg.jp/main/3697.html)

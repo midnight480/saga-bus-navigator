@@ -10,7 +10,7 @@ RUN npm ci --only=production
 COPY build ./build
 
 # 環境変数のデフォルト値
-ENV API_BASE_URL=https://saga-bus.midnight480.com/api
+ENV API_BASE_URL=https://bus.saga-city.link/api
 
 # MCPサーバの起動
 CMD ["node", "build/index.js"]

@@ -99,7 +99,7 @@ describe('API Client Properties', () => {
             customUrl: fc.webUrl({ validSchemes: ['https'] })
           }),
           ({ hasEnvVar, customUrl }) => {
-            const defaultUrl = 'https://saga-bus.midnight480.com/api';
+            const defaultUrl = 'https://bus.saga-city.link/api';
             
             // 環境変数の設定または削除
             if (hasEnvVar) {
@@ -132,7 +132,7 @@ describe('API Client Properties', () => {
             process.env['API_BASE_URL'] = customUrl;
 
             const client = new ApiClient({
-              baseUrl: process.env['API_BASE_URL'] || 'https://saga-bus.midnight480.com/api'
+              baseUrl: process.env['API_BASE_URL'] || 'https://bus.saga-city.link/api'
             });
 
             const mockResponse = { data: 'test' };
@@ -162,7 +162,7 @@ describe('API Client Properties', () => {
     it('環境変数が未設定の場合、デフォルトURLが使用される', async () => {
       delete process.env['API_BASE_URL'];
 
-      const defaultUrl = 'https://saga-bus.midnight480.com/api';
+      const defaultUrl = 'https://bus.saga-city.link/api';
       const client = new ApiClient({
         baseUrl: process.env['API_BASE_URL'] || defaultUrl
       });
@@ -177,7 +177,7 @@ describe('API Client Properties', () => {
 
       // デフォルトURLが使用されていることを確認（ベースURLの部分のみ）
       const callUrl = (fetch as any).mock.calls[0][0];
-      expect(callUrl).toContain('saga-bus.midnight480.com');
+      expect(callUrl).toContain('bus.saga-city.link');
     });
   });
 

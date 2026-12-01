@@ -89,8 +89,8 @@ export class ApiClient {
 /**
  * シングルトンインスタンス
  * 環境変数API_BASE_URLが設定されている場合はその値を使用、
- * 未設定の場合はデフォルトURL（https://saga-bus.midnight480.com/api）を使用
+ * 未設定の場合はデフォルトURL（https://bus.saga-city.link/api）を使用
  */
 export const apiClient = new ApiClient({
-  baseUrl: process.env['API_BASE_URL'] || 'https://saga-bus.midnight480.com/api'
+  baseUrl: process.env['API_BASE_URL'] || 'https://bus.saga-city.link/api'
 });

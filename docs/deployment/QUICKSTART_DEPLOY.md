@@ -7,7 +7,7 @@
 - [x] GitHubリポジトリが作成されている
 - [x] mainブランチに全てのコードがpush済み
 - [ ] Cloudflareアカウントを持っている（無料で作成可能）
-- [ ] カスタムドメイン `saga-bus.midnight480.com` の準備ができている
+- [ ] カスタムドメイン `bus.saga-city.link` の準備ができている
 
 ## 🚀 5分でデプロイ
 
@@ -56,7 +56,7 @@ Build output directory: /
 
 1. プロジェクトの「Custom domains」タブを開く
 2. 「Set up a custom domain」をクリック
-3. `saga-bus.midnight480.com` を入力
+3. `bus.saga-city.link` を入力
 4. 「Continue」をクリック
 5. DNS設定の指示に従う
 
@@ -64,7 +64,7 @@ Build output directory: /
 
 **外部DNSの場合**: 以下のCNAMEレコードを追加
 ```
-saga-bus.midnight480.com → <your-project>.pages.dev
+bus.saga-city.link → <your-project>.pages.dev
 ```
 
 DNS伝播には最大24時間かかる場合がありますが、通常は数分で完了します。
@@ -131,7 +131,7 @@ mainブランチにpushすると、自動的に以下が実行されます：
 **解決策**:
 1. DNS設定を確認
 2. 伝播を待つ（最大24時間）
-3. `nslookup saga-bus.midnight480.com` で確認
+3. `nslookup bus.saga-city.link` で確認
 
 ## 📞 サポート
 

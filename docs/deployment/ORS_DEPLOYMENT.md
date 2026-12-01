@@ -65,7 +65,7 @@ wrangler pages secret put ORS_API_KEY --project-name saga-bus-navigator
 
 #### ORS機能の確認
 
-1. アプリケーションにアクセス: `https://saga-bus.midnight480.com`
+1. アプリケーションにアクセス: `https://bus.saga-city.link`
 2. バス停を検索して経路を表示
 3. 地図上に道路沿いの経路が描画されることを確認
    - **注意**: APIキーが設定されていない場合、直線経路（フォールバック）が表示されます
