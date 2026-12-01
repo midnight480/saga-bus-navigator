@@ -38,7 +38,11 @@ export class ApiClient {
    * @throws タイムアウト、ネットワークエラー、HTTPエラーの場合にエラーをスロー
    */
   async get<T>(endpoint: string, params?: Record<string, any>): Promise<T> {
-    const url = new URL(endpoint, this.baseUrl);
+    // new URL('/stops/search', 'https://example.com/api') は /api を落とすため、
+    // ベースURLのパスを残したまま連結する
+    const base = this.baseUrl.replace(/\/+$/, '');
+    const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    const url = new URL(`${base}${path}`);
     
     // クエリパラメータの追加
     if (params) {
