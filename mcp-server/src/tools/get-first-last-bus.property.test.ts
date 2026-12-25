@@ -46,6 +46,7 @@ describe('始発・終電検索ツール Properties', () => {
             };
 
             // API Clientのgetメソッドをモック
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             // ツールを呼び出し
@@ -102,6 +103,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await getFirstLastBus({ stop: busStopName });
@@ -152,6 +154,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             // ツールを呼び出し
@@ -212,6 +215,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await getFirstLastBus({ stop: stopName });
@@ -254,6 +258,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await getFirstLastBus({ stop, to });
@@ -292,6 +297,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await getFirstLastBus({ stop, weekday });
@@ -327,6 +333,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await getFirstLastBus({ stop });
@@ -379,6 +386,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await getFirstLastBus({ stop });
@@ -453,6 +461,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await getFirstLastBus({ stop });
@@ -499,6 +508,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await getFirstLastBus({ stop });
@@ -540,6 +550,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await getFirstLastBus({ stop });
@@ -582,6 +593,7 @@ describe('始発・終電検索ツール Properties', () => {
               }
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await getFirstLastBus({ stop, to: destination });

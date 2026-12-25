@@ -32,6 +32,7 @@ describe('バス停検索ツール Properties', () => {
             };
 
             // API Clientのgetメソッドをモック
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             // ツールを呼び出し
@@ -72,6 +73,7 @@ describe('バス停検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchBusStops({ q: busStopName });
@@ -108,6 +110,7 @@ describe('バス停検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             // ツールを呼び出し
@@ -148,6 +151,7 @@ describe('バス停検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchBusStops({ q: queryString });
@@ -177,6 +181,7 @@ describe('バス停検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchBusStops({ q, limit });
@@ -200,6 +205,7 @@ describe('バス停検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchBusStops({ q });
@@ -247,6 +253,7 @@ describe('バス停検索ツール Properties', () => {
               count
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchBusStops({ q });
@@ -309,6 +316,7 @@ describe('バス停検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchBusStops({ q });
@@ -355,6 +363,7 @@ describe('バス停検索ツール Properties', () => {
               count: 1
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchBusStops({ q });
@@ -404,6 +413,7 @@ describe('バス停検索ツール Properties', () => {
               count: 1
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchBusStops({ q });
@@ -440,6 +450,7 @@ describe('バス停検索ツール Properties', () => {
               count: stopCount
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchBusStops({ q });
