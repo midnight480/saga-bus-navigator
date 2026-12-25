@@ -36,6 +36,7 @@ describe('経路検索ツール Properties', () => {
             };
 
             // API Clientのgetメソッドをモック
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             // ツールを呼び出し
@@ -93,6 +94,7 @@ describe('経路検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchRoutes({ from, to });
@@ -133,6 +135,7 @@ describe('経路検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             // ツールを呼び出し
@@ -189,6 +192,7 @@ describe('経路検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchRoutes({ from, to });
@@ -221,6 +225,7 @@ describe('経路検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchRoutes({ from, to, time });
@@ -248,6 +253,7 @@ describe('経路検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchRoutes({ from, to, type });
@@ -274,6 +280,7 @@ describe('経路検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchRoutes({ from, to });
@@ -301,6 +308,7 @@ describe('経路検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchRoutes({ from, to, weekday });
@@ -328,6 +336,7 @@ describe('経路検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchRoutes({ from, to, limit });
@@ -354,6 +363,7 @@ describe('経路検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             const mockGet = vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             await searchRoutes({ from, to });
@@ -399,6 +409,7 @@ describe('経路検索ツール Properties', () => {
               count
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchRoutes({ from, to });
@@ -457,6 +468,7 @@ describe('経路検索ツール Properties', () => {
               count: 0
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchRoutes({ from, to });
@@ -509,6 +521,7 @@ describe('経路検索ツール Properties', () => {
               count: 1
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchRoutes({ from, to });
@@ -554,6 +567,7 @@ describe('経路検索ツール Properties', () => {
               count: 1
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchRoutes({ from, to });
@@ -603,6 +617,7 @@ describe('経路検索ツール Properties', () => {
               count: 1
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchRoutes({ from, to });
@@ -642,6 +657,7 @@ describe('経路検索ツール Properties', () => {
               count: routeCount
             };
 
+            vi.restoreAllMocks();
             vi.spyOn(apiClientModule.apiClient, 'get').mockResolvedValue(mockResponse);
 
             const result = await searchRoutes({ from, to });
