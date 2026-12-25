@@ -40,27 +40,12 @@ describe('統合テスト: 多言語対応機能', () => {
     
     // fetchのモック
     originalFetch = global.fetch;
-    global.fetch = vi.fn((url) => {
-      if (url.includes('/js/translations/ja.json')) {
-        return Promise.resolve({
-          ok: true,
-          json: async () => ({
-            app: { title: '佐賀バスナビ', subtitle: '時刻表検索' },
-            search: { departure_stop: '乗車バス停', arrival_stop: '降車バス停' },
-            results: { title: '検索結果', departure: '出発', arrival: '到着' }
-          })
-        });
-      } else if (url.includes('/js/translations/en.json')) {
-        return Promise.resolve({
-          ok: true,
-          json: async () => ({
-            app: { title: 'Saga Bus Navigator', subtitle: 'Timetable Search' },
-            search: { departure_stop: 'Departure Stop', arrival_stop: 'Arrival Stop' },
-            results: { title: 'Search Results', departure: 'Departure', arrival: 'Arrival' }
-          })
-        });
-      }
-      return Promise.reject(new Error('Not found'));
+    // 翻訳は実際のファイルを使い、キーの欠落も検出できるようにする
+    global.fetch = vi.fn(async (url) => {
+      const match = url.match(/\/js\/translations\/(ja|en)\.json/);
+      if (!match) throw new Error('Not found');
+      const file = path.join(__dirname, `../js/translations/${match[1]}.json`);
+      return { ok: true, json: async () => JSON.parse(fs.readFileSync(file, 'utf-8')) };
     });
     
     // DOMのモック
@@ -141,6 +126,7 @@ describe('統合テスト: 多言語対応機能', () => {
     
     // 英語に切り替え
     await translationManager.setLanguage('en');
+    busStopTranslator.setCurrentLanguage('en'); // アプリでは言語変更時にUIControllerが同期する
     
     // 英語では翻訳された名前を返す
     expect(translationManager.translateBusStop('佐賀駅')).toBe('Saga Station');

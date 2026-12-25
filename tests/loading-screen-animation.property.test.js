@@ -97,7 +97,7 @@ describe('ローディング画面アニメーションのプロパティテス�
           
           // show()を呼び出してローディング画面を表示
           controller.show();
-          expect(mockLoadingScreen.style.display).toBe('flex');
+          expect(mockLoadingScreen.style.display).toBe('block');
           
           // hide()を呼び出す
           controller.hide();

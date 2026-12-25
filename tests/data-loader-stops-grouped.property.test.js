@@ -510,10 +510,10 @@ describe('DataLoader - 停留所グループ化 プロパティテスト', () =>
             { minLength: 1, maxLength: 10 }
           ),
           ([parentStation1, parentStation2], stops1, stops2) => {
-            // 2つの異なる親駅の停留所を生成
+            // 2つの異なる親駅の停留所を生成（stop_idはGTFS全体で一意なので接頭辞で重複を避ける）
             const busStops = [
-              ...stops1.map(stop => ({ ...stop, parentStation: parentStation1 })),
-              ...stops2.map(stop => ({ ...stop, parentStation: parentStation2 }))
+              ...stops1.map(stop => ({ ...stop, id: `1_${stop.id}`, parentStation: parentStation1 })),
+              ...stops2.map(stop => ({ ...stop, id: `2_${stop.id}`, parentStation: parentStation2 }))
             ];
             
             const loader = new DataLoader();

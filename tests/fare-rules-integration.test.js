@@ -3,15 +3,30 @@
  * 実際のGTFSデータを使用してfare_rules.txtが正しく読み込まれるかテストする
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { readFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import JSZip from 'jszip';
 import '../js/data-loader.js';
 
 describe('DataLoader - fare_rules.txt統合テスト', () => {
   let dataLoader;
 
   beforeEach(() => {
+    // ブラウザの代わりに、リポジトリのdata/にあるGTFSデータを返す
+    vi.stubGlobal('JSZip', JSZip);
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      const file = path.resolve(__dirname, '..', String(url).replace(/^\//, ''));
+      if (!existsSync(file)) return { ok: false, status: 404, statusText: 'Not Found' };
+      return { ok: true, status: 200, arrayBuffer: async () => new Uint8Array(readFileSync(file)).buffer };
+    }));
+
     dataLoader = new window.DataLoader();
     dataLoader.setDebugMode(true);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('実際のGTFSデータからfare_rules.txtを読み込める', async () => {

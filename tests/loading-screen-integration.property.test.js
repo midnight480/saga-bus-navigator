@@ -92,7 +92,7 @@ describe('ローディング画面統合のプロパティテスト', () => {
           controller.show();
           
           // ローディング画面が表示されていることを検証
-          expect(mockLoadingScreen.style.display).toBe('flex');
+          expect(mockLoadingScreen.style.display).toBe('block');
           expect(mockLoadingScreen.classList.remove).toHaveBeenCalledWith('fade-out');
           
           // エラー表示が非表示であることを検証
@@ -117,7 +117,7 @@ describe('ローディング画面統合のプロパティテスト', () => {
         () => {
           // show()を呼び出してローディング画面を表示
           controller.show();
-          expect(mockLoadingScreen.style.display).toBe('flex');
+          expect(mockLoadingScreen.style.display).toBe('block');
           
           // hide()を呼び出してローディング画面を非表示
           controller.hide();

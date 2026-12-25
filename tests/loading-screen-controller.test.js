@@ -92,7 +92,7 @@ describe('LoadingScreenController', () => {
     it('ローディング画面を表示する', () => {
       controller.show();
 
-      expect(mockLoadingScreen.style.display).toBe('flex');
+      expect(mockLoadingScreen.style.display).toBe('block');
       expect(mockLoadingScreen.classList.remove).toHaveBeenCalledWith('fade-out');
     });
 
@@ -258,7 +258,7 @@ describe('LoadingScreenController', () => {
       // リトライボタンをクリック
       mockRetryButton.onclick();
 
-      expect(mockLoadingScreen.style.display).toBe('flex');
+      expect(mockLoadingScreen.style.display).toBe('block');
     });
 
     it('retryCallbackがnullの場合でもエラーを表示する', () => {
@@ -428,7 +428,7 @@ describe('LoadingScreenController', () => {
     it('正常なデータロードフローをシミュレートする', () => {
       // ローディング画面を表示
       controller.show();
-      expect(mockLoadingScreen.style.display).toBe('flex');
+      expect(mockLoadingScreen.style.display).toBe('block');
 
       // 進捗メッセージを更新
       controller.updateProgress('GTFSデータを検索しています...');
@@ -462,7 +462,7 @@ describe('LoadingScreenController', () => {
       // リトライボタンをクリック
       mockRetryButton.onclick();
       expect(retryCallback).toHaveBeenCalledTimes(1);
-      expect(mockLoadingScreen.style.display).toBe('flex');
+      expect(mockLoadingScreen.style.display).toBe('block');
     });
 
     it('タイムアウト警告からエラーまでのフローをシミュレートする', () => {

@@ -405,7 +405,7 @@ class SearchController {
    */
   translateBusStopName(stopName) {
     if (this.busStopTranslator) {
-      return this.busStopTranslator.translate(stopName);
+      return this.busStopTranslator.translateStopName(stopName);
     }
     return stopName;
   }

@@ -46,9 +46,11 @@ export async function onRequest(context) {
   
   // POSTリクエストのみを受け付ける
   if (request.method !== 'POST') {
+    console.error(`エラー: 不正なHTTPメソッド: ${request.method}`);
     return new Response(JSON.stringify({
       success: false,
-      error: 'Method not allowed'
+      error: 'Method not allowed',
+      message: 'このエンドポイントはPOSTリクエストのみ受け付けます'
     }), {
       status: 405,
       headers: {

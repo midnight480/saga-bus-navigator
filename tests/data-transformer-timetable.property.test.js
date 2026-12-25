@@ -187,7 +187,7 @@ const gtfsDataWithDirectionArb = fc.record({
   serviceId: serviceIdArb,
   tripCount: fc.integer({ min: 1, max: 5 })
 }).chain(({ routeId, agencyId, serviceId, tripCount }) => {
-  return fc.array(tripWithDirectionArb, { minLength: tripCount, maxLength: tripCount })
+  return fc.uniqueArray(tripWithDirectionArb, { minLength: tripCount, maxLength: tripCount, selector: trip => trip.trip_id })
     .chain(trips => {
       // 各tripのroute_id, service_idを統一
       const unifiedTrips = trips.map(trip => ({
@@ -235,7 +235,7 @@ const gtfsDataWithoutDirectionArb = fc.record({
   serviceId: serviceIdArb,
   tripCount: fc.integer({ min: 1, max: 5 })
 }).chain(({ routeId, agencyId, serviceId, tripCount }) => {
-  return fc.array(tripWithoutDirectionArb, { minLength: tripCount, maxLength: tripCount })
+  return fc.uniqueArray(tripWithoutDirectionArb, { minLength: tripCount, maxLength: tripCount, selector: trip => trip.trip_id })
     .chain(trips => {
       // 各tripのroute_id, service_idを統一
       const unifiedTrips = trips.map(trip => ({
