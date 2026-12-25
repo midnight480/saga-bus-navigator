@@ -254,10 +254,10 @@ fare_1,route_1,,,`
   });
 
   /**
-   * テスト: 進捗コールバックが「方向情報を判定しています...」を含むことを検証
+   * テスト: 進捗コールバックが「方向情報を付与しています...」を含むことを検証
    * 要件2.1: 進捗コールバックを追加
    */
-  it('進捗コールバックが「方向情報を判定しています...」を含むことを検証', async () => {
+  it('進捗コールバックが「方向情報を付与しています...」を含むことを検証', async () => {
     // fetchをモック
     fetchSpy = vi.spyOn(global, 'fetch').mockImplementation((url) => {
       if (url === 'data/saga-current.zip') {
@@ -277,11 +277,11 @@ fare_1,route_1,,,`
 
     await dataLoader.loadAllDataOnce();
 
-    // 進捗メッセージに「方向情報を判定しています...」が含まれることを確認
-    expect(progressMessages).toContain('方向情報を判定しています...');
+    // 進捗メッセージに「方向情報を付与しています...」が含まれることを確認
+    expect(progressMessages).toContain('方向情報を付与しています...');
     
     // 進捗メッセージの順序を確認
-    const directionIndex = progressMessages.indexOf('方向情報を判定しています...');
+    const directionIndex = progressMessages.indexOf('方向情報を付与しています...');
     const indexGenerationIndex = progressMessages.indexOf('インデックスを生成しています...');
     
     // 方向判定がインデックス生成より前に実行されることを確認

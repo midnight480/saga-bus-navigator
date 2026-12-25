@@ -216,7 +216,8 @@ describe('TranslationManager.translate() 翻訳キー解決プロパティテス
   it('プロパティ3（補足）: 任意の翻訳キーとパラメータに対して、パラメータ置換が正しく動作する', async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.string({ minLength: 1, maxLength: 20 }).filter(s => s.trim() !== ''),
+        // __proto__などは安全のため置換対象から除外される
+        fc.string({ minLength: 1, maxLength: 20 }).filter(s => s.trim() !== '' && !['__proto__', 'constructor', 'prototype'].includes(s)),
         fc.string({ minLength: 1, maxLength: 20 }).filter(s => s.trim() !== ''),
         fc.string({ minLength: 1, maxLength: 50 }).filter(s => s.trim() !== ''),
         async (paramName, paramValue, baseText) => {

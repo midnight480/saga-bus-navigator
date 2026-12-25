@@ -3,57 +3,17 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import protobuf from 'protobufjs';
 
 // RealtimeDataLoaderクラスをインポート
 import '../js/realtime-data-loader.js';
 
-// gtfs-realtime-bindingsのモック
-const createGtfsRealtimeBindingsMock = () => {
-  return {
-    transit_realtime: {
-      FeedMessage: {
-        decode: vi.fn((uint8Array) => {
-          // モックのFeedMessageを返す
-          return {
-            entity: [
-              {
-                id: 'vehicle_1',
-                vehicle: {
-                  trip: {
-                    tripId: 'trip_123',
-                    routeId: 'route_456'
-                  },
-                  position: {
-                    latitude: 33.2649,
-                    longitude: 130.3008
-                  },
-                  currentStopSequence: 5,
-                  timestamp: {
-                    toNumber: () => 1700000000
-                  },
-                  vehicle: {
-                    id: 'bus_001',
-                    label: '佐賀1号'
-                  }
-                }
-              }
-            ]
-          };
-        })
-      }
-    }
-  };
-};
-
 describe('RealtimeDataLoader', () => {
   let realtimeDataLoader;
-  let gtfsRealtimeBindingsMock;
 
   beforeEach(() => {
-    // gtfs-realtime-bindingsのモックを設定
-    gtfsRealtimeBindingsMock = createGtfsRealtimeBindingsMock();
-    global.GtfsRealtimeBindings = gtfsRealtimeBindingsMock;
-
     // RealtimeDataLoaderインスタンスを作成
     realtimeDataLoader = new window.RealtimeDataLoader('/api');
   });
@@ -64,9 +24,6 @@ describe('RealtimeDataLoader', () => {
       realtimeDataLoader.stopPolling();
     }
 
-    // グローバルモックをクリア
-    delete global.GtfsRealtimeBindings;
-    
     // fetchモックをクリア
     if (global.fetch && global.fetch.mockRestore) {
       global.fetch.mockRestore();
@@ -166,36 +123,59 @@ describe('RealtimeDataLoader', () => {
   });
 
   describe('decodeProtobuf', () => {
-    it('Protocol Buffersデータを正常にデコードできる', async () => {
-      const mockArrayBuffer = new ArrayBuffer(10);
+    const protoText = readFileSync(path.resolve(__dirname, '../js/gtfs-realtime.proto'), 'utf-8');
 
-      const result = await realtimeDataLoader.decodeProtobuf(mockArrayBuffer, 'FeedMessage');
+    // 実際のスキーマでエンコードしたFeedMessageを作る
+    const encodeFeed = () => {
+      const FeedMessage = protobuf.parse(protoText).root.lookupType('transit_realtime.FeedMessage');
+      const bytes = FeedMessage.encode(FeedMessage.fromObject({
+        header: { gtfsRealtimeVersion: '2.0' },
+        entity: [{
+          id: 'vehicle_1',
+          vehicle: {
+            trip: { tripId: 'trip_123', routeId: 'route_456' },
+            position: { latitude: 33.2649, longitude: 130.3008 },
+            timestamp: 1700000000
+          }
+        }]
+      })).finish();
+      return new Uint8Array(bytes).buffer;
+    };
 
-      expect(result).toBeDefined();
-      expect(result.entity).toBeDefined();
-      expect(gtfsRealtimeBindingsMock.transit_realtime.FeedMessage.decode).toHaveBeenCalled();
+    beforeEach(() => {
+      vi.stubGlobal('protobuf', protobuf);
+      vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, text: async () => protoText })));
+      vi.spyOn(console, 'error').mockImplementation(() => {});
     });
 
-    it('gtfs-realtime-bindingsが未定義の場合はエラーをスローする', async () => {
-      delete global.GtfsRealtimeBindings;
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
 
-      const mockArrayBuffer = new ArrayBuffer(10);
+    it('Protocol Buffersデータを正常にデコードし、車両位置に変換できる', async () => {
+      const result = await realtimeDataLoader.decodeProtobuf(encodeFeed());
+
+      expect(result.entity).toHaveLength(1);
+      const [position] = realtimeDataLoader.convertVehiclePositions(result);
+      expect(position.tripId).toBe('trip_123');
+      expect(position.latitude).toBeCloseTo(33.2649, 3);
+      expect(position.timestamp).toBe(1700000000);
+    });
+
+    it('protobufjsが未定義の場合はエラーをスローする', async () => {
+      vi.stubGlobal('protobuf', undefined);
 
       await expect(
-        realtimeDataLoader.decodeProtobuf(mockArrayBuffer, 'FeedMessage')
-      ).rejects.toThrow('gtfs-realtime-bindings is not loaded');
+        realtimeDataLoader.decodeProtobuf(new ArrayBuffer(10))
+      ).rejects.toThrow('protobufjs is not loaded');
     });
 
     it('デコードに失敗した場合はエラーをスローする', async () => {
-      gtfsRealtimeBindingsMock.transit_realtime.FeedMessage.decode.mockImplementation(() => {
-        throw new Error('Decode error');
-      });
+      // 長さの指定に対してデータが足りない不正なバイト列
+      const broken = new Uint8Array([0x0a, 0xff, 0x01]).buffer;
 
-      const mockArrayBuffer = new ArrayBuffer(10);
-
-      await expect(
-        realtimeDataLoader.decodeProtobuf(mockArrayBuffer, 'FeedMessage')
-      ).rejects.toThrow('Decode error');
+      await expect(realtimeDataLoader.decodeProtobuf(broken)).rejects.toThrow();
     });
   });
 
@@ -215,9 +195,7 @@ describe('RealtimeDataLoader', () => {
                 longitude: 130.3008
               },
               currentStopSequence: 5,
-              timestamp: {
-                toNumber: () => 1700000000
-              },
+              timestamp: String(1700000000),
               vehicle: {
                 id: 'bus_001',
                 label: '佐賀1号'
@@ -402,12 +380,8 @@ describe('RealtimeDataLoader', () => {
             alert: {
               activePeriod: [
                 {
-                  start: {
-                    toNumber: () => currentTime - 1000
-                  },
-                  end: {
-                    toNumber: () => currentTime + 1000
-                  }
+                  start: String(currentTime - 1000),
+                  end: String(currentTime + 1000)
                 }
               ],
               headerText: {
@@ -456,12 +430,8 @@ describe('RealtimeDataLoader', () => {
             alert: {
               activePeriod: [
                 {
-                  start: {
-                    toNumber: () => currentTime - 1000
-                  },
-                  end: {
-                    toNumber: () => currentTime + 1000
-                  }
+                  start: String(currentTime - 1000),
+                  end: String(currentTime + 1000)
                 }
               ],
               headerText: {
@@ -500,12 +470,8 @@ describe('RealtimeDataLoader', () => {
             alert: {
               activePeriod: [
                 {
-                  start: {
-                    toNumber: () => currentTime - 2000
-                  },
-                  end: {
-                    toNumber: () => currentTime - 1000 // 既に終了
-                  }
+                  start: String(currentTime - 2000),
+                  end: String(currentTime - 1000) // 既に終了
                 }
               ],
               headerText: {

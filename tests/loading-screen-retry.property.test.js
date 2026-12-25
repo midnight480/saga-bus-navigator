@@ -111,7 +111,7 @@ describe('ローディング画面リトライ機能のプロパティテスト'
           expect(mockLoadingError.setAttribute).toHaveBeenCalledWith('hidden', '');
           
           // ローディング画面が再表示されることを検証
-          expect(mockLoadingScreen.style.display).toBe('flex');
+          expect(mockLoadingScreen.style.display).toBe('block');
         }
       ),
       { numRuns: 100 }

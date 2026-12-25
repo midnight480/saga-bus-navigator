@@ -20,7 +20,7 @@ class BusStopTranslator {
    */
   translateStopName(japaneseStopName) {
     if (!japaneseStopName || typeof japaneseStopName !== 'string') {
-      return japaneseStopName || '';
+      return japaneseStopName ?? '';
     }
 
     // 現在の言語が日本語の場合は翻訳不要

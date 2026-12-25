@@ -90,7 +90,8 @@ describe('ORSClient - プロパティベーステスト', () => {
           expect(options.headers.Authorization).toBe('test-key');
           const body = JSON.parse(options.body);
           expect(Array.isArray(body.coordinates)).toBe(true);
-          expect(body.coordinates).toEqual(coordsLonLat);
+          // JSONでは-0が0になるため、同じ変換を通した値と比べる
+          expect(body.coordinates).toEqual(JSON.parse(JSON.stringify(coordsLonLat)));
         }
       ),
       { numRuns: 25 }

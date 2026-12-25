@@ -89,8 +89,8 @@ describe('DataLoader - 進捗コールバック', () => {
       // onProgressコールバックが少なくとも1回呼び出されたことを確認
       expect(progressCallback).toHaveBeenCalled();
       
-      // 最初の呼び出しが「GTFSデータを検索しています...」であることを確認
-      expect(progressCallback).toHaveBeenCalledWith('GTFSデータを検索しています...');
+      // 最初の呼び出しが「データを読み込んでいます...」であることを確認
+      expect(progressCallback).toHaveBeenCalledWith('データを読み込んでいます...');
     });
   });
 

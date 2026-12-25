@@ -91,12 +91,6 @@ describe('プロパティテスト: 言語切り替えの一貫性', () => {
       }
     };
     
-    global.CustomEvent = class CustomEvent {
-      constructor(type, options) {
-        this.type = type;
-        this.detail = options?.detail;
-      }
-    };
     global.window = global;
     
     // LocaleStorageを読み込み
