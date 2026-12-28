@@ -90,7 +90,7 @@ describe('DataLoader - 進捗コールバック', () => {
       expect(progressCallback).toHaveBeenCalled();
       
       // 最初の呼び出しが「データを読み込んでいます...」であることを確認
-      expect(progressCallback).toHaveBeenCalledWith('データを読み込んでいます...');
+      expect(progressCallback).toHaveBeenCalledWith('データを読み込んでいます...', expect.any(Number));
     });
   });
 

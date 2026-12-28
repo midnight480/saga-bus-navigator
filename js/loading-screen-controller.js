@@ -6,6 +6,10 @@ class LoadingScreenController {
   constructor() {
     this.loadingScreen = document.getElementById('loading-screen');
     this.loadingMessage = null;
+    this.progressBar = null;
+    this.progressFill = null;
+    this.progressPercent = null;
+    this.percent = 0;
     this.loadingError = null;
     this.errorMessage = null;
     this.retryButton = null;
@@ -21,6 +25,9 @@ class LoadingScreenController {
   _initializeElements() {
     if (this.loadingScreen) {
       this.loadingMessage = this.loadingScreen.querySelector('.loading-message');
+      this.progressBar = this.loadingScreen.querySelector('.loading-progress');
+      this.progressFill = this.loadingScreen.querySelector('.loading-progress-fill');
+      this.progressPercent = this.loadingScreen.querySelector('.loading-percent');
       this.loadingError = this.loadingScreen.querySelector('.loading-error');
       if (this.loadingError) {
         this.errorMessage = this.loadingError.querySelector('.error-message');
@@ -47,6 +54,8 @@ class LoadingScreenController {
     if (this.loadingMessage) {
       this.loadingMessage.textContent = 'データを読み込んでいます...';
     }
+    
+    this._renderPercent(0);
     
     this.startTime = Date.now();
     
@@ -76,10 +85,39 @@ class LoadingScreenController {
   /**
    * 進捗メッセージを更新
    * @param {string} message - 表示するメッセージ
+   * @param {number} [percent] - 全体の進捗（0〜100）。省略時はバーを動かさない
    */
-  updateProgress(message) {
-    if (this.loadingMessage) {
+  updateProgress(message, percent) {
+    // 同じ文言を書き直すとスクリーンリーダーが繰り返し読み上げるため、変化時のみ更新
+    if (this.loadingMessage && this.loadingMessage.textContent !== message) {
       this.loadingMessage.textContent = message;
+    }
+    // 読み込み元の切り替えなどで進捗が後戻りして見えないようにする
+    if (percent > this.percent) {
+      this._renderPercent(percent);
+    }
+  }
+  
+  /**
+   * 進捗バーとパーセント表示を更新
+   * @param {number} percent - 0〜100
+   * @private
+   */
+  _renderPercent(percent) {
+    this.percent = Math.min(percent, 100);
+    const rounded = Math.round(this.percent);
+    if (this.progressBar) {
+      this.progressBar.setAttribute('aria-valuenow', String(rounded));
+    }
+    if (this.progressFill) {
+      // 実際の進捗より少し先へゆっくり伸ばし、重い処理で次の通知が来ない間も進み続けて見せる。
+      // 伸びる動き自体はCSSのtransitionが担うため、データ解析と並行して動く
+      const ahead = this.percent + (100 - this.percent) * 0.08;
+      const target = this.percent > 0 ? ahead : 0;
+      this.progressFill.style.transform = `scaleX(${target / 100})`;
+    }
+    if (this.progressPercent) {
+      this.progressPercent.textContent = `${rounded}%`;
     }
   }
   

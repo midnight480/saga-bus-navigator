@@ -98,9 +98,11 @@ class DirectionDetector {
     }
 
     // 1. 各tripの最初と最後の停留所を取得
+    const stopTimesByTrip = new Map(trips.map(trip => [trip.trip_id, []]));
+    stopTimes.forEach(st => stopTimesByTrip.get(st.trip_id)?.push(st));
+
     const tripEndpoints = trips.map(trip => {
-      const tripStopTimes = stopTimes
-        .filter(st => st.trip_id === trip.trip_id)
+      const tripStopTimes = stopTimesByTrip.get(trip.trip_id)
         .sort((a, b) => parseInt(a.stop_sequence) - parseInt(b.stop_sequence));
       
       if (tripStopTimes.length === 0) return null;

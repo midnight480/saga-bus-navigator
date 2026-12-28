@@ -4,6 +4,19 @@
  */
 
 /**
+ * ブラウザに描画の機会を与える
+ * 非表示タブではrequestAnimationFrameが発火しないため、タイマーでも必ず再開する
+ * @returns {Promise<void>}
+ */
+function yieldToPaint() {
+  if (typeof requestAnimationFrame !== 'function') return Promise.resolve();
+  return new Promise(resolve => {
+    setTimeout(resolve, 100);
+    requestAnimationFrame(() => setTimeout(resolve, 0));
+  });
+}
+
+/**
  * GTFSパーサークラス
  * GTFS形式のCSVファイルをパースしてJavaScriptオブジェクトに変換
  */
@@ -15,16 +28,41 @@ class GTFSParser {
    */
   static parse(text) {
     const lines = text.trim().split('\n');
-    if (lines.length === 0) {
-      return [];
-    }
-
-    // ヘッダー行を抽出
     const headers = this.parseCSVLine(lines[0]);
     const data = [];
+    this.parseRows(lines, headers, 1, lines.length, data);
+    return data;
+  }
 
-    // データ行をパース
-    for (let i = 1; i < lines.length; i++) {
+  /**
+   * 大きなGTFSテキストを分割してパースする（途中で画面の描画を挟む）
+   * @param {string} text - GTFSファイルのテキスト
+   * @param {Function} onChunk - 分割単位ごとに進捗率（0〜1）を受け取るコールバック
+   * @returns {Promise<Array<Object>>} parse()と同じ結果
+   */
+  static async parseInChunks(text, onChunk) {
+    const chunkSize = 20000;
+    const lines = text.trim().split('\n');
+    const headers = this.parseCSVLine(lines[0]);
+    const data = [];
+    for (let start = 1; start < lines.length; start += chunkSize) {
+      const end = Math.min(start + chunkSize, lines.length);
+      this.parseRows(lines, headers, start, end, data);
+      await onChunk(end / lines.length);
+    }
+    return data;
+  }
+
+  /**
+   * 指定範囲の行をパースしてdataに追加
+   * @param {Array<string>} lines - 全行
+   * @param {Array<string>} headers - ヘッダー
+   * @param {number} start - 開始行
+   * @param {number} end - 終了行（この行は含まない）
+   * @param {Array<Object>} data - 追加先
+   */
+  static parseRows(lines, headers, start, end, data) {
+    for (let i = start; i < end; i++) {
       const line = lines[i].trim();
       if (!line) continue; // 空行をスキップ
 
@@ -41,8 +79,6 @@ class GTFSParser {
       });
       data.push(row);
     }
-
-    return data;
   }
 
   /**
@@ -81,6 +117,172 @@ class GTFSParser {
     values.push(current.trim());
 
     return values;
+  }
+}
+
+/**
+ * GTFSのZIPを、ダウンロードと並行して展開・パースする
+ * ZIPは先頭から順にファイルが並ぶため、届いた分から処理できる。
+ * 展開はブラウザ内蔵のDecompressionStreamがメインスレッドの外で行う。
+ */
+class GTFSStreamReader {
+  /**
+   * @returns {boolean} このブラウザで利用できる場合はtrue
+   */
+  static isSupported() {
+    try {
+      new DecompressionStream('deflate-raw');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
+   * @param {ReadableStream<Uint8Array>} body - ZIPのバイト列
+   * @param {Function} [onBytes] - 処理済みバイト数を受け取るコールバック
+   */
+  constructor(body, onBytes = () => {}) {
+    this.reader = body.getReader();
+    this.onBytes = onBytes;
+    this.buffer = new Uint8Array(0);
+    this.consumed = 0;
+    this.lastYield = Date.now();
+  }
+
+  /**
+   * 指定したファイルを読み込む。すべてそろった時点で、残りの受信を待たずに返す
+   * @param {Array<string>} filenames - 必要なファイル名
+   * @returns {Promise<Map<string, Array<Object>>>} ファイル名とパース結果
+   * @throws {Error} 先頭から順に読めない形式の場合
+   */
+  async read(filenames) {
+    const remaining = new Set(filenames);
+    const files = new Map();
+
+    while (remaining.size > 0) {
+      const header = await this.take(30);
+      const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+      if (view.getUint32(0, true) !== 0x04034b50) break; // ファイル本体の終わり
+
+      const flags = view.getUint16(6, true);
+      const method = view.getUint16(8, true);
+      const size = view.getUint32(18, true);
+      const nameLength = view.getUint16(26, true);
+      const extraLength = view.getUint16(28, true);
+      // 暗号化、サイズ後置、ZIP64、未対応の圧縮方式は通常の読み込みに任せる
+      if (flags & 0x0009 || size === 0xffffffff || (method !== 0 && method !== 8)) {
+        throw new Error('並行展開に対応していないZIP形式です');
+      }
+
+      const name = new TextDecoder().decode((await this.take(nameLength + extraLength)).subarray(0, nameLength));
+      if (remaining.delete(name)) {
+        files.set(name, await this.parseEntry(size, method === 8));
+      } else {
+        await this.forEachChunk(size, () => {});
+      }
+    }
+
+    this.drain();
+    return files;
+  }
+
+  /**
+   * 1ファイル分を、受信・展開・パースを並行させて読み込む
+   * @param {number} size - ZIP内でのバイト数
+   * @param {boolean} compressed - 圧縮されている場合はtrue
+   * @returns {Promise<Array<Object>>} GTFSParser.parse()と同じ結果
+   */
+  async parseEntry(size, compressed) {
+    const { readable, writable } = compressed ? new DecompressionStream('deflate-raw') : new TransformStream();
+    const writer = writable.getWriter();
+    const feed = async () => {
+      try {
+        await this.forEachChunk(size, chunk => writer.write(chunk));
+        await writer.close();
+      } catch (error) {
+        writer.abort(error).catch(() => {});
+        throw error;
+      }
+    };
+    const [rows] = await Promise.all([this.parseRows(readable.getReader()), feed()]);
+    return rows;
+  }
+
+  /**
+   * 展開済みのバイト列を、行がそろった分から順にパースする
+   * @param {ReadableStreamDefaultReader} reader - 展開済みデータ
+   * @returns {Promise<Array<Object>>} パース結果
+   */
+  async parseRows(reader) {
+    const decoder = new TextDecoder();
+    const rows = [];
+    let headers = null;
+    let rest = '';
+
+    for (;;) {
+      const { done, value } = await reader.read();
+      const lines = (rest + decoder.decode(value, { stream: !done })).split('\n');
+      rest = done ? '' : lines.pop();
+      if (!headers && lines.length > 0) {
+        headers = GTFSParser.parseCSVLine(lines.shift());
+      }
+      GTFSParser.parseRows(lines, headers, 0, lines.length, rows);
+      if (done) return rows;
+
+      if (Date.now() - this.lastYield > 100) {
+        await yieldToPaint();
+        this.lastYield = Date.now();
+      }
+    }
+  }
+
+  /**
+   * ちょうどlengthバイトを取り出す
+   * @param {number} length - バイト数
+   * @returns {Promise<Uint8Array>}
+   */
+  async take(length) {
+    const result = new Uint8Array(length);
+    let offset = 0;
+    await this.forEachChunk(length, chunk => {
+      result.set(chunk, offset);
+      offset += chunk.length;
+    });
+    return result;
+  }
+
+  /**
+   * 続くlengthバイトを、届いた単位でcallbackに渡す
+   * @param {number} length - バイト数
+   * @param {Function} callback - Uint8Arrayを受け取る処理
+   */
+  async forEachChunk(length, callback) {
+    while (length > 0) {
+      if (this.buffer.length === 0) {
+        const { done, value } = await this.reader.read();
+        if (done) throw new Error('ZIPファイルが途中で終わっています');
+        this.buffer = value;
+        continue;
+      }
+      const chunk = this.buffer.subarray(0, length);
+      this.buffer = this.buffer.subarray(chunk.length);
+      length -= chunk.length;
+      this.consumed += chunk.length;
+      await callback(chunk);
+      this.onBytes(this.consumed);
+    }
+  }
+
+  /**
+   * 残りを裏で受信し切る。路線図などが同じZIPを使うため、中断せずHTTPキャッシュに残す
+   */
+  async drain() {
+    try {
+      while (!(await this.reader.read()).done);
+    } catch (e) {
+      // 必要なデータは取得済みのため無視する
+    }
   }
 }
 
@@ -336,6 +538,18 @@ class DataLoader {
   }
 
   /**
+   * 進捗を通知し、重い処理に入る前に画面へ描画させる
+   * @param {string} message - 進捗メッセージ
+   * @param {number} percent - 全体の進捗（0〜100）
+   * @returns {Promise<void>}
+   */
+  async reportProgress(message, percent) {
+    if (!this.onProgress) return;
+    this.onProgress(message, percent);
+    await yieldToPaint();
+  }
+
+  /**
    * 全データを1回の読み込みで取得（要件1.1, 1.2）
    * KV、事前処理済みJSONファイル、ZIPファイルの順に試行
    * @returns {Promise<void>}
@@ -353,24 +567,18 @@ class DataLoader {
       const overallStartTime = Date.now();
       
       // 進捗コールバック: データロード開始
-      if (this.onProgress) {
-        this.onProgress('データを読み込んでいます...');
-      }
+      await this.reportProgress('データを読み込んでいます...', 3);
       
       // IndexedDBキャッシュから読み込みを試行
       let gtfsData = null;
       if (this.cache) {
         try {
-          if (this.onProgress) {
-            this.onProgress('データを読み込んでいます...');
-          }
+          await this.reportProgress('データを読み込んでいます...', 3);
           gtfsData = await this.cache.get('gtfs-data', 24 * 60 * 60 * 1000); // 24時間有効
           if (gtfsData) {
             this.logDebug('IndexedDBキャッシュからデータを読み込みました');
             
-            if (this.onProgress) {
-              this.onProgress('データを処理しています...');
-            }
+            await this.reportProgress('データを処理しています...', 40);
             
             // キャッシュから読み込んだデータをメモリに設定
             this.busStops = gtfsData.busStops;
@@ -383,23 +591,17 @@ class DataLoader {
             this.calendar = gtfsData.calendar;
             this.gtfsStops = gtfsData.gtfsStops;
             
-            if (this.onProgress) {
-              this.onProgress('方向情報を付与しています...');
-            }
+            await this.reportProgress('方向情報を付与しています...', 80);
             
             // 方向情報を付与
             this.enrichTripsWithDirection();
             
-            if (this.onProgress) {
-              this.onProgress('インデックスを生成しています...');
-            }
+            await this.reportProgress('インデックスを生成しています...', 84);
             
             // インデックスを生成
             this.generateIndexes();
             
-            if (this.onProgress) {
-              this.onProgress('マッピングデータを読み込んでいます...');
-            }
+            await this.reportProgress('仕上げをしています...', 90);
             
             // バス停マッピングと路線名マッピングを並列で読み込み
             await Promise.all([
@@ -412,9 +614,7 @@ class DataLoader {
               totalDuration: `${overallEndTime - overallStartTime}ms`
             });
             
-            if (this.onProgress) {
-              this.onProgress('データの読み込みが完了しました');
-            }
+            await this.reportProgress('データの読み込みが完了しました', 100);
             
             return; // キャッシュから読み込めたので終了
           }
@@ -427,9 +627,7 @@ class DataLoader {
       // KVからの読み込みを試行（要件4.1, 4.5）
       if (this.kvNamespace) {
         try {
-          if (this.onProgress) {
-            this.onProgress('KVからデータを読み込んでいます...');
-          }
+          await this.reportProgress('時刻表を読み込んでいます...', 5);
           
           // タイムアウト付きでKVから読み込み（要件4.5: 5秒タイムアウト）
           gtfsData = await Promise.race([
@@ -439,9 +637,7 @@ class DataLoader {
             )
           ]);
           
-          if (this.onProgress) {
-            this.onProgress('データを変換しています...');
-          }
+          await this.reportProgress('時刻表を準備しています...', 70);
           
           // 変換済みデータを生成
           const transformStartTime = Date.now();
@@ -486,27 +682,21 @@ class DataLoader {
           this.calendar = gtfsData.calendar;
           this.gtfsStops = gtfsData.stops;
           
-          if (this.onProgress) {
-            this.onProgress('方向情報を付与しています...');
-          }
+          await this.reportProgress('方向情報を付与しています...', 80);
           
           // 方向情報を付与（データ変換後、インデックス生成前）
           const directionStartTime = Date.now();
           this.enrichTripsWithDirection();
           const directionEndTime = Date.now();
           
-          if (this.onProgress) {
-            this.onProgress('インデックスを生成しています...');
-          }
+          await this.reportProgress('インデックスを生成しています...', 84);
           
           // インデックスを生成（要件2.1, 7.1）
           const indexStartTime = Date.now();
           this.generateIndexes();
           const indexEndTime = Date.now();
           
-          if (this.onProgress) {
-            this.onProgress('マッピングデータを読み込んでいます...');
-          }
+          await this.reportProgress('仕上げをしています...', 90);
           
           // バス停マッピングと路線名マッピングを並列で読み込み（多言語対応）
           const mappingStartTime = Date.now();
@@ -543,9 +733,7 @@ class DataLoader {
             mappingDuration: `${mappingEndTime - mappingStartTime}ms`
           });
           
-          if (this.onProgress) {
-            this.onProgress('データの読み込みが完了しました');
-          }
+          await this.reportProgress('データの読み込みが完了しました', 100);
           
           return; // KVから読み込めたので終了
         } catch (error) {
@@ -562,16 +750,12 @@ class DataLoader {
         this.logDebug('事前処理済みJSONファイルから読み込みます');
         
         try {
-          if (this.onProgress) {
-            this.onProgress('JSONファイルを読み込んでいます...');
-          }
+          await this.reportProgress('時刻表を読み込んでいます...', 10);
           
           // 事前処理済みJSONファイルを読み込む（高速）
           gtfsData = await this.loadProcessedJSONFiles();
           
-          if (this.onProgress) {
-            this.onProgress('データを変換しています...');
-          }
+          await this.reportProgress('時刻表を準備しています...', 70);
           
           // 変換済みデータを生成
           // プリビルドファイルが存在する場合はブラウザ側の変換処理をスキップ
@@ -623,27 +807,21 @@ class DataLoader {
           this.calendar = gtfsData.calendar;
           this.gtfsStops = gtfsData.stops;
 
-          if (this.onProgress) {
-            this.onProgress('方向情報を付与しています...');
-          }
+          await this.reportProgress('方向情報を付与しています...', 80);
 
           // 方向情報を付与（trips_with_direction.jsonを使用時はスキップ）
           const directionStartTime = Date.now();
           this.enrichTripsWithDirection();
           const directionEndTime = Date.now();
 
-          if (this.onProgress) {
-            this.onProgress('インデックスを生成しています...');
-          }
+          await this.reportProgress('インデックスを生成しています...', 84);
 
           // インデックスを生成（要件2.1, 7.1）
           const indexStartTime = Date.now();
           this.generateIndexes();
           const indexEndTime = Date.now();
 
-          if (this.onProgress) {
-            this.onProgress('マッピングデータを読み込んでいます...');
-          }
+          await this.reportProgress('仕上げをしています...', 90);
 
           // バス停マッピングと路線名マッピングを並列で読み込み（多言語対応）
           const mappingStartTime = Date.now();
@@ -686,9 +864,7 @@ class DataLoader {
             }
           });
           
-          if (this.onProgress) {
-            this.onProgress('データの読み込みが完了しました');
-          }
+          await this.reportProgress('データの読み込みが完了しました', 100);
           
           return; // JSONファイルから読み込めたので終了
         } catch (error) {
@@ -701,30 +877,26 @@ class DataLoader {
       // Cloudflare Pagesの25MB制限を回避するため、ZIPファイルを使用
       this.logDebug('ZIPファイルから読み込みます');
       
-      if (this.onProgress) {
-        this.onProgress('ZIPファイルを検索しています...');
-      }
+      await this.reportProgress('最新の時刻表を確認しています...', 4);
       
       // GTFS ZIPファイルを検索
       const zipPath = await this.findGTFSZipFile();
       
-      if (this.onProgress) {
-        this.onProgress('ZIPファイルを読み込んでいます...');
+      gtfsData = await this.loadGTFSWhileDownloading(zipPath);
+      
+      if (!gtfsData) {
+        await this.reportProgress('時刻表をダウンロードしています...', 5);
+        
+        // ZIPファイルを読み込んで解凍（1回のみ）
+        const zip = await this.loadGTFSZip(zipPath);
+        
+        await this.reportProgress('時刻表を読み取っています...', 35);
+        
+        // GTFSファイルをパース（1回のみ）
+        gtfsData = await this.parseGTFSFiles(zip);
       }
       
-      // ZIPファイルを読み込んで解凍（1回のみ）
-      const zip = await this.loadGTFSZip(zipPath);
-      
-      if (this.onProgress) {
-        this.onProgress('GTFSファイルを解析しています...');
-      }
-      
-      // GTFSファイルをパース（1回のみ）
-      gtfsData = await this.parseGTFSFiles(zip);
-      
-      if (this.onProgress) {
-        this.onProgress('データを変換しています...');
-      }
+      await this.reportProgress('時刻表を準備しています...', 70);
       
       // 変換済みデータを生成
       const transformStartTime = Date.now();
@@ -769,27 +941,21 @@ class DataLoader {
       this.calendar = gtfsData.calendar;
       this.gtfsStops = gtfsData.stops;
       
-      if (this.onProgress) {
-        this.onProgress('方向情報を付与しています...');
-      }
+      await this.reportProgress('方向情報を付与しています...', 80);
       
       // 方向情報を付与（データ変換後、インデックス生成前）
       const directionStartTime = Date.now();
       this.enrichTripsWithDirection();
       const directionEndTime = Date.now();
       
-      if (this.onProgress) {
-        this.onProgress('インデックスを生成しています...');
-      }
+      await this.reportProgress('インデックスを生成しています...', 84);
       
       // インデックスを生成（要件2.1, 7.1）
       const indexStartTime = Date.now();
       this.generateIndexes();
       const indexEndTime = Date.now();
       
-      if (this.onProgress) {
-        this.onProgress('マッピングデータを読み込んでいます...');
-      }
+      await this.reportProgress('仕上げをしています...', 90);
       
       // バス停マッピングと路線名マッピングを並列で読み込み（多言語対応）
       const mappingStartTime = Date.now();
@@ -803,6 +969,7 @@ class DataLoader {
       
       // IndexedDBキャッシュに保存（非同期で実行、エラーが発生しても続行）
       if (this.cache) {
+        await this.reportProgress('次回のためにデータを保存しています...', 94);
         this.cache.set('gtfs-data', {
           busStops: this.busStops,
           timetable: this.timetable,
@@ -836,9 +1003,7 @@ class DataLoader {
         busStopMappingCount: this.busStopMapping ? this.busStopMapping.length : 0
       });
       
-      if (this.onProgress) {
-        this.onProgress('データの読み込みが完了しました');
-      }
+      await this.reportProgress('データの読み込みが完了しました', 100);
     } catch (error) {
       // エラーコードが設定されている場合はそのまま再スロー
       if (error.code) {
@@ -1205,6 +1370,84 @@ class DataLoader {
   }
 
   /**
+   * ZIPをダウンロードしながら、並行して展開・パースする
+   * @param {string} zipPath - ZIPファイルのパス
+   * @returns {Promise<Object|null>} parseGTFSFiles()と同じ形式。利用できない場合はnull
+   */
+  async loadGTFSWhileDownloading(zipPath) {
+    if (!GTFSStreamReader.isSupported()) return null;
+
+    try {
+      const response = await fetch(zipPath);
+      if (!response.ok || !response.body?.getReader) return null;
+
+      const message = '時刻表を読み込んでいます...';
+      await this.reportProgress(message, 5);
+      const total = Number(response.headers.get('Content-Length'));
+      const reader = new GTFSStreamReader(response.body, bytes => {
+        if (this.onProgress && total) {
+          this.onProgress(message, 5 + Math.min(bytes / total, 1) * 65);
+        }
+      });
+      const files = await reader.read([
+        'stops.txt', 'stop_times.txt', 'routes.txt', 'trips.txt', 'calendar.txt', 'agency.txt',
+        'fare_attributes.txt', 'fare_rules.txt', 'feed_info.txt'
+      ]);
+
+      const gtfsData = {
+        stops: files.get('stops.txt'),
+        stopTimes: files.get('stop_times.txt'),
+        routes: files.get('routes.txt'),
+        trips: files.get('trips.txt'),
+        calendar: files.get('calendar.txt'),
+        agency: files.get('agency.txt'),
+        fareAttributes: files.get('fare_attributes.txt') || [],
+        fareRules: files.get('fare_rules.txt') || []
+      };
+      if (!gtfsData.calendar || !gtfsData.agency) {
+        throw new Error('必須のGTFSファイルが不足しています');
+      }
+      this.checkGTFSData(gtfsData, files.get('feed_info.txt') || []);
+      return gtfsData;
+    } catch (error) {
+      console.warn('並行読み込みに失敗したため、通常の読み込みに切り替えます:', error);
+      return null;
+    }
+  }
+
+  /**
+   * 必須データの有無を確認し、バージョン情報を保存する
+   * @param {Object} gtfsData - パース済みのGTFSデータ
+   * @param {Array<Object>} feedInfo - feed_info.txtのデータ
+   * @throws {Error} 必須データが空の場合
+   */
+  checkGTFSData(gtfsData, feedInfo) {
+    // データの妥当性チェック（要件4.4, 4.5）
+    if (!gtfsData.stops || gtfsData.stops.length === 0) {
+      throw new Error('stops.txtが空または不正です');
+    }
+    if (!gtfsData.stopTimes || gtfsData.stopTimes.length === 0) {
+      throw new Error('stop_times.txtが空または不正です');
+    }
+    if (!gtfsData.routes || gtfsData.routes.length === 0) {
+      throw new Error('routes.txtが空または不正です');
+    }
+    if (!gtfsData.trips || gtfsData.trips.length === 0) {
+      throw new Error('trips.txtが空または不正です');
+    }
+
+    // バージョン情報を保存
+    if (feedInfo.length > 0) {
+      this.gtfsVersion = {
+        publisher: feedInfo[0].feed_publisher_name || '',
+        version: feedInfo[0].feed_version || '',
+        startDate: feedInfo[0].feed_start_date || '',
+        endDate: feedInfo[0].feed_end_date || ''
+      };
+    }
+  }
+
+  /**
    * GTFSファイルを並列で抽出してパース（要件6.1: 並列読み込み）
    * @param {JSZip} zip - ZIPオブジェクト
    * @returns {Promise<Object>} パースされたGTFSデータ
@@ -1219,10 +1462,10 @@ class DataLoader {
       // 不要なファイル（shapes.txt、translations.txtなど）は読み込まない（要件6.3）
       const fileTimings = {};
       
-      const extractWithTiming = async (filename) => {
+      const extractWithTiming = async (filename, onUpdate) => {
         const startTime = Date.now();
         try {
-          const text = await this.extractGTFSFile(zip, filename);
+          const text = await this.extractGTFSFile(zip, filename, onUpdate);
           const endTime = Date.now();
           const duration = endTime - startTime;
           fileTimings[filename] = duration;
@@ -1250,7 +1493,12 @@ class DataLoader {
         fareRulesText
       ] = await Promise.all([
         extractWithTiming('stops.txt'),
-        extractWithTiming('stop_times.txt'),
+        extractWithTiming('stop_times.txt', ({ percent }) => {
+          // 最も大きいファイルなので、解凍の進捗として使う
+          if (this.onProgress) {
+            this.onProgress('時刻表を読み取っています...', 35 + percent * 0.15);
+          }
+        }),
         extractWithTiming('routes.txt'),
         extractWithTiming('trips.txt'),
         extractWithTiming('calendar.txt'),
@@ -1271,7 +1519,9 @@ class DataLoader {
       const parseStartTime = Date.now();
       const gtfsData = {
         stops: GTFSParser.parse(stopsText),
-        stopTimes: GTFSParser.parse(stopTimesText),
+        stopTimes: await GTFSParser.parseInChunks(stopTimesText, ratio =>
+          this.reportProgress('時刻表を読み取っています...', 50 + ratio * 20)
+        ),
         routes: GTFSParser.parse(routesText),
         trips: GTFSParser.parse(tripsText),
         calendar: GTFSParser.parse(calendarText),
@@ -1285,32 +1535,7 @@ class DataLoader {
       // 要件3.1: パース時間をログ出力（デバッグモードのみ）
       this.logDebug(`GTFSファイルのパース時間: ${parseDuration}ms`);
       
-      // データの妥当性チェック（要件4.4, 4.5）
-      if (!gtfsData.stops || gtfsData.stops.length === 0) {
-        throw new Error('stops.txtが空または不正です');
-      }
-      if (!gtfsData.stopTimes || gtfsData.stopTimes.length === 0) {
-        throw new Error('stop_times.txtが空または不正です');
-      }
-      if (!gtfsData.routes || gtfsData.routes.length === 0) {
-        throw new Error('routes.txtが空または不正です');
-      }
-      if (!gtfsData.trips || gtfsData.trips.length === 0) {
-        throw new Error('trips.txtが空または不正です');
-      }
-      
-      // バージョン情報を保存
-      if (feedInfoText) {
-        const feedInfo = GTFSParser.parse(feedInfoText);
-        if (feedInfo.length > 0) {
-          this.gtfsVersion = {
-            publisher: feedInfo[0].feed_publisher_name || '',
-            version: feedInfo[0].feed_version || '',
-            startDate: feedInfo[0].feed_start_date || '',
-            endDate: feedInfo[0].feed_end_date || ''
-          };
-        }
-      }
+      this.checkGTFSData(gtfsData, feedInfoText ? GTFSParser.parse(feedInfoText) : []);
       
       const overallEndTime = Date.now();
       const overallDuration = overallEndTime - overallStartTime;
@@ -1355,9 +1580,10 @@ class DataLoader {
    * 要件6.3: 不要なファイル（shapes.txt、translations.txtなど）は読み込まない
    * @param {JSZip} zip - ZIPオブジェクト
    * @param {string} filename - 抽出するファイル名
+   * @param {Function} [onUpdate] - JSZipの解凍進捗コールバック
    * @returns {Promise<string>} ファイルの内容（テキスト）
    */
-  async extractGTFSFile(zip, filename) {
+  async extractGTFSFile(zip, filename, onUpdate) {
     try {
       const file = zip.file(filename);
       
@@ -1365,7 +1591,7 @@ class DataLoader {
         throw new Error(`ファイル ${filename} がZIPアーカイブ内に見つかりません`);
       }
       
-      const text = await file.async('text');
+      const text = await file.async('text', onUpdate);
       const lines = text.split('\n').length;
       
       this.logDebug(`GTFSファイル抽出: ${filename}`, { 
@@ -1378,6 +1604,30 @@ class DataLoader {
       console.error(`GTFSファイル抽出エラー (${filename}):`, error);
       throw new Error(`GTFSファイル ${filename} の抽出に失敗しました: ${error.message}`);
     }
+  }
+
+  /**
+   * レスポンス本文を、ダウンロードの進捗を通知しながら読み込む
+   * @param {Response} response - fetchのレスポンス
+   * @returns {Promise<ArrayBuffer>} 本文
+   */
+  async readWithProgress(response) {
+    const total = Number(response.headers?.get('Content-Length'));
+    if (!this.onProgress || !total || !response.body?.getReader) {
+      return response.arrayBuffer();
+    }
+
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.length;
+      this.onProgress('時刻表をダウンロードしています...', 5 + Math.min(received / total, 1) * 30);
+    }
+    return new Blob(chunks).arrayBuffer();
   }
 
   /**
@@ -1401,7 +1651,7 @@ class DataLoader {
         throw error;
       }
       
-      const arrayBuffer = await response.arrayBuffer();
+      const arrayBuffer = await this.readWithProgress(response);
       const fileSize = arrayBuffer.byteLength;
       
       this.logDebug('GTFS ZIPファイル読み込み完了', { 
@@ -1758,6 +2008,17 @@ class DataLoader {
       tripsByRoute.get(trip.route_id).push(trip);
     });
 
+    // stop_timesは十数万件あるため、便ごとの全件走査を避けて一度だけグループ化する
+    const stopTimesByTrip = new Map();
+    this.stopTimes.forEach(stopTime => {
+      const group = stopTimesByTrip.get(stopTime.trip_id);
+      if (group) {
+        group.push(stopTime);
+      } else {
+        stopTimesByTrip.set(stopTime.trip_id, [stopTime]);
+      }
+    });
+
     let successCount = 0;
     let failureCount = 0;
     let skippedCount = 0;
@@ -1785,7 +2046,7 @@ class DataLoader {
         const directionMap = DirectionDetector.detectDirectionByStopSequence(
           routeId,
           trips,
-          this.stopTimes
+          trips.flatMap(trip => stopTimesByTrip.get(trip.trip_id) || [])
         );
 
         // 判定結果をtripに反映
@@ -2580,6 +2841,18 @@ class DataTransformer {
       progressCallback('インデックス作成完了', { duration: `${indexEndTime - indexStartTime}ms` });
     }
 
+    // 方向は便ごとに決まるため、停車時刻ごとに判定し直さず結果を使い回す
+    const tripsByRoute = new Map();
+    tripsData.forEach(trip => {
+      const group = tripsByRoute.get(trip.route_id);
+      if (group) {
+        group.push(trip);
+      } else {
+        tripsByRoute.set(trip.route_id, [trip]);
+      }
+    });
+    const detectedDirections = new Map();
+
     const transformStartTime = Date.now();
     const totalRecords = stopTimesData.length;
     let processedRecords = 0;
@@ -2607,7 +2880,13 @@ class DataTransformer {
         } else {
           // フォールバック: DirectionDetectorを使用（要件3.3）
           if (typeof DirectionDetector !== 'undefined') {
-            direction = DirectionDetector.detectDirection(trip, route.route_id, tripsData);
+            if (!detectedDirections.has(trip)) {
+              detectedDirections.set(
+                trip,
+                DirectionDetector.detectDirection(trip, route.route_id, tripsByRoute.get(route.route_id))
+              );
+            }
+            direction = detectedDirections.get(trip);
           }
         }
       }
@@ -2799,4 +3078,5 @@ class DataTransformer {
 // グローバルに公開
 window.DataLoader = DataLoader;
 window.GTFSParser = GTFSParser;
+window.GTFSStreamReader = GTFSStreamReader;
 window.DataTransformer = DataTransformer;
