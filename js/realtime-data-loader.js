@@ -382,6 +382,7 @@ class RealtimeDataLoader {
         type: isCancellation ? 'cancellation' : 'delay',
         headerText: headerText || '',
         descriptionText: descriptionText || '',
+        url: this.extractTranslatedText(alert.url) || null,
         activeStart: activeStart,
         activeEnd: activeEnd,
         affectedRoutes: [],

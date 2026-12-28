@@ -272,7 +272,8 @@
     "show_inbound_only": "復路のみを表示"
   },
   "alert": {
-    "delay_title": "お知らせ"
+    "delay_title": "お知らせ",
+    "open_link": "詳しく見る"
   },
   "vehicle": {
     "trip_id": "便ID",

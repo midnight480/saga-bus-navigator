@@ -272,7 +272,8 @@
     "show_inbound_only": "Show inbound only"
   },
   "alert": {
-    "delay_title": "Information"
+    "delay_title": "Information",
+    "open_link": "View details"
   },
   "vehicle": {
     "trip_id": "Trip ID",

@@ -890,18 +890,32 @@ class RealtimeVehicleController {
       card.appendChild(descriptionContainer);
     }
     
+    // お知らせに詳細ページのURLが付いている場合は、開閉に関係なくリンクを表示
+    const url = (alert.url || '').trim();
+    if (typeof window !== 'undefined' && window.URLParser && window.URLParser.isValidURL(url)) {
+      const label = window.translationManager
+        ? window.translationManager.translate('alert.open_link')
+        : '詳しく見る';
+      const link = window.URLParser.createLinkElement(url, label);
+      link.className = 'alert-link';
+      card.appendChild(link);
+    }
+    
     // AlertEnhancerが設定されている場合、非同期翻訳を開始
     if (this.alertEnhancer && this.alertEnhancer.shouldTranslate()) {
       this._startAsyncTranslation(alert, alertId, card);
     }
     
     // クリックイベントで展開/折りたたみ
-    titleContainer.addEventListener('click', () => {
+    titleContainer.addEventListener('click', (e) => {
+      // 見出し内のリンクを押したときは開閉しない
+      if (e.target.closest?.('a')) return;
       this.toggleAlertCard(card, titleContainer, toggleIcon);
     });
     
     // キーボード操作対応（Enter/Spaceキー）
     titleContainer.addEventListener('keydown', (e) => {
+      if (e.target.closest?.('a')) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         this.toggleAlertCard(card, titleContainer, toggleIcon);

@@ -288,3 +288,9 @@ body[data-view="routes"] .footer, body[data-view="live"] .footer { display: none
   display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 12px; border: 1px solid var(--color-border); border-radius: 8px;
   background: var(--color-bg-secondary); color: var(--color-text-primary); font-size: .8125rem;
 }
+
+.alert-header, .alert-description { white-space: pre-line; overflow-wrap: anywhere; }
+.alert-card a { color: var(--color-accent); text-decoration: underline; }
+.alert-link { display: inline-block; padding: 10px 0 2px; font-size: .875rem; font-weight: 600; }
+.alert-card { background: var(--color-bg-primary); box-shadow: none; }
+.alert-card .alert-header { color: var(--color-text-primary); }
