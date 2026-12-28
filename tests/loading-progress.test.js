@@ -89,3 +89,52 @@ describe('データ読み込み', () => {
     expect(rows[99].direction).toBe('1');
   });
 });
+
+describe('ダウンロードと並行した展開', () => {
+  const read = async (options, names, chunkSize = 7) => {
+    const JSZip = require('jszip');
+    const zip = new JSZip();
+    zip.file('skip.txt', 'x'.repeat(500));
+    zip.file('a.txt', '\ufeff"id","name"\r\n"1","佐賀,駅"\r\n"2","県庁前"\r\n');
+    zip.file('b.txt', 'id\n3');
+    zip.file('later.txt', 'y'.repeat(500));
+    const bytes = await zip.generateAsync({ type: 'uint8array', ...options });
+    let position = 0;
+    const body = {
+      getReader: () => ({
+        read: async () => {
+          const value = bytes.subarray(position, position + chunkSize);
+          position += value.length;
+          return { done: value.length === 0, value };
+        }
+      })
+    };
+    const reader = new window.GTFSStreamReader(body);
+    return { files: await reader.read(names), consumed: reader.consumed, total: bytes.length };
+  };
+
+  it.each(['DEFLATE', 'STORE'])('細切れに届いても正しく読み、必要な分がそろえば返す (%s)', async compression => {
+    const { files, consumed, total } = await read({ compression }, ['a.txt', 'b.txt']);
+    expect(files.get('a.txt')).toEqual([{ id: '1', name: '佐賀,駅' }, { id: '2', name: '県庁前' }]);
+    expect(files.get('b.txt')).toEqual([{ id: '3' }]);
+    expect(consumed).toBeLessThan(total);
+  });
+
+  it('存在しないファイルは結果に含めない', async () => {
+    const { files } = await read({}, ['a.txt', 'none.txt']);
+    expect([...files.keys()]).toEqual(['a.txt']);
+  });
+
+  it('先頭から順に読めないZIPはエラーにし、読み込み側は通常の方法に切り替える', async () => {
+    await expect(read({ streamFiles: true }, ['a.txt'])).rejects.toThrow('対応していない');
+
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true,
+      headers: new Headers(),
+      body: { getReader: () => ({ read: async () => ({ done: true }) }) }
+    })));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await new window.DataLoader().loadGTFSWhileDownloading('x.zip')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+});
