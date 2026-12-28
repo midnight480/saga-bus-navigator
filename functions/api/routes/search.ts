@@ -43,16 +43,6 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:trips`, 'json'),
     ]);
 
-    // stop_timesを全チャンク読み込み
-    const stopTimesChunks: any[] = [];
-    let chunkIndex = 0;
-    while (chunkIndex < 10) { // 最大10チャンク
-      const chunk = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:stop_times_${chunkIndex}`, 'json');
-      if (!chunk || !Array.isArray(chunk)) break;
-      stopTimesChunks.push(...chunk);
-      chunkIndex++;
-    }
-
     if (!Array.isArray(stops) || !Array.isArray(routes) || !Array.isArray(trips)) {
       return new Response(
         JSON.stringify({ error: 'データ形式が不正です' }),
@@ -77,24 +67,35 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
     // 経路を検索
     const foundRoutes: any[] = [];
-    const fromStopIds = fromStops.map((s: any) => s.stop_id);
-    const toStopIds = toStops.map((s: any) => s.stop_id);
+    const fromStopIds = new Set(fromStops.map((s: any) => s.stop_id));
+    const toStopIds = new Set(toStops.map((s: any) => s.stop_id));
 
-    // 各tripで始点と終点を通るものを探す
+    // 便ごとに、始点と終点で最初に停車する時刻を記録する。
+    // 便のたびに全時刻を探すとCPU時間の上限を超えるため、時刻データは1回だけ走査する。
+    const fromStopTimes = new Map<string, any>();
+    const toStopTimes = new Map<string, any>();
+    const keepFirst = (map: Map<string, any>, stopTime: any) => {
+      const current = map.get(stopTime.trip_id);
+      if (!current || parseInt(stopTime.stop_sequence) < parseInt(current.stop_sequence)) {
+        map.set(stopTime.trip_id, stopTime);
+      }
+    };
+
+    for (let chunkIndex = 0; chunkIndex < 10; chunkIndex++) { // 最大10チャンク
+      const chunk = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:stop_times_${chunkIndex}`, 'json');
+      if (!chunk || !Array.isArray(chunk)) break;
+      for (const stopTime of chunk) {
+        if (fromStopIds.has(stopTime.stop_id)) keepFirst(fromStopTimes, stopTime);
+        if (toStopIds.has(stopTime.stop_id)) keepFirst(toStopTimes, stopTime);
+      }
+    }
+
+    // 始点→終点の順に停車する便を探す
     for (const trip of trips) {
-      const tripStopTimes = stopTimesChunks
-        .filter((st: any) => st.trip_id === trip.trip_id)
-        .sort((a: any, b: any) => parseInt(a.stop_sequence) - parseInt(b.stop_sequence));
+      const fromStopTime = fromStopTimes.get(trip.trip_id);
+      const toStopTime = toStopTimes.get(trip.trip_id);
 
-      // 始点と終点のインデックスを探す
-      const fromIndex = tripStopTimes.findIndex((st: any) => fromStopIds.includes(st.stop_id));
-      const toIndex = tripStopTimes.findIndex((st: any) => toStopIds.includes(st.stop_id));
-
-      // 始点→終点の順で存在するか確認
-      if (fromIndex !== -1 && toIndex !== -1 && fromIndex < toIndex) {
-        const fromStopTime = tripStopTimes[fromIndex];
-        const toStopTime = tripStopTimes[toIndex];
-        
+      if (fromStopTime && toStopTime && parseInt(fromStopTime.stop_sequence) < parseInt(toStopTime.stop_sequence)) {
         const route = routes.find((r: any) => r.route_id === trip.route_id);
         
         foundRoutes.push({
