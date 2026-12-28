@@ -108,6 +108,8 @@
     "base_url": "https://bus.saga-city.link/api",
     "authentication_title": "Authentication",
     "authentication_desc": "Currently, no authentication is required to use the API. All endpoints are freely accessible.",
+    "rate_limit_title": "Rate Limit",
+    "rate_limit_desc": "Requests from the same IP address and User-Agent are limited to one per minute across all endpoints. Requests over the limit receive a 429 response. Wait for the number of seconds in the Retry-After header before retrying.",
     "response_format_title": "Response Format",
     "response_format_desc": "All responses are returned in JSON format.",
     "cors_title": "CORS Support",

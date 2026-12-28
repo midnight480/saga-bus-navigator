@@ -161,11 +161,13 @@ function calculateDuration(departureTime: string, arrivalTime: string): number {
  * 
  * @param args ツールパラメータ
  * @param baseUrl ベースURL（テスト用）
+ * @param fetchApi REST APIの呼び出し方法
  * @returns ツール実行結果
  */
 export async function executeSearchRoutes(
   args: any,
-  baseUrl: string = ''
+  baseUrl: string = '',
+  fetchApi: (url: string) => Promise<Response> = (url) => fetch(url)
 ): Promise<ToolResult> {
   try {
     // パラメータバリデーション
@@ -205,7 +207,7 @@ export async function executeSearchRoutes(
 
     const apiUrl = `${baseUrl}/api/routes/search?${params.toString()}`;
     
-    const response = await fetch(apiUrl);
+    const response = await fetchApi(apiUrl);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
