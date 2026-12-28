@@ -86,6 +86,7 @@
     "via_stop": "経由バス停",
     "passing_time": "通過",
     "cancel_selection": "選択を中止",
+    "current_location": "現在地",
     "tile_failed": "地図の一部を読み込めませんでした",
     "tile_retry": "再読み込み"
   },

@@ -48,3 +48,13 @@ test('選ばずに閉じると元の停留所に戻る', async ({ page }) => {
   await page.getByRole('button', { name: '閉じる' }).click();
   await expect(page.locator('#departure-stop')).toHaveValue('佐賀駅バスセンター');
 });
+
+test('地図から選ぶ画面で現在地へ移動できる', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 33.2494, longitude: 130.2988 });
+  await page.locator('#departure-stop').click();
+  await page.locator('#map-select-departure').click();
+  await page.locator('#map-container').getByRole('button', { name: '現在地', exact: true }).click();
+  await expect(page.locator('.current-location-marker')).toBeInViewport();
+  await expect(page.locator('#map-select-title')).toHaveText('のる停留所をえらぶ');
+});

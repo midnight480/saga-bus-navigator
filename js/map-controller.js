@@ -1583,15 +1583,23 @@ class MapController {
    */
   setupCurrentLocationButton() {
     // Leafletのコントロールとして現在地ボタンを作成
-    const currentLocationControl = L.control({ position: 'bottomright' });
+    // スマートフォンでは右下が下部メニューに隠れるため、右上に置く
+    const isMobile = window.matchMedia && window.matchMedia('(max-width: 899px)').matches;
+    const currentLocationControl = L.control({ position: isMobile ? 'topright' : 'bottomright' });
     
     currentLocationControl.onAdd = () => {
       const div = L.DomUtil.create('div', 'current-location-control');
       const button = L.DomUtil.create('button', 'current-location-button');
       button.type = 'button';
-      button.setAttribute('aria-label', '現在地を表示');
+      const label = L.DomUtil.create('span', 'location-label');
+      label.setAttribute('data-i18n', 'map.current_location');
+      const text = window.ViewUtils ? window.ViewUtils.t('map.current_location') : '';
+      // 翻訳の読み込み前はキーがそのまま返る。読み込み後はdata-i18nで更新される
+      label.textContent = text && text !== 'map.current_location' ? text : '現在地';
       button.innerHTML = '<span class="location-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="2" fill="currentColor"/><line x1="12" y1="4" x2="12" y2="8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="16" x2="12" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4" y1="12" x2="8" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
       
+      button.appendChild(label);
+
       // クリックイベントを設定
       L.DomEvent.on(button, 'click', (e) => {
         L.DomEvent.stopPropagation(e);

@@ -294,6 +294,8 @@ class SearchView {
   setMapOpen(open) {
     this.section.classList.toggle('is-map-open', open);
     document.getElementById('toggle-map').setAttribute('aria-expanded', String(open));
+    // 入力欄にフォーカスが残っていると、iPhoneの入力バーが地図に重なる
+    if (open && document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     if (open && window.mapController.map) window.mapController.map.invalidateSize();
   }
 
