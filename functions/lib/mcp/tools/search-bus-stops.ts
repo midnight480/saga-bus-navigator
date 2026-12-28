@@ -103,11 +103,13 @@ function validateParams(args: any): { valid: boolean; error?: string } {
  * 
  * @param args ツールパラメータ
  * @param baseUrl ベースURL（テスト用）
+ * @param fetchApi REST APIの呼び出し方法
  * @returns ツール実行結果
  */
 export async function executeSearchBusStops(
   args: any,
-  baseUrl: string = ''
+  baseUrl: string = '',
+  fetchApi: (url: string) => Promise<Response> = (url) => fetch(url)
 ): Promise<ToolResult> {
   try {
     // パラメータバリデーション
@@ -135,7 +137,7 @@ export async function executeSearchBusStops(
     // REST APIを呼び出し
     const apiUrl = `${baseUrl}/api/stops/search?q=${encodeURIComponent(query)}&limit=${limit}`;
     
-    const response = await fetch(apiUrl);
+    const response = await fetchApi(apiUrl);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));

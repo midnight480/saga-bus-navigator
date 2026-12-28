@@ -10,9 +10,11 @@ import { SessionManager } from '../lib/mcp/session-manager';
 import { RateLimiter } from '../lib/mcp/rate-limiter';
 import { ErrorHandler, MCPErrorCode } from '../lib/mcp/error-handler';
 import { SecurityLayer } from '../lib/mcp/security';
+import { createInternalFetch } from '../lib/mcp/internal-api';
 
 interface Env {
   RATE_LIMIT_KV?: KVNamespace;
+  GTFS_DATA?: KVNamespace;
 }
 
 // グローバルインスタンス（Cloudflare Workersの起動時に1回だけ初期化）
@@ -24,10 +26,10 @@ const securityLayer = new SecurityLayer();
  * MCPサーバーインスタンスを取得
  * リクエストのURLからbaseURLを抽出してサーバーを初期化
  */
-function getMCPServer(request: Request): MCPServer {
+function getMCPServer(request: Request, env: Env): MCPServer {
   const url = new URL(request.url);
   const baseUrl = `${url.protocol}//${url.host}`;
-  return new MCPServer(baseUrl);
+  return new MCPServer(baseUrl, env.GTFS_DATA ? createInternalFetch(env) : undefined);
 }
 
 /**
@@ -109,7 +111,7 @@ export const onRequestPost = async (context: {
   request: Request;
   env: Env;
 }): Promise<Response> => {
-  const { request } = context;
+  const { request, env } = context;
 
   try {
     // クライアントIPアドレスを取得
@@ -136,7 +138,7 @@ export const onRequestPost = async (context: {
     }
 
     // MCPサーバーインスタンスを取得
-    const mcpServer = getMCPServer(request);
+    const mcpServer = getMCPServer(request, env);
 
     // Content-Typeチェック
     const contentType = request.headers.get('Content-Type');

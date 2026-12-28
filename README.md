@@ -38,7 +38,7 @@
 
 本番環境: https://bus.saga-city.link/
 
-REST APIのベースURL: `https://bus.saga-city.link/api`
+REST APIのベースURL: `https://bus.saga-city.link/api`（同じIPアドレスとUser-Agentからは、全エンドポイント合計で1分間に1回まで）
 
 ```bash
 curl "https://bus.saga-city.link/api/stops/search?q=佐賀駅&limit=5"

@@ -759,6 +759,11 @@
           </section>
           
           <section class="api-section">
+            <h3 class="api-heading" data-i18n="api.rate_limit_title">レート制限</h3>
+            <p class="api-text" data-i18n="api.rate_limit_desc">同じIPアドレスとUser-Agentからのリクエストは、全エンドポイント合計で1分間に1回までです。超えた場合は429を返します。Retry-Afterヘッダーの秒数だけ待ってから再試行してください。</p>
+          </section>
+          
+          <section class="api-section">
             <h3 class="api-heading" data-i18n="api.response_format_title">レスポンス形式</h3>
             <p class="api-text" data-i18n="api.response_format_desc">全てのレスポンスはJSON形式で返されます。</p>
           </section>
