@@ -124,7 +124,7 @@ test.describe('CSP設定と地図タイル表示の確認', () => {
     await expect(mapContainer).toBeVisible();
 
     // Leaflet地図レイヤーが存在することを確認
-    const leafletContainer = await page.locator('.leaflet-container');
+    const leafletContainer = await page.locator('#map-container.leaflet-container');
     await expect(leafletContainer).toBeVisible();
 
     // タイル画像が読み込まれていることを確認
@@ -141,7 +141,7 @@ test.describe('CSP設定と地図タイル表示の確認', () => {
 
     // ズームインボタンを3回クリック
     for (let i = 0; i < 3; i++) {
-      await page.click('.leaflet-control-zoom-in');
+      await page.click('#map-container .leaflet-control-zoom-in');
       await page.waitForTimeout(1000);
       
       // タイルが読み込まれていることを確認
@@ -151,7 +151,7 @@ test.describe('CSP設定と地図タイル表示の確認', () => {
 
     // ズームアウトボタンを3回クリック
     for (let i = 0; i < 3; i++) {
-      await page.click('.leaflet-control-zoom-out');
+      await page.click('#map-container .leaflet-control-zoom-out');
       await page.waitForTimeout(1000);
       
       // タイルが読み込まれていることを確認

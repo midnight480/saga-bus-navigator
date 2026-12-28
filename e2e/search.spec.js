@@ -5,6 +5,11 @@
 
 const { test, expect } = require('@playwright/test');
 
+// 検索結果のすべての項目を確認するため「くわしく」表示で開く
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('resultMode', 'detail'));
+});
+
 test.describe('時刻表検索機能 - 統合テスト', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('http://localhost:8788');

@@ -133,12 +133,8 @@ test.describe('リアルタイム車両追跡機能', () => {
 
     await page.goto('/');
 
-    // エラーハンドリングを待つ
-    await page.waitForTimeout(3000);
-
     // エラーログが出力されることを確認
-    const fetchError = errors.find(error => error.includes('Failed to fetch'));
-    expect(fetchError).toBeTruthy();
+    await expect.poll(() => errors.some(error => error.includes('Failed to fetch')), { timeout: 15000 }).toBe(true);
   });
 
   test('エラーハンドリングが正常に動作する - HTTPエラー', async ({ page }) => {
@@ -160,12 +156,8 @@ test.describe('リアルタイム車両追跡機能', () => {
 
     await page.goto('/');
 
-    // エラーハンドリングを待つ
-    await page.waitForTimeout(3000);
-
     // エラーログが出力されることを確認
-    const httpError = errors.find(error => error.includes('HTTP error') || error.includes('502'));
-    expect(httpError).toBeTruthy();
+    await expect.poll(() => errors.some(error => error.includes('HTTP error') || error.includes('502')), { timeout: 15000 }).toBe(true);
   });
 
   test('ポーリングが正常に動作する', async ({ page }) => {

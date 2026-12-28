@@ -14,10 +14,10 @@ test.describe('時刻表検索 - 重複チェック', () => {
 
   test('時刻表検索結果に重複がないことを検証', async ({ page }) => {
     // 地図をズームインしてマーカークラスターを展開
-    await page.waitForSelector('.leaflet-control-zoom-in', { timeout: 5000 });
-    await page.click('.leaflet-control-zoom-in');
+    await page.waitForSelector('#map-container .leaflet-control-zoom-in', { timeout: 5000 });
+    await page.click('#map-container .leaflet-control-zoom-in');
     await page.waitForTimeout(500);
-    await page.click('.leaflet-control-zoom-in');
+    await page.click('#map-container .leaflet-control-zoom-in');
     await page.waitForTimeout(500);
 
     // バス停マーカーをクリックして時刻表モーダルを開く
@@ -122,10 +122,10 @@ test.describe('時刻表検索 - 重複チェック', () => {
 
   test('複数の路線で時刻表検索結果に重複がないことを検証', async ({ page }) => {
     // 地図をズームインしてマーカークラスターを展開
-    await page.waitForSelector('.leaflet-control-zoom-in', { timeout: 5000 });
-    await page.click('.leaflet-control-zoom-in');
+    await page.waitForSelector('#map-container .leaflet-control-zoom-in', { timeout: 5000 });
+    await page.click('#map-container .leaflet-control-zoom-in');
     await page.waitForTimeout(500);
-    await page.click('.leaflet-control-zoom-in');
+    await page.click('#map-container .leaflet-control-zoom-in');
     await page.waitForTimeout(500);
 
     // バス停マーカーをクリックして時刻表モーダルを開く
@@ -210,10 +210,10 @@ test.describe('時刻表検索 - 重複チェック', () => {
     });
 
     // 地図をズームインしてマーカークラスターを展開
-    await page.waitForSelector('.leaflet-control-zoom-in', { timeout: 5000 });
-    await page.click('.leaflet-control-zoom-in');
+    await page.waitForSelector('#map-container .leaflet-control-zoom-in', { timeout: 5000 });
+    await page.click('#map-container .leaflet-control-zoom-in');
     await page.waitForTimeout(500);
-    await page.click('.leaflet-control-zoom-in');
+    await page.click('#map-container .leaflet-control-zoom-in');
     await page.waitForTimeout(500);
 
     // バス停マーカーをクリックして時刻表モーダルを開く

@@ -12,7 +12,7 @@ test.describe('現在地表示機能', () => {
     }, { timeout: 5000 });
 
     // 現在地ボタンが表示されている
-    const currentLocationButton = page.locator('.current-location-button');
+    const currentLocationButton = page.locator('#map-container .current-location-button');
     await expect(currentLocationButton).toBeVisible();
 
     // 地図コンテナも表示されている
@@ -33,7 +33,7 @@ test.describe('現在地表示機能', () => {
     }, { timeout: 5000 });
 
     // 現在地ボタンのアイコンを確認（SVGアイコン）
-    const locationIcon = page.locator('.current-location-button .location-icon');
+    const locationIcon = page.locator('#map-container .current-location-button .location-icon');
     await expect(locationIcon).toBeVisible();
 
     // SVG要素が存在することを確認
