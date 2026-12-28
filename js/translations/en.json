@@ -83,7 +83,9 @@
     "arrival_stop": "Arrival Stop",
     "via_stop": "Via Stop",
     "passing_time": "Passing",
-    "cancel_selection": "Cancel selection"
+    "cancel_selection": "Cancel selection",
+    "tile_failed": "Part of the map could not be loaded",
+    "tile_retry": "Reload"
   },
   "footer": {
     "usage": "How to Use",

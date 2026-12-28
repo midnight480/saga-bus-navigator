@@ -81,9 +81,7 @@ const ViewUtils = {
     const map = L.map(containerId, {
       center: [33.2635, 130.3005], zoom: 11, minZoom: 6, maxZoom: 18, preferCanvas: true, ...options
     });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors', maxZoom: 18
-    }).addTo(map);
+    OsmTiles.addTo(map);
     return map;
   }
 };

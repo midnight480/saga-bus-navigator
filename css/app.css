@@ -2206,15 +2206,6 @@ body {
   line-height: 1.4;
 }
 
-/* タイル読み込みエラー通知 */
-.tile-error-notification {
-  background-color: var(--color-bg-secondary);
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  margin: 10px;
-  max-width: 350px;
-}
-
 .notification-content {
   display: flex;
   align-items: center;
@@ -2253,8 +2244,7 @@ body {
     font-size: 0.875rem;
   }
   
-  .map-data-error,
-  .tile-error-notification {
+  .map-data-error {
     max-width: calc(100vw - 20px);
   }
   

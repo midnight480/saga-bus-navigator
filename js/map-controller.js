@@ -149,124 +149,10 @@ class MapController {
   }
   
   /**
-   * 地図タイルレイヤーをセットアップする（エラーハンドリング付き）
+   * 地図タイルレイヤーをセットアップする（失敗時の再試行はOsmTilesが行う）
    */
   setupTileLayer() {
-    // プライマリタイルサーバー
-    const primaryTileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-    // 代替タイルサーバー
-    const fallbackTileUrl = 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png';
-    
-    let tileLoadErrorCount = 0;
-    let currentTileLayer = null;
-    const TILE_ERROR_THRESHOLD = 5;
-    
-    // iPhoneのChromeを検出（実機でのみ発生する問題のため）
-    const isIPhoneChrome = /iPhone|iPad|iPod/i.test(navigator.userAgent) && /Chrome/i.test(navigator.userAgent);
-    
-    // プライマリタイルレイヤーを作成
-    // iPhoneのChromeでは読み込み速度を遅くするため、updateWhenZoomingをfalseに設定
-    const tileLayerOptions = {
-      attribution: '© OpenStreetMap contributors',
-      maxZoom: 18,
-      minZoom: 10,
-      errorTileUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
-    };
-    
-    // iPhoneのChromeでは、ズーム中のタイル更新を無効化し、ズーム完了後に更新する
-    // iPhoneのChromeでは、ズーム中のタイル更新を無効化し、ズーム完了後に更新する
-    if (isIPhoneChrome) {
-      tileLayerOptions.updateWhenZooming = false; // ズーム中はタイルを更新しない
-      // 他の過度な制限（updateWhenIdle: falseなど）は削除し、Leafletのデフォルト動作に任せる
-      console.log('[MapController] iPhoneのChromeを検出しました。ズーム中のタイル更新のみ制限します。');
-    }
-    
-    currentTileLayer = L.tileLayer(primaryTileUrl, tileLayerOptions);
-    
-    // タイル読み込みエラーイベントを監視
-    currentTileLayer.on('tileerror', (error) => {
-      tileLoadErrorCount++;
-      
-      // エラーの詳細情報を収集
-      const errorDetails = {
-        message: error.error ? error.error.message : 'Unknown error',
-        tileUrl: error.tile ? error.tile.src : 'Unknown',
-        errorCount: tileLoadErrorCount,
-        userAgent: navigator.userAgent,
-        isMobile: /iPhone|iPad|iPod|Android/i.test(navigator.userAgent),
-        timestamp: new Date().toISOString()
-      };
-      
-      this.logError('地図タイルの読み込みに失敗しました', errorDetails);
-      
-      // モバイル実機での診断情報を出力
-      if (errorDetails.isMobile) {
-        console.warn('[MapController] モバイル実機でのタイル読み込みエラー:', {
-          tileUrl: errorDetails.tileUrl,
-          errorCount: errorDetails.errorCount,
-          userAgent: errorDetails.userAgent,
-          suggestion: 'ネットワーク接続またはCSP設定を確認してください'
-        });
-      }
-      
-      // エラーが一定数を超えたら代替サーバーに切り替え
-      if (tileLoadErrorCount >= TILE_ERROR_THRESHOLD && currentTileLayer._url === primaryTileUrl) {
-        this.logError('代替タイルサーバーに切り替えます', {
-          from: primaryTileUrl,
-          to: fallbackTileUrl,
-          errorCount: tileLoadErrorCount
-        });
-        
-        // 現在のレイヤーを削除
-        this.map.removeLayer(currentTileLayer);
-        
-        // 代替タイルレイヤーを作成
-        // iPhoneのChromeでは同じオプションを適用
-        const fallbackTileLayerOptions = {
-          attribution: '© OpenStreetMap contributors',
-          maxZoom: 18,
-          minZoom: 10,
-          errorTileUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
-        };
-        
-        if (isIPhoneChrome) {
-          fallbackTileLayerOptions.updateWhenZooming = false;
-        }
-        
-        currentTileLayer = L.tileLayer(fallbackTileUrl, fallbackTileLayerOptions);
-        
-        // 代替サーバーでもエラーを監視
-        currentTileLayer.on('tileerror', (fallbackError) => {
-          this.logError('代替タイルサーバーでも読み込みに失敗しました', {
-            message: fallbackError.error ? fallbackError.error.message : 'Unknown error',
-            tileUrl: fallbackError.tile ? fallbackError.tile.src : 'Unknown'
-          });
-        });
-        
-        currentTileLayer.addTo(this.map);
-        
-        // エラーカウントをリセット
-        tileLoadErrorCount = 0;
-        
-        // ユーザーに通知
-        this.displayTileErrorNotification();
-      }
-    });
-    
-    // タイル読み込み成功を監視（エラーカウントをリセットするため）
-    currentTileLayer.on('tileload', () => {
-      // タイルが正常に読み込まれた場合は、エラーカウントをリセット
-      if (tileLoadErrorCount > 0) {
-        console.log(`[MapController] タイルが正常に読み込まれました。エラーカウントをリセットします（以前のエラー数: ${tileLoadErrorCount}）`);
-        tileLoadErrorCount = 0;
-      }
-    });
-    
-    // タイルレイヤーを地図に追加
-    currentTileLayer.addTo(this.map);
-    
-    // iPhoneのChrome用の手動更新ロジックは削除しました
-    // Leafletの標準的な動作で十分であり、手動更新が逆に不具合の原因となっていたため
+    const currentTileLayer = OsmTiles.addTo(this.map, { minZoom: 10 });
     
     // タイルレイヤーを保存
     this.currentTileLayer = currentTileLayer;
@@ -428,42 +314,6 @@ class MapController {
     }
   }
   
-  /**
-   * タイル読み込みエラー通知を表示する
-   */
-  displayTileErrorNotification() {
-    if (this.map) {
-      const notification = L.control({ position: 'bottomleft' });
-      notification.onAdd = () => {
-        const div = L.DomUtil.create('div', 'tile-error-notification');
-        const contentDiv = document.createElement('div');
-        contentDiv.className = 'notification-content';
-        
-        const iconSpan = document.createElement('span');
-        iconSpan.className = 'notification-icon';
-        iconSpan.textContent = 'ℹ️';
-        
-        const textSpan = document.createElement('span');
-        textSpan.className = 'notification-text';
-        textSpan.textContent = '地図の読み込みに問題が発生したため、代替サーバーを使用しています';
-        
-        contentDiv.appendChild(iconSpan);
-        contentDiv.appendChild(textSpan);
-        
-        div.appendChild(contentDiv);
-        
-        // 5秒後に自動的に非表示
-        setTimeout(() => {
-          if (div.parentNode) {
-            div.parentNode.removeChild(div);
-          }
-        }, 5000);
-        
-        return div;
-      };
-      notification.addTo(this.map);
-    }
-  }
   
   /**
    * ライブラリ読み込みエラーを地図コンテナに表示する
