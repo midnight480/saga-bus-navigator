@@ -16,7 +16,7 @@ test.describe('フッターページ - ブラウザ互換性', () => {
   test.describe('基本的なモーダル機能', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     
@@ -115,7 +115,7 @@ test.describe('フッターページ - ブラウザ互換性', () => {
   test.describe('タブ切り替え機能', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
       
       // 使い方モーダルを開く
@@ -207,7 +207,7 @@ test.describe('フッターページ - ブラウザ互換性', () => {
   test.describe('CSSスタイルとアニメーション', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     
@@ -302,7 +302,7 @@ test.describe('フッターページ - ブラウザ互換性', () => {
   test.describe('コンテンツ表示', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     
@@ -408,7 +408,7 @@ test.describe('フッターページ - ブラウザ互換性', () => {
       
       // デスクトップサイズに設定
       await page.setViewportSize({ width: 1024, height: 768 });
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
       
       // 使い方リンクをクリック
@@ -432,7 +432,7 @@ test.describe('フッターページ - ブラウザ互換性', () => {
       
       // タブレットサイズに設定
       await page.setViewportSize({ width: 768, height: 1024 });
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
       
       // 使い方リンクをクリック
@@ -452,7 +452,7 @@ test.describe('フッターページ - ブラウザ互換性', () => {
       
       // モバイルサイズに設定
       await page.setViewportSize({ width: 375, height: 667 });
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
       
       // 使い方リンクをクリック
@@ -475,7 +475,7 @@ test.describe('フッターページ - ブラウザ互換性', () => {
   test.describe('JavaScript機能', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     
@@ -549,7 +549,7 @@ test.describe('フッターページ - ブラウザ互換性', () => {
   test.describe('パフォーマンス', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     

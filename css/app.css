@@ -24,8 +24,6 @@
   --color-fare: #e65100;
   --color-header-gradient-start: #0b6e5f;
   --color-header-gradient-end: #0b6e5f;
-  --color-footer-bg: #1d2b27;
-  --color-footer-text: #ffffff;
   --color-shadow: rgba(0, 0, 0, 0.1);
   --color-shadow-dark: rgba(0, 0, 0, 0.2);
   --color-overlay: rgba(0, 0, 0, 0.5);
@@ -55,8 +53,6 @@
   --color-fare: #ffb347;
   --color-header-gradient-start: #0a3f37;
   --color-header-gradient-end: #0a3f37;
-  --color-footer-bg: #0c1210;
-  --color-footer-text: #e0e0e0;
   --color-shadow: rgba(0, 0, 0, 0.3);
   --color-shadow-dark: rgba(0, 0, 0, 0.5);
   --color-overlay: rgba(0, 0, 0, 0.7);
@@ -1264,32 +1260,6 @@ body {
 }
 
 /* ========================================
-   Footer
-   ======================================== */
-
-.footer {
-  background-color: var(--color-footer-bg);
-  color: var(--color-footer-text);
-  padding: 1.5rem 1rem;
-  text-align: center;
-  margin-top: auto;
-}
-
-.footer-text {
-  font-size: 0.875rem;
-}
-
-.footer-link {
-  color: var(--color-footer-text);
-  text-decoration: none;
-  margin: 0 0.5rem;
-}
-
-.footer-link:hover {
-  text-decoration: underline;
-}
-
-/* ========================================
    Language Switcher
    ======================================== */
 
@@ -1596,11 +1566,6 @@ body {
 
   .suggestion-item {
     cursor: pointer;
-  }
-
-  .footer-link:focus-visible {
-    outline: 2px solid white;
-    outline-offset: 2px;
   }
 }
 

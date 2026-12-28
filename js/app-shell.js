@@ -4,7 +4,7 @@
  */
 class AppShell {
   constructor() {
-    this.VIEWS = ['search', 'routes', 'live', 'favorites'];
+    this.VIEWS = ['search', 'routes', 'live', 'favorites', 'help'];
     this.controllers = {};
     this.current = null;
     this.ready = false;
@@ -65,7 +65,8 @@ class AppShell {
       else link.removeAttribute('aria-current');
     });
     if (changed) window.scrollTo(0, 0);
-    if (this.ready) this.controllers[view].show(parsed ? parsed.params : new URLSearchParams());
+    // ヘルプは静的な画面なのでコントローラーを持たない
+    if (this.ready && this.controllers[view]) this.controllers[view].show(parsed ? parsed.params : new URLSearchParams());
   }
 }
 

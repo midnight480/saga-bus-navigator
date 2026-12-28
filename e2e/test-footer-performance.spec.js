@@ -13,7 +13,7 @@ test.describe('フッターページ - パフォーマンス', () => {
   test.describe('7.1 モーダル表示速度の確認', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     
@@ -182,7 +182,7 @@ test.describe('フッターページ - パフォーマンス', () => {
   test.describe('7.2 アニメーションの滑らかさの確認', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     
@@ -460,7 +460,7 @@ test.describe('フッターページ - パフォーマンス', () => {
   test.describe('パフォーマンス総合評価', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     

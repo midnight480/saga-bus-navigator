@@ -16,7 +16,7 @@ test.describe('フッターページ - アクセシビリティ', () => {
   test.describe('6.1 キーボードナビゲーションの確認', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     
@@ -229,7 +229,7 @@ test.describe('フッターページ - アクセシビリティ', () => {
   test.describe('6.2 ARIA属性の確認', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     
@@ -479,7 +479,7 @@ test.describe('フッターページ - アクセシビリティ', () => {
   test.describe('複合的なアクセシビリティシナリオ', () => {
     
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     

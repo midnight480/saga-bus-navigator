@@ -94,7 +94,7 @@
     "mcp": "MCP",
     "data_source": "Real-time Data Provider",
     "copyright": "Saga Bus Navigator",
-    "data_provider_text": "Real-time Data Provider:",
+    "data_provider_text": "Real-time Data Provider",
     "data_provider_link": "Saga Bus Open Data"
   },
   "api": {
@@ -378,7 +378,8 @@
     "search": "Search",
     "routes": "Route map",
     "live": "Live buses",
-    "favorites": "Favorites"
+    "favorites": "Favorites",
+    "help": "Help"
   },
   "network": {
     "query": "Filter by route or stop",

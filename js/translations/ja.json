@@ -94,7 +94,7 @@
     "mcp": "MCP",
     "data_source": "リアルタイムデータ提供",
     "copyright": "佐賀バスナビ",
-    "data_provider_text": "リアルタイムデータ提供:",
+    "data_provider_text": "リアルタイムデータ提供",
     "data_provider_link": "佐賀バスオープンデータ"
   },
   "api": {
@@ -378,7 +378,8 @@
     "search": "経路検索",
     "routes": "路線図",
     "live": "バス位置",
-    "favorites": "お気に入り"
+    "favorites": "お気に入り",
+    "help": "ヘルプ"
   },
   "network": {
     "query": "路線名・停留所名で絞り込み",
