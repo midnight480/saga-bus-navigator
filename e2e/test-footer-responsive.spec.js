@@ -16,7 +16,7 @@ test.describe('フッターページ - レスポンシブデザイン', () => {
     test.beforeEach(async ({ page }) => {
       // モバイルビューポートを設定（iPhone SE サイズ）
       await page.setViewportSize({ width: 375, height: 667 });
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     
@@ -156,7 +156,7 @@ test.describe('フッターページ - レスポンシブデザイン', () => {
     test.beforeEach(async ({ page }) => {
       // タブレットビューポートを設定（iPad サイズ）
       await page.setViewportSize({ width: 768, height: 1024 });
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
     });
     
@@ -297,7 +297,7 @@ test.describe('フッターページ - レスポンシブデザイン', () => {
     
     test('767pxでモバイルスタイルが適用される', async ({ page }) => {
       await page.setViewportSize({ width: 767, height: 1024 });
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
       
       await page.click('a[href="#usage"]');
@@ -315,7 +315,7 @@ test.describe('フッターページ - レスポンシブデザイン', () => {
     
     test('768pxでタブレットスタイルが適用される', async ({ page }) => {
       await page.setViewportSize({ width: 768, height: 1024 });
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
       
       await page.click('a[href="#usage"]');
@@ -336,7 +336,7 @@ test.describe('フッターページ - レスポンシブデザイン', () => {
     
     test('モバイルでお問い合わせモーダルが全画面表示される', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 667 });
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
       
       await page.click('a[href="#contact"]');
@@ -353,7 +353,7 @@ test.describe('フッターページ - レスポンシブデザイン', () => {
     
     test('タブレット・PCでお問い合わせモーダルが中央配置される', async ({ page }) => {
       await page.setViewportSize({ width: 1024, height: 768 });
-      await page.goto('/');
+      await page.goto('/#/help');
       await page.waitForLoadState('networkidle');
       
       await page.click('a[href="#contact"]');
