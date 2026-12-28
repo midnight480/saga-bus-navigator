@@ -145,6 +145,8 @@ Claude Desktopの設定ファイル（`~/Library/Application Support/Claude/clau
 
 このMCPサーバは、佐賀市のバス情報を提供するREST API（https://bus.saga-city.link/api）を使用しています。
 
+REST APIには、IPアドレスとUser-Agentの組み合わせごとに1分間に1回までの制限があります。続けてツールを使う場合は、制限の緩いリモート版（`https://bus.saga-city.link/api/mcp`、1分間に60回）を利用してください。
+
 対象事業者：
 - 佐賀市営バス
 - 祐徳バス

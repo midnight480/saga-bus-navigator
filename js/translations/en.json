@@ -16,7 +16,8 @@
     "toggle_map": "Map",
     "nearest": "Near me",
     "nearest_loading": "Looking for nearby stops...",
-    "nearest_failed": "Could not get your location"
+    "nearest_failed": "Could not get your location",
+    "conditions_done": "Use these conditions"
   },
   "time": {
     "weekday_type": "Day Type",
@@ -64,7 +65,8 @@
     "close_detail": "Hide",
     "bound_for": "For {{name}}",
     "in_minutes": "in {{minutes}} min",
-    "departing_now": "Departing now"
+    "departing_now": "Departing now",
+    "change_trip": "Change search"
   },
   "map": {
     "select_from_map": "Select from Map",
@@ -108,6 +110,8 @@
     "base_url": "https://bus.saga-city.link/api",
     "authentication_title": "Authentication",
     "authentication_desc": "Currently, no authentication is required to use the API. All endpoints are freely accessible.",
+    "rate_limit_title": "Rate Limit",
+    "rate_limit_desc": "Requests from the same IP address and User-Agent are limited to one per minute across all endpoints. Requests over the limit receive a 429 response. Wait for the number of seconds in the Retry-After header before retrying.",
     "response_format_title": "Response Format",
     "response_format_desc": "All responses are returned in JSON format.",
     "cors_title": "CORS Support",
@@ -436,5 +440,13 @@
     "go_routes": "Open route map",
     "search_trip": "Search this trip",
     "no_more_buses": "No more buses today"
+  },
+  "picker": {
+    "title_departure": "Where do you board?",
+    "title_arrival": "Where do you get off?",
+    "close": "Close",
+    "recent": "Recent stops",
+    "others": "Others",
+    "jump": "Jump to {{name}}"
   }
 }

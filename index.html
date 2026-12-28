@@ -128,13 +128,18 @@
         <form id="search-form" class="search-form">
           <!-- いつ（条件は折りたたみ、選択中の内容だけを見せる） -->
           <details id="search-conditions" class="search-conditions">
-            <summary><span id="conditions-summary">いますぐ</span></summary>
+            <summary><svg class="field-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="4"/><path d="M24 13v12l8 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="conditions-summary">いますぐ</span></summary>
           <!-- Time Selection -->
           <div class="form-group">
             <fieldset class="time-options">
               <legend class="form-label" data-i18n="time.search_conditions">検索条件</legend>
               
               <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="time-option" value="now" class="radio-input" checked disabled>
+                  <span class="radio-text" data-i18n="time.now">今すぐ</span>
+                </label>
+                
                 <label class="radio-label">
                   <input type="radio" name="time-option" value="departure-time" class="radio-input" disabled>
                   <span class="radio-text" data-i18n="time.departure_time">出発時刻指定</span>
@@ -143,11 +148,6 @@
                 <label class="radio-label">
                   <input type="radio" name="time-option" value="arrival-time" class="radio-input" disabled>
                   <span class="radio-text" data-i18n="time.arrival_time">到着時刻指定</span>
-                </label>
-                
-                <label class="radio-label">
-                  <input type="radio" name="time-option" value="now" class="radio-input" checked disabled>
-                  <span class="radio-text" data-i18n="time.now">今すぐ</span>
                 </label>
                 
                 <label class="radio-label">
@@ -216,6 +216,7 @@
               </div>
             </fieldset>
           </div>
+          <button type="button" id="conditions-done" class="secondary-button" data-i18n="search.conditions_done">この条件にする</button>
           </details>
 
           <!-- Departure Stop -->
@@ -244,7 +245,7 @@
             <small id="departure-stop-help" class="form-help" data-i18n="search.input_help">1文字以上入力すると候補が表示されます</small>
           </div>
 
-          <button type="button" id="swap-stops" class="swap-button" aria-label="乗車と降車を入れ替え" data-i18n-aria-label="search.swap">⇅</button>
+          <button type="button" id="swap-stops" class="swap-button" aria-label="乗車と降車を入れ替え" data-i18n-aria-label="search.swap"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M10 3v17m-6-6 6 6 6-6M22 21V4m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
           <!-- Arrival Stop -->
           <div class="form-group">
@@ -273,8 +274,9 @@
           <button type="button" id="save-trip" class="text-button" aria-pressed="false" hidden></button>
 
           <!-- Search Button -->
-          <button type="submit" id="search-button" class="btn btn-primary" disabled data-i18n="search.search_button">
-            検索
+          <button type="submit" id="search-button" class="btn btn-primary" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="m15 15 6 6" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+            <span data-i18n="search.search_button">しらべる</span>
           </button>
         </form>
         
@@ -289,6 +291,7 @@
 
       <!-- Results Section -->
       <section class="results-section">
+        <button type="button" id="results-trip" class="results-trip"></button>
         <div class="results-head">
           <h2 class="section-title" data-i18n="results.title">検索結果</h2>
           <div id="result-mode" class="segmented" role="group" aria-label="結果の表示方法" data-i18n-aria-label="results.mode_label" hidden>
@@ -314,6 +317,10 @@
       </section>
 
       <div class="map-column">
+        <div class="picker-head map-select-head">
+          <button type="button" id="map-select-cancel" class="picker-close" aria-label="閉じる" data-i18n-aria-label="picker.close">×</button>
+          <strong id="map-select-title"></strong>
+        </div>
         <button type="button" id="toggle-map" class="secondary-button" aria-expanded="false" aria-controls="map-container" data-i18n="search.toggle_map">地図</button>
     <!-- Map Section -->
     <section class="map-section">
@@ -749,6 +756,11 @@
           <section class="api-section">
             <h3 class="api-heading" data-i18n="api.authentication_title">認証</h3>
             <p class="api-text" data-i18n="api.authentication_desc">現在、APIの利用に認証は不要です。全てのエンドポイントは自由にアクセスできます。</p>
+          </section>
+          
+          <section class="api-section">
+            <h3 class="api-heading" data-i18n="api.rate_limit_title">レート制限</h3>
+            <p class="api-text" data-i18n="api.rate_limit_desc">同じIPアドレスとUser-Agentからのリクエストは、全エンドポイント合計で1分間に1回までです。超えた場合は429を返します。Retry-Afterヘッダーの秒数だけ待ってから再試行してください。</p>
           </section>
           
           <section class="api-section">
@@ -1459,10 +1471,12 @@ fetch('https://bus.saga-city.link/api/stops/first-last?stop=佐賀駅バスセ�
   <script src="/js/route-controller.js"></script>
   <script src="/js/service-calendar.js"></script>
   <script src="/js/stop-groups.js"></script>
+  <script src="/js/stop-readings.js"></script>
   <script src="/js/route-network.js"></script>
   <script src="/js/route-colors.js"></script>
   <script src="/js/favorites.js"></script>
   <script src="/js/view-utils.js"></script>
+  <script src="/js/stop-picker.js"></script>
   <script src="/js/search-view.js"></script>
   <script src="/js/network-view.js"></script>
   <script src="/js/live-view.js"></script>

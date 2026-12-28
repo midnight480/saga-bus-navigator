@@ -78,7 +78,10 @@ export class MCPServer {
   private tools: Map<string, Tool> = new Map();
   private baseUrl: string;
 
-  constructor(baseUrl: string = '') {
+  constructor(
+    baseUrl: string = '',
+    private readonly fetchApi?: (url: string) => Promise<Response>
+  ) {
     this.baseUrl = baseUrl;
     
     // バス停検索ツールを登録
@@ -279,15 +282,15 @@ export class MCPServer {
 
       switch (params.name) {
         case 'search_bus_stops':
-          result = await executeSearchBusStops(params.arguments, this.baseUrl);
+          result = await executeSearchBusStops(params.arguments, this.baseUrl, this.fetchApi);
           break;
 
         case 'search_routes':
-          result = await executeSearchRoutes(params.arguments, this.baseUrl);
+          result = await executeSearchRoutes(params.arguments, this.baseUrl, this.fetchApi);
           break;
 
         case 'get_first_last_bus':
-          result = await executeGetFirstLastBus(params.arguments, this.baseUrl);
+          result = await executeGetFirstLastBus(params.arguments, this.baseUrl, this.fetchApi);
           break;
 
         default:

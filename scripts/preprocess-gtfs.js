@@ -14,6 +14,7 @@
  * - data/processed/feed_info.json
  * - data/processed/calendar_dates.json（運行日の例外。祝日・年末年始・特別ダイヤ）
  * - data/processed/route_network.json（路線図用に間引いた路線形状）
+ * - data/processed/stop_readings.json（停留所名の読みがな）
  * 
  * これにより、ブラウザ側でのZIP展開のオーバーヘッドを削減し、
  * 高速なデータ読み込みを実現します。
@@ -25,6 +26,7 @@ const { promisify } = require('util');
 const JSZip = require('jszip');
 const DirectionDetector = require('../js/direction-detector');
 const RouteNetwork = require('../js/route-network');
+const StopReadings = require('../js/stop-readings');
 
 const readFile = promisify(fs.readFile);
 const writeFile = promisify(fs.writeFile);
@@ -414,6 +416,15 @@ async function processGTFSZip(zipPath, outputDir) {
       await writeFile(path.join(outputDir, 'route_network.json'), networkJson, 'utf8');
       prebuilt.routeNetwork = 'route_network.json';
       console.log(`  ✓ route_network.json (${network.length}路線, ${(networkJson.length / 1024).toFixed(0)}KB)`);
+
+      // 7. 停留所名の読みがな
+      const translationsFile = zip.file('translations.txt');
+      if (translationsFile) {
+        const readings = StopReadings.build(parsedData.stops, parseCSV((await translationsFile.async('text')).replace(/^\uFEFF/, '')));
+        await writeFile(path.join(outputDir, 'stop_readings.json'), JSON.stringify(readings), 'utf8');
+        prebuilt.stopReadings = 'stop_readings.json';
+        console.log(`  ✓ stop_readings.json (${Object.keys(readings).length}件)`);
+      }
 
       console.log(`  ✓ プリビルドデータ生成完了`);
     } catch (error) {

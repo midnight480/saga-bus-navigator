@@ -34,7 +34,7 @@ Chrome と Edge の最新版で開発・テストしています。Firefox と S
 
 ## REST API・MCPサーバー
 
-バス停検索、経路検索、始発・終電を REST API で提供しています。
+バス停検索、経路検索、始発・終電を REST API で提供しています。同じIPアドレスとUser-Agentからは、全エンドポイント合計で1分間に1回まで使えます。
 
 ```bash
 curl "https://bus.saga-city.link/api/stops/search?q=佐賀駅&limit=5"

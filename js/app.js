@@ -1186,6 +1186,7 @@ class UIController {
       
       // クリアボタンを非表示
       this.hideClearSearchResultsButton();
+      if (window.searchView) window.searchView.onResultsDisplayed(results);
       return;
     }
     
@@ -2566,6 +2567,8 @@ async function initializeApp() {
     
     // のりばを停留所名でまとめるグループ
     const stopGroups = new StopGroups(dataLoader.gtfsStops);
+    // 読みがなは検索に必須ではないため、読み込みを待たない
+    StopReadings.load(dataLoader).then(readings => stopGroups.setReadings(readings));
     
     // SearchControllerの初期化
     window.searchController = new SearchController(
