@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { ApiClient } from './api-client.js';
 
 describe('API Client Properties', () => {

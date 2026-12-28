@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 // テスト対象のモジュールをモック
 const mockUIController = {

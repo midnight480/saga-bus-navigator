@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { searchBusStops, type SearchBusStopsArgs, type SearchBusStopsResponse } from './search-bus-stops.js';
 import * as apiClientModule from '../api-client.js';
 

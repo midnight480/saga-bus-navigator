@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { MCPServer } from '../../lib/mcp/server';
 
 describe('Property 1: JSON-RPC Protocol Compliance', () => {

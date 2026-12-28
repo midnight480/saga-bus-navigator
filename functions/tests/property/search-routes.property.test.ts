@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { executeSearchRoutes } from '../../lib/mcp/tools/search-routes';
 
 describe('Property 3: Route Search Result Structure', () => {

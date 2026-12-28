@@ -6,8 +6,8 @@
 
 ### 1. 依存ライブラリ
 
-- [ ] `gtfs-realtime-bindings@^1.1.0` がpackage.jsonに含まれている
-- [ ] `protobufjs@^7.2.5` がpackage.jsonに含まれている
+- [ ] `gtfs-realtime-bindings@^3.0.0` がpackage.jsonに含まれている
+- [ ] `protobufjs@^8.8.1` がpackage.jsonに含まれている
 - [ ] `npm install` を実行して依存関係がインストールされている
 - [ ] `npm list gtfs-realtime-bindings protobufjs` でインストールを確認
 

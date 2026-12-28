@@ -37,8 +37,8 @@ functions/api/alert.ts    → /api/alert
 
 以下のライブラリがpackage.jsonに含まれています：
 
-- `gtfs-realtime-bindings@^1.1.0` - Protocol Buffersデコード用
-- `protobufjs@^7.2.5` - gtfs-realtime-bindingsの依存
+- `gtfs-realtime-bindings@^3.0.0` - Protocol Buffersデコード用
+- `protobufjs@^8.8.1` - GTFS-Realtimeの復号（ブラウザ用は`js/protobuf.min.js`に同梱）
 
 ## デプロイ手順
 
@@ -50,9 +50,9 @@ npm list gtfs-realtime-bindings protobufjs
 
 # 出力例:
 # saga-bus-navigator@1.0.0
-# ├─┬ gtfs-realtime-bindings@1.1.1
-# │ └── protobufjs@7.5.4
-# └── protobufjs@7.5.4
+# ├─┬ gtfs-realtime-bindings@3.0.0
+# │ └── protobufjs@8.8.1
+# └── protobufjs@8.8.1
 ```
 
 ### ステップ2: ローカルでの動作確認

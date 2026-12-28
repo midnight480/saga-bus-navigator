@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 // BusStopTranslatorクラスをインポート
 const { createRequire } = await import('module');

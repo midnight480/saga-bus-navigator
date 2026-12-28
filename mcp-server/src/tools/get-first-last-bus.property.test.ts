@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { getFirstLastBus, type GetFirstLastBusArgs, type GetFirstLastBusResponse } from './get-first-last-bus.js';
 import * as apiClientModule from '../api-client.js';
 
