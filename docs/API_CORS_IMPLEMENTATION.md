@@ -126,7 +126,7 @@ npm test -- tests/api-cors.test.ts
 1. **Public API**: このAPIは公開APIとして設計されており、誰でも利用可能
 2. **認証不要**: 現在のバージョンでは認証機能を実装していない
 3. **読み取り専用**: 全てのエンドポイントがGETメソッドのみで、データの変更は行わない
-4. **レート制限**: IPアドレスとUser-Agentの組み合わせごとに、全エンドポイント合計で1分間に1回まで（`functions/api/_middleware.ts`）。サイト自身が使う `/api/vehicle` などは対象外
+4. **レート制限**: IPアドレスとUser-Agentの組み合わせごとに、全エンドポイント合計で1分間に1回まで（`functions/api/_middleware.ts`）。`/api/translate` は別枠で1分間に20回まで。サイト自身が使う `/api/vehicle` などは対象外
 
 ### 将来の改善案
 

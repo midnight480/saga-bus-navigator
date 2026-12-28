@@ -190,7 +190,7 @@ POST /api/translate
 | `INVALID_REQUEST` | 400 | リクエスト形式が不正 |
 | `TEXT_TOO_LONG` | 400 | テキストが長すぎる |
 | `UNSUPPORTED_LANGUAGE` | 400 | サポートされていない言語ペア |
-| `RATE_LIMIT` | 429 | レート制限に達した |
+| `RATE_LIMIT` | 429 | レート制限に達した（IPアドレスとUser-Agentの組み合わせごとに1分間に20回まで。`Retry-After` ヘッダーで待ち時間を返す） |
 | `TRANSLATION_ERROR` | 500 | 翻訳処理エラー |
 
 ## 翻訳機能の有効/無効設定

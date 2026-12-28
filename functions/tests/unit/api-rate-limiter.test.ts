@@ -1,20 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onRequest } from '../../api/_middleware';
 import { onRequestPost } from '../../api/mcp';
+import { PUBLIC_POLICY, TRANSLATE_POLICY } from '../../lib/api-rate-limiter';
 
 /** Cache APIの代わり。有効期限は記録側のresetAtで判定されるため扱わない */
 class FakeCache {
   store = new Map<string, string>();
-  async match(key: Request) {
-    const value = this.store.get(key.url);
+  async match(key: string) {
+    const value = this.store.get(key);
     return value === undefined ? undefined : new Response(value);
   }
-  async put(key: Request, response: Response) {
-    this.store.set(key.url, await response.text());
+  async put(key: string, response: Response) {
+    this.store.set(key, await response.text());
   }
 }
 
 let cache: FakeCache;
+
+/** 別インスタンスに届いた状態にする */
+function clearMemory() {
+  PUBLIC_POLICY.memory.clear();
+  TRANSLATE_POLICY.memory.clear();
+}
 
 async function call(path: string, { ip = '192.0.2.1', ua = 'test-agent', method = 'GET' } = {}) {
   const request = new Request(`https://example.com${path}`, {
@@ -24,8 +31,9 @@ async function call(path: string, { ip = '192.0.2.1', ua = 'test-agent', method 
   return (await onRequest({ request, next: async () => new Response('ok') } as any)) as unknown as Response;
 }
 
-describe('公開REST APIのレート制限', () => {
+describe('APIのレート制限', () => {
   beforeEach(() => {
+    clearMemory();
     cache = new FakeCache();
     vi.stubGlobal('caches', { default: cache });
     vi.useFakeTimers({ toFake: ['Date'], now: 1_000_000 });
@@ -54,6 +62,32 @@ describe('公開REST APIのレート制限', () => {
     expect((await call('/api/stops/search')).status).toBe(200);
   });
 
+  it('別インスタンスに届いても回数を共有する', async () => {
+    await call('/api/stops/search');
+    clearMemory();
+    expect((await call('/api/stops/search')).status).toBe(429);
+  });
+
+  it('翻訳は1分間に20回まで。同時に送っても超えられず、公開APIとは別に数える', async () => {
+    const post = () => call('/api/translate', { method: 'POST' });
+    const responses = await Promise.all(Array.from({ length: 30 }, post));
+    expect(responses.filter((r) => r.status === 200)).toHaveLength(20);
+    const blocked = responses.find((r) => r.status === 429)!;
+    expect((await blocked.json() as any).code).toBe('RATE_LIMIT');
+    expect((await call('/api/stops/search')).status).toBe(200);
+    vi.advanceTimersByTime(60_000);
+    expect((await post()).status).toBe(200);
+  });
+
+  it('翻訳の回数も別インスタンスと共有する', async () => {
+    for (let i = 0; i < 20; i++) {
+      clearMemory();
+      expect((await call('/api/translate', { method: 'POST' })).status).toBe(200);
+    }
+    clearMemory();
+    expect((await call('/api/translate', { method: 'POST' })).status).toBe(429);
+  });
+
   it('IPまたはUAが違えば別々に数える', async () => {
     await call('/api/stops/search');
     expect((await call('/api/stops/search', { ip: '192.0.2.2' })).status).toBe(200);
@@ -65,7 +99,7 @@ describe('公開REST APIのレート制限', () => {
     expect([...cache.store.keys()][0]).not.toContain('192.0.2.1');
   });
 
-  it.each(['vehicle', 'route', 'alert', 'translate', 'mcp', 'health'])('/api/%s は対象外', async (name) => {
+  it.each(['vehicle', 'route', 'alert', 'mcp', 'health'])('/api/%s は対象外', async (name) => {
     await call(`/api/${name}`);
     expect((await call(`/api/${name}`)).status).toBe(200);
     expect(cache.store.size).toBe(0);

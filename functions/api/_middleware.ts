@@ -1,16 +1,12 @@
-import { consume, createRateLimitResponse, isRateLimited } from '../lib/public-rate-limiter';
+import { consume, createRateLimitResponse, getPolicy } from '../lib/api-rate-limiter';
 
-/** /api/* の前段で、公開REST APIにレート制限をかける */
+/** /api/* の前段で、公開REST APIと翻訳にレート制限をかける */
 export const onRequest: PagesFunction = async (context) => {
-  if (isRateLimited(context.request as any)) {
-    let retryAfter = 0;
-    try {
-      retryAfter = await consume(context.request as any, (caches as any).default);
-    } catch (error) {
-      // 記録に失敗してもAPI自体は止めない
-      console.error('[Rate Limit Error]', error);
-    }
-    if (retryAfter > 0) return createRateLimitResponse(retryAfter) as any;
+  const request = context.request as any;
+  const policy = getPolicy(request);
+  if (policy) {
+    const retryAfter = await consume(request, (caches as any).default, policy);
+    if (retryAfter > 0) return createRateLimitResponse(retryAfter, policy.limit) as any;
   }
   return context.next();
 };
