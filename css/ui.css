@@ -4,6 +4,8 @@
    ======================================== */
 :root {
   --header-height: 56px;
+  --color-action: #c2410c;
+  --color-action-dark: #9a3412;
   --tabbar-height: calc(60px + env(safe-area-inset-bottom));
 }
 
@@ -92,12 +94,20 @@ body[data-view="live"] .alert-banner { display: none; }
 .quick-trips { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; overflow-x: auto; padding: 4px; }
 .quick-trips .chip { flex: none; }
 .quick-label { flex: none; font-size: .8125rem; color: var(--color-text-secondary); }
-.search-form { gap: 12px; }
-.search-form > .form-group { display: grid; grid-template-columns: 4.5rem 1fr; gap: 6px 8px; align-items: center; }
-.search-form > .form-group > :not(.form-label):not(.autocomplete-wrapper) { grid-column: 2; }
-.search-form > .form-group > .form-label { font-size: 1rem; font-weight: 700; color: var(--color-accent); }
-.search-form .autocomplete-wrapper .form-input { min-height: 56px; border-width: 2px; font-size: 1.0625rem; font-weight: 600; }
-.search-form .form-input::placeholder { font-weight: 400; }
+.search-form { gap: 14px; }
+.search-form > .form-group { position: relative; display: grid; gap: 6px; }
+/* 停留所の標識に見立てた「のる」「おりる」 */
+.search-form > .form-group > .form-label {
+  position: absolute; left: 10px; top: 6px; z-index: 1; display: grid; place-items: center; width: 52px; height: 52px; margin: 0;
+  border: 3px solid var(--color-accent); border-radius: 50%; background: var(--color-bg-secondary);
+  color: var(--color-accent); font-size: .8125rem; font-weight: 700; line-height: 1.1; text-align: center; pointer-events: none;
+}
+html[lang="en"] .search-form > .form-group > .form-label { font-size: .625rem; padding: 0 6px; }
+.search-form .autocomplete-wrapper .form-input {
+  min-height: 64px; padding: 8px 16px 8px 72px; border: 2px solid var(--color-accent); border-radius: 12px;
+  color: var(--color-accent); font-size: 1.125rem; font-weight: 700; text-align: center; text-overflow: ellipsis; cursor: pointer;
+}
+.search-form .form-input::placeholder { font-weight: 400; font-size: 1rem; }
 /* 使い方の補足は、入力中の欄にだけ出す */
 .search-form .form-help { display: none; }
 .search-form .form-group:focus-within .form-help { display: block; }
@@ -109,14 +119,20 @@ body[data-view="live"] .alert-banner { display: none; }
 .stop-tools .btn-map-select:hover:not(:disabled) { background: none; color: var(--color-accent-dark); }
 .stop-tools .btn-map-select.map-selection-active, .stop-tools .btn-map-select.map-selection-active:hover:not(:disabled) { background: none; color: var(--color-error-text); }
 .swap-button {
-  align-self: center; width: 56px; height: 44px; margin: -8px 0 -4px; border: 1px solid var(--color-border); border-radius: 8px;
-  background: var(--color-bg-secondary); color: var(--color-accent); font-size: 1.25rem; cursor: pointer;
+  align-self: center; display: grid; place-items: center; width: 72px; height: 48px; border: 2px solid var(--color-accent); border-radius: 12px;
+  background: var(--color-bg-secondary); color: var(--color-accent); cursor: pointer;
 }
-.search-conditions { border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-bg-secondary); }
-.search-conditions summary { min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; cursor: pointer; list-style: none; }
+.swap-button svg { width: 32px; height: 24px; }
+.search-conditions { border: 2px solid var(--color-accent); border-radius: 12px; background: var(--color-bg-secondary); }
+.search-conditions summary {
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 8px 40px 8px 72px;
+  color: var(--color-accent); font-size: 1.125rem; font-weight: 700; text-align: center; cursor: pointer; list-style: none;
+}
+.search-conditions .field-icon { position: absolute; left: 10px; top: 4px; width: 52px; height: 52px; }
 .search-conditions summary::-webkit-details-marker { display: none; }
-.search-conditions summary::after { content: '▾'; color: var(--color-text-secondary); }
+.search-conditions summary::after { content: '▾'; position: absolute; right: 16px; }
 .search-conditions[open] summary::after { content: '▴'; }
+#conditions-done { display: flex; width: calc(100% - 32px); margin: 0 16px 16px; }
 .search-conditions .form-group { padding: 0 16px 16px; }
 .search-conditions fieldset { border: 0; }
 .search-conditions .form-label { font-size: .8125rem; color: var(--color-text-secondary); margin-bottom: 6px; }
@@ -126,7 +142,13 @@ body[data-view="live"] .alert-banner { display: none; }
 .search-conditions .radio-text { font-size: .875rem; }
 .search-conditions .radio-label:has(:focus-visible) { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 .time-input { background: var(--color-bg-secondary); color: var(--color-text-primary); }
-#search-button { width: 100%; min-height: 56px; border-radius: 8px; font-size: 1.125rem; letter-spacing: .1em; }
+#search-button {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px; margin-top: 4px;
+  border-radius: 12px; background: var(--color-action); color: #fff; font-size: 1.25rem; font-weight: 700;
+}
+#search-button:hover:not(:disabled) { background: var(--color-action-dark); }
+#search-button:disabled { opacity: .45; }
+#search-button svg { width: 26px; height: 26px; }
 #save-trip { align-self: center; }
 .button-container { margin-top: 8px; text-align: center; }
 #clear-search-results-button { width: auto; min-width: 0; min-height: 44px; padding: 8px; border: 0; background: none; color: var(--color-text-secondary); font-size: .875rem; }
@@ -146,15 +168,18 @@ body[data-view="live"] .alert-banner { display: none; }
 .result-line .result-bound { grid-column: 1 / -1; grid-row: 2; }
 .result-line .star-button { margin: -8px -10px -8px 0; }
 .result-bound { font-size: .875rem; line-height: 1.4; }
-.result-status { margin: 6px 0; padding: 6px 10px; border-radius: 6px; font-size: .875rem; background: var(--color-bg-primary); }
+.result-status { margin: 8px -16px; padding: 8px 16px; font-size: .9375rem; font-weight: 600; background: var(--color-bg-primary); }
+.result-status strong { margin-right: 8px; font-size: 1rem; }
 .result-status strong { color: var(--color-accent); }
 .result-status.is-delayed strong { color: var(--color-error-text); }
 .result-points { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; margin: 8px 0 4px; }
 .result-point strong { display: block; font-size: 1.75rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .result-point span { font-size: .8125rem; color: var(--color-text-secondary); }
-.result-points-arrow { font-size: 1.375rem; color: var(--color-text-secondary); }
+.result-points { align-items: start; }
+.result-points-arrow { position: relative; width: 36px; height: 4px; margin: 15px 8px 0 0; border-radius: 2px; background: var(--color-accent); }
+.result-points-arrow::after { content: ''; position: absolute; right: -8px; top: -7px; border: 9px solid transparent; border-right: 0; border-left: 12px solid var(--color-accent); }
 .result-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-size: .875rem; }
-.result-foot .text-button:first-of-type { margin-left: auto; }
+.result-foot .track-button { margin-left: auto; }
 .result-wait { color: var(--color-fare); }
 .result-item > .result-details-container { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--color-border-light); }
 .is-simple .result-item:not(.is-open) > .result-details-container { display: none; }
@@ -164,6 +189,61 @@ body[data-view="live"] .alert-banner { display: none; }
 .map-column .map-section { background: none; }
 .view[data-view="search"]:not(.is-map-open) .map-section { display: none; }
 .view[data-view="search"] .map-container { height: 60vh; min-height: 280px; border-radius: 12px; overflow: hidden; }
+
+/* ---- 停留所えらび・検索結果（スマートフォンは1画面ずつ） ---- */
+.picker-head.map-select-head, .results-trip { display: none; }
+.picker-head { display: flex; align-items: center; gap: 8px; min-height: var(--header-height); padding: 0 8px; background: var(--color-header-gradient-start); color: #fff; font-size: 1.0625rem; }
+.picker-head strong { flex: 1; padding-right: 48px; text-align: center; }
+.picker-close { width: 48px; height: 48px; border: 0; background: none; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+.picker-head :focus-visible { outline-color: #fff; outline-offset: -4px; }
+
+@media (max-width: 899px) {
+  .is-locked { overflow: hidden; }
+  .search-form > .form-group:not(.is-picking) > .stop-tools { display: none; }
+  .search-form > .form-group.is-picking { position: fixed; inset: 0; z-index: 1200; display: flex; flex-direction: column; gap: 0; background: var(--color-bg-secondary); }
+  .is-picking > .picker-head { flex: none; padding-top: env(safe-area-inset-top); }
+  .search-form > .is-picking > .form-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .is-picking > .autocomplete-wrapper { flex: none; padding: 12px 16px 0; }
+  .search-form .is-picking .autocomplete-wrapper .form-input { min-height: 52px; padding: 8px 16px; border-width: 1px; background: var(--color-bg-primary); text-align: left; cursor: text; }
+  .search-form > .form-group.is-picking > .form-help { display: none; }
+  .is-picking > .stop-tools { flex: none; display: flex; flex-wrap: nowrap; gap: 8px; padding: 12px 16px; }
+  .is-picking > .stop-tools .btn-map-select { flex: 1; min-height: 48px; padding: 8px; border-radius: 8px; background: var(--color-brand); color: #fff; font-size: .9375rem; text-decoration: none; }
+  .is-picking > .stop-tools .btn-map-select:hover:not(:disabled) { background: var(--color-brand-dark); color: #fff; }
+  .is-picking > .chip-row { padding: 0 16px 12px; }
+  .is-picking.has-query > .stop-tools, .is-picking.has-query > .picker-body, .is-picking.has-query > .chip-row { display: none; }
+  .is-picking.has-query > .autocomplete-wrapper { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .is-picking .suggestions-list { position: static; flex: 1; max-height: none; border: 0; box-shadow: none; }
+  .is-picking .suggestion-item { min-height: 56px; font-weight: 600; }
+
+  .picker-body { position: relative; flex: 1; min-height: 0; }
+  .picker-list { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-right: 36px; }
+  .picker-list section { content-visibility: auto; contain-intrinsic-size: auto 6000px; }
+  .picker-list h3 { position: sticky; top: 0; z-index: 1; padding: 6px 16px; background: var(--color-bg-primary); color: var(--color-text-secondary); font-size: .875rem; }
+  .picker-row {
+    display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 56px; padding: 6px 16px; border: 0; border-bottom: 1px solid var(--color-border-light);
+    background: none; color: var(--color-text-primary); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+  }
+  .picker-row:active { background: var(--color-accent-light); }
+  .picker-row small { color: var(--color-text-secondary); font-size: .6875rem; font-weight: 400; }
+  .picker-row:focus-visible { outline-offset: -3px; }
+  .picker-index { position: absolute; inset: 0 0 0 auto; display: flex; flex-direction: column; width: 36px; padding-bottom: env(safe-area-inset-bottom); background: var(--color-bg-secondary); }
+  .picker-index button { flex: 1; min-height: 0; max-height: 44px; padding: 0; border: 0; background: none; color: var(--color-accent); font: inherit; font-size: .8125rem; font-weight: 700; cursor: pointer; }
+
+  .is-selecting-map .map-column { position: fixed; inset: 0; z-index: 1200; gap: 0; background: var(--color-bg-secondary); }
+  .is-selecting-map .picker-head.map-select-head { display: flex; flex: none; padding-top: env(safe-area-inset-top); }
+  .is-selecting-map #toggle-map { display: none; }
+  .is-selecting-map .map-section { flex: 1; min-height: 0; }
+  .view[data-view="search"].is-selecting-map .map-container { height: 100%; border-radius: 0; }
+
+  .view.main.is-results .search-section { display: none; }
+  .view.main:not(.is-results) .results-section { display: none; }
+  .is-results .results-trip {
+    display: grid; grid-template-columns: auto 1fr; gap: 8px; width: 100%; margin-bottom: 12px; padding: 0; border: 0; background: none;
+    color: var(--color-text-primary); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+  }
+  .results-trip > span { display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 6px 14px; border: 1px solid var(--color-border-light); border-radius: 8px; background: var(--color-bg-secondary); }
+  .results-trip .trip-when { max-width: 9rem; color: var(--color-accent); }
+}
 
 /* ---- 路線図・バス位置 ---- */
 .split-view { display: flex; flex-direction: column; }

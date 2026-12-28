@@ -14,6 +14,8 @@ class StopGroups {
     this.members = new Map();
     // のりば名 -> グループ名
     this.groupByStopName = new Map();
+    // グループ名 -> 読みがな（後から読み込む）
+    this.readings = {};
 
     const parentNames = new Map();
     gtfsStops.forEach(stop => {
@@ -36,6 +38,19 @@ class StopGroups {
     return Array.from(this.members.keys());
   }
 
+  /** @param {Object<string, string>} readings - 停留所名 -> 読みがな */
+  setReadings(readings) {
+    this.readings = readings || {};
+  }
+
+  hasReadings() {
+    return Object.keys(this.readings).length > 0;
+  }
+
+  getReading(name) {
+    return this.readings[name] || '';
+  }
+
   /** グループ名として存在するか */
   has(name) {
     return this.members.has(name);
@@ -53,17 +68,18 @@ class StopGroups {
   }
 
   /**
-   * 部分一致でグループを検索する（完全一致 > 前方一致 > 部分一致の順）
+   * 名前と読みがなの部分一致でグループを検索する（完全一致 > 前方一致 > 部分一致の順）
    */
   search(query) {
     const q = String(query || '').trim().toLowerCase();
     if (!q) return [];
-    const rank = name => {
-      const n = name.toLowerCase();
+    const rankText = text => {
+      const n = text.toLowerCase();
       if (n === q) return 0;
       if (n.startsWith(q)) return 1;
       return n.includes(q) ? 2 : 3;
     };
+    const rank = name => Math.min(rankText(name), rankText(this.getReading(name)));
     return this.getNames()
       .map((name, index) => ({ name, index, rank: rank(name) }))
       .filter(item => item.rank < 3)

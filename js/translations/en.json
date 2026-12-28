@@ -16,7 +16,8 @@
     "toggle_map": "Map",
     "nearest": "Near me",
     "nearest_loading": "Looking for nearby stops...",
-    "nearest_failed": "Could not get your location"
+    "nearest_failed": "Could not get your location",
+    "conditions_done": "Use these conditions"
   },
   "time": {
     "weekday_type": "Day Type",
@@ -64,7 +65,8 @@
     "close_detail": "Hide",
     "bound_for": "For {{name}}",
     "in_minutes": "in {{minutes}} min",
-    "departing_now": "Departing now"
+    "departing_now": "Departing now",
+    "change_trip": "Change search"
   },
   "map": {
     "select_from_map": "Select from Map",
@@ -436,5 +438,13 @@
     "go_routes": "Open route map",
     "search_trip": "Search this trip",
     "no_more_buses": "No more buses today"
+  },
+  "picker": {
+    "title_departure": "Where do you board?",
+    "title_arrival": "Where do you get off?",
+    "close": "Close",
+    "recent": "Recent stops",
+    "others": "Others",
+    "jump": "Jump to {{name}}"
   }
 }
