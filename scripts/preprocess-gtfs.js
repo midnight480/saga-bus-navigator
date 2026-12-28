@@ -12,6 +12,8 @@
  * - data/processed/fare_attributes.json
  * - data/processed/fare_rules.json
  * - data/processed/feed_info.json
+ * - data/processed/calendar_dates.json（運行日の例外。祝日・年末年始・特別ダイヤ）
+ * - data/processed/route_network.json（路線図用に間引いた路線形状）
  * 
  * これにより、ブラウザ側でのZIP展開のオーバーヘッドを削減し、
  * 高速なデータ読み込みを実現します。
@@ -22,6 +24,7 @@ const path = require('path');
 const { promisify } = require('util');
 const JSZip = require('jszip');
 const DirectionDetector = require('../js/direction-detector');
+const RouteNetwork = require('../js/route-network');
 
 const readFile = promisify(fs.readFile);
 const writeFile = promisify(fs.writeFile);
@@ -387,6 +390,30 @@ async function processGTFSZip(zipPath, outputDir) {
         prebuilt.fareRules = 'fare_rules_prebuilt.json';
         console.log(`  ✓ fare_rules_prebuilt.json (${fareRulesTransformed.length}件)`);
       }
+
+      // 5. 運行日の例外（祝日・年末年始・特別ダイヤ）
+      const datesFile = zip.file('calendar_dates.txt');
+      if (datesFile) {
+        const dates = parseCSV(await datesFile.async('text'));
+        await writeFile(path.join(outputDir, 'calendar_dates.json'), JSON.stringify(dates), 'utf8');
+        prebuilt.calendarDates = 'calendar_dates.json';
+        console.log(`  ✓ calendar_dates.json (${dates.length}件)`);
+      }
+
+      // 6. 路線図データ（shapes.txtを路線ごとにまとめて間引いたもの）
+      const shapesFile = zip.file('shapes.txt');
+      const network = RouteNetwork.build({
+        routes: parsedData.routes,
+        trips: parsedData.trips,
+        stopTimes: parsedData.stop_times,
+        stops: parsedData.stops,
+        agencies: parsedData.agency,
+        shapes: shapesFile ? parseCSV(await shapesFile.async('text')) : []
+      });
+      const networkJson = JSON.stringify(network);
+      await writeFile(path.join(outputDir, 'route_network.json'), networkJson, 'utf8');
+      prebuilt.routeNetwork = 'route_network.json';
+      console.log(`  ✓ route_network.json (${network.length}路線, ${(networkJson.length / 1024).toFixed(0)}KB)`);
 
       console.log(`  ✓ プリビルドデータ生成完了`);
     } catch (error) {

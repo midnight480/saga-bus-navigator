@@ -14,6 +14,8 @@ test.describe('時刻表検索機能 - 統合テスト', () => {
       const departureInput = document.getElementById('departure-stop');
       return departureInput && !departureInput.disabled;
     }, { timeout: 5000 });
+    // 時刻と曜日の条件は折りたたまれている
+    await page.locator('#search-conditions summary').click();
   });
 
   test.describe('バス停選択フロー', () => {

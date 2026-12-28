@@ -16,7 +16,7 @@
   
   <!-- PWA Manifest -->
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#0066cc">
+  <meta name="theme-color" content="#0b6e5f">
   
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="/css/leaflet.css">
@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/timetable.css">
   <link rel="stylesheet" href="/css/footer-pages.css">
+  <link rel="stylesheet" href="/css/ui.css">
 
   <!-- テーマ初期化（FOUC防止: CSS描画前にdata-themeを設定） -->
   <script>
@@ -38,7 +39,7 @@
     document.documentElement.setAttribute('data-theme', t);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', t === 'dark' ? '#0a3d91' : '#0066cc');
+      meta.setAttribute('content', t === 'dark' ? '#0a3f37' : '#0b6e5f');
     }
   })();
   </script>
@@ -56,89 +57,29 @@
       <!-- Skeleton Header -->
       <header class="skeleton-header">
         <div class="skeleton-line skeleton-title"></div>
-        <div class="skeleton-line skeleton-subtitle"></div>
       </header>
-      
-      <!-- Skeleton Map Section -->
-      <section class="skeleton-map-section">
-        <div class="skeleton-map"></div>
-        <!-- Direction Selector Skeleton -->
-        <div class="skeleton-direction-selector">
-          <div class="skeleton-line skeleton-direction-label"></div>
-          <div class="skeleton-direction-buttons">
-            <div class="skeleton-line skeleton-direction-button"></div>
-            <div class="skeleton-line skeleton-direction-button"></div>
-            <div class="skeleton-line skeleton-direction-button"></div>
-          </div>
-        </div>
-      </section>
       
       <!-- Skeleton Main (実際の.mainと同じ構造) -->
       <main class="skeleton-main">
         <!-- Skeleton Search Section -->
         <section class="skeleton-search-section">
-          <div class="skeleton-line skeleton-section-title"></div>
+          <div class="skeleton-line skeleton-input"></div>
           
           <!-- Skeleton Form Groups -->
           <!-- Departure Stop -->
           <div class="skeleton-form-group">
             <div class="skeleton-line skeleton-label"></div>
             <div class="skeleton-line skeleton-input"></div>
-            <div class="skeleton-line skeleton-button"></div>
-            <div class="skeleton-line skeleton-help"></div>
           </div>
           
           <!-- Arrival Stop -->
           <div class="skeleton-form-group">
             <div class="skeleton-line skeleton-label"></div>
             <div class="skeleton-line skeleton-input"></div>
-            <div class="skeleton-line skeleton-button"></div>
-            <div class="skeleton-line skeleton-help"></div>
-          </div>
-          
-          <!-- Weekday Type -->
-          <div class="skeleton-form-group">
-            <div class="skeleton-line skeleton-label"></div>
-            <div class="skeleton-radio-group">
-              <div class="skeleton-line skeleton-radio"></div>
-              <div class="skeleton-line skeleton-radio"></div>
-              <div class="skeleton-line skeleton-radio"></div>
-            </div>
-          </div>
-          
-          <!-- Time Selection -->
-          <div class="skeleton-form-group">
-            <div class="skeleton-line skeleton-label"></div>
-            <div class="skeleton-radio-group skeleton-radio-group-large">
-              <div class="skeleton-line skeleton-radio"></div>
-              <div class="skeleton-line skeleton-radio"></div>
-              <div class="skeleton-line skeleton-radio"></div>
-              <div class="skeleton-line skeleton-radio"></div>
-              <div class="skeleton-line skeleton-radio"></div>
-            </div>
-            <!-- Time Picker Skeleton -->
-            <div class="skeleton-time-picker">
-              <div class="skeleton-line skeleton-time-label"></div>
-              <div class="skeleton-time-inputs">
-                <div class="skeleton-line skeleton-time-input"></div>
-                <div class="skeleton-line skeleton-time-separator"></div>
-                <div class="skeleton-line skeleton-time-input"></div>
-              </div>
-            </div>
           </div>
           
           <!-- Search Button -->
           <div class="skeleton-line skeleton-submit-button"></div>
-        </section>
-        
-        <!-- Skeleton Results Section -->
-        <section class="skeleton-results-section">
-          <div class="skeleton-line skeleton-section-title"></div>
-          <div class="skeleton-results-placeholder">
-            <div class="skeleton-line skeleton-result-item"></div>
-            <div class="skeleton-line skeleton-result-item"></div>
-            <div class="skeleton-line skeleton-result-item"></div>
-          </div>
         </section>
       </main>
     </div>
@@ -153,115 +94,33 @@
   <div class="container">
     <!-- Header -->
     <header class="header">
+      <h1 class="header-title" data-i18n="app.title">佐賀バスナビ</h1>
+      <nav class="app-nav" aria-label="メニュー" data-i18n-aria-label="nav.label">
+        <a href="#/search" data-view="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 4a6 6 0 1 0 3.7 10.7l5 5 1.4-1.4-5-5A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg><span data-i18n="nav.search">経路検索</span></a>
+        <a href="#/routes" data-view="routes"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3a3 3 0 0 0-1 5.83V18a3 3 0 0 0 6 0V7a1 1 0 0 1 2 0v8.17A3 3 0 1 0 15 15.17V7a3 3 0 0 0-6 0v11a1 1 0 0 1-2 0V8.83A3 3 0 0 0 6 3Z"/></svg><span data-i18n="nav.routes">路線図</span></a>
+        <a href="#/live" data-view="live"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V21h-3v-2H7v2H4v-2.3A2 2 0 0 1 3 17V6a2 2 0 0 1 2-2Zm0 3v5h14V7H5Z"/></svg><span data-i18n="nav.live">バス位置</span></a>
+        <a href="#/favorites" data-view="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8L12 3Z"/></svg><span data-i18n="nav.favorites">お気に入り</span></a>
+      </nav>
+      <div id="language-switcher" class="language-switcher-dropdown"></div>
       <button type="button" id="theme-toggle-button" class="theme-toggle-button" aria-label="ダークモードに切り替え">
         <span class="theme-toggle-icon">🌙</span>
       </button>
-      <h1 class="header-title" data-i18n="app.title">佐賀バスナビ</h1>
-      <p class="header-subtitle" data-i18n="app.subtitle">時刻表検索</p>
     </header>
+    <a href="#/live" id="alert-banner" class="alert-banner" hidden></a>
 
-    <!-- Map Section -->
-    <section class="map-section">
-      <div id="map-container" class="map-container">
-        <button type="button" id="clear-route-button" class="btn-clear-route" hidden data-i18n="map.clear_route">
-          経路をクリア
-        </button>
-      </div>
-      
-      <!-- 方向選択UI（要件4.3） -->
-      <div id="direction-selector" class="direction-selector" hidden>
-        <label class="direction-selector-label" data-i18n="map.direction_label">表示方向:</label>
-        <div class="direction-options">
-          <button type="button" id="direction-both" class="direction-button active" data-direction="both" data-i18n="map.direction_both">
-            両方向
-          </button>
-          <button type="button" id="direction-outbound" class="direction-button" data-direction="0" data-i18n="map.direction_outbound">
-            往路
-          </button>
-          <button type="button" id="direction-inbound" class="direction-button" data-direction="1" data-i18n="map.direction_inbound">
-            復路
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Search Form -->
-    <main class="main">
+    <!-- 経路検索 -->
+    <main class="view main" data-view="search">
       <section class="search-section">
-        <h2 class="section-title" data-i18n="search.conditions">検索条件</h2>
+        <h2 class="visually-hidden" data-i18n="nav.search">経路検索</h2>
+        <div id="quick-trips" class="quick-trips" hidden></div>
         
         <!-- Error Message Area -->
         <div id="error-message" class="error-message" role="alert" aria-live="polite" hidden></div>
         
         <form id="search-form" class="search-form">
-          <!-- Departure Stop -->
-          <div class="form-group">
-            <label for="departure-stop" class="form-label" data-i18n="search.departure_stop">乗車バス停</label>
-            <div class="autocomplete-wrapper">
-              <input 
-                type="text" 
-                id="departure-stop" 
-                class="form-input" 
-                placeholder="バス停名を入力"
-                data-i18n-placeholder="search.placeholder_stop"
-                autocomplete="off"
-                aria-describedby="departure-stop-help"
-                disabled
-              >
-              <ul id="departure-suggestions" class="suggestions-list" role="listbox"></ul>
-            </div>
-            <button type="button" id="map-select-departure" class="btn-map-select" disabled data-i18n="map.select_from_map">
-              地図から選択
-            </button>
-            <small id="departure-stop-help" class="form-help" data-i18n="search.input_help">1文字以上入力すると候補が表示されます</small>
-          </div>
-
-          <!-- Arrival Stop -->
-          <div class="form-group">
-            <label for="arrival-stop" class="form-label" data-i18n="search.arrival_stop">降車バス停</label>
-            <div class="autocomplete-wrapper">
-              <input 
-                type="text" 
-                id="arrival-stop" 
-                class="form-input" 
-                placeholder="バス停名を入力"
-                data-i18n-placeholder="search.placeholder_stop"
-                autocomplete="off"
-                aria-describedby="arrival-stop-help"
-                disabled
-              >
-              <ul id="arrival-suggestions" class="suggestions-list" role="listbox"></ul>
-            </div>
-            <button type="button" id="map-select-arrival" class="btn-map-select" disabled data-i18n="map.select_from_map">
-              地図から選択
-            </button>
-            <small id="arrival-stop-help" class="form-help" data-i18n="search.input_help">1文字以上入力すると候補が表示されます</small>
-          </div>
-
-          <!-- Weekday Type Selection -->
-          <div class="form-group">
-            <fieldset class="weekday-options">
-              <legend class="form-label" data-i18n="time.weekday_type">曜日区分</legend>
-              
-              <div class="radio-group">
-                <label class="radio-label">
-                  <input type="radio" name="weekday-option" value="auto" class="radio-input" checked disabled>
-                  <span class="radio-text" data-i18n="time.auto_detect">自動判定</span>
-                </label>
-                
-                <label class="radio-label">
-                  <input type="radio" name="weekday-option" value="平日" class="radio-input" disabled>
-                  <span class="radio-text" data-i18n="time.weekday">平日</span>
-                </label>
-                
-                <label class="radio-label">
-                  <input type="radio" name="weekday-option" value="土日祝" class="radio-input" disabled>
-                  <span class="radio-text" data-i18n="time.weekend">土日祝</span>
-                </label>
-              </div>
-            </fieldset>
-          </div>
-
+          <!-- いつ（条件は折りたたみ、選択中の内容だけを見せる） -->
+          <details id="search-conditions" class="search-conditions">
+            <summary><span id="conditions-summary">いますぐ</span></summary>
           <!-- Time Selection -->
           <div class="form-group">
             <fieldset class="time-options">
@@ -326,6 +185,85 @@
             </fieldset>
           </div>
 
+          <!-- Weekday Type Selection -->
+          <div class="form-group">
+            <fieldset class="weekday-options">
+              <legend class="form-label" data-i18n="time.weekday_type">曜日区分</legend>
+              
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="weekday-option" value="auto" class="radio-input" checked disabled>
+                  <span class="radio-text" data-i18n="time.auto_detect">自動判定</span>
+                </label>
+                
+                <label class="radio-label">
+                  <input type="radio" name="weekday-option" value="平日" class="radio-input" disabled>
+                  <span class="radio-text" data-i18n="time.weekday">平日</span>
+                </label>
+                
+                <label class="radio-label">
+                  <input type="radio" name="weekday-option" value="土日祝" class="radio-input" disabled>
+                  <span class="radio-text" data-i18n="time.weekend">土日祝</span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+          </details>
+
+          <!-- Departure Stop -->
+          <div class="form-group">
+            <label for="departure-stop" class="form-label" data-i18n="search.departure_stop">乗車バス停</label>
+            <div class="autocomplete-wrapper">
+              <input 
+                type="text" 
+                id="departure-stop" 
+                class="form-input" 
+                placeholder="バス停名を入力"
+                data-i18n-placeholder="search.placeholder_stop"
+                autocomplete="off"
+                aria-describedby="departure-stop-help"
+                disabled
+              >
+              <ul id="departure-suggestions" class="suggestions-list" role="listbox"></ul>
+            </div>
+            <div class="stop-tools">
+            <button type="button" id="nearest-stops-button" class="btn-map-select" data-i18n="search.nearest">現在地の近く</button>
+            <button type="button" id="map-select-departure" class="btn-map-select" disabled data-i18n="map.select_from_map">
+              地図から選択
+            </button>
+            </div>
+            <div id="nearest-stops" class="chip-row" role="status" hidden></div>
+            <small id="departure-stop-help" class="form-help" data-i18n="search.input_help">1文字以上入力すると候補が表示されます</small>
+          </div>
+
+          <button type="button" id="swap-stops" class="swap-button" aria-label="乗車と降車を入れ替え" data-i18n-aria-label="search.swap">⇅</button>
+
+          <!-- Arrival Stop -->
+          <div class="form-group">
+            <label for="arrival-stop" class="form-label" data-i18n="search.arrival_stop">降車バス停</label>
+            <div class="autocomplete-wrapper">
+              <input 
+                type="text" 
+                id="arrival-stop" 
+                class="form-input" 
+                placeholder="バス停名を入力"
+                data-i18n-placeholder="search.placeholder_stop"
+                autocomplete="off"
+                aria-describedby="arrival-stop-help"
+                disabled
+              >
+              <ul id="arrival-suggestions" class="suggestions-list" role="listbox"></ul>
+            </div>
+            <div class="stop-tools">
+            <button type="button" id="map-select-arrival" class="btn-map-select" disabled data-i18n="map.select_from_map">
+              地図から選択
+            </button>
+            </div>
+            <small id="arrival-stop-help" class="form-help" data-i18n="search.input_help">1文字以上入力すると候補が表示されます</small>
+          </div>
+
+          <button type="button" id="save-trip" class="text-button" aria-pressed="false" hidden></button>
+
           <!-- Search Button -->
           <button type="submit" id="search-button" class="btn btn-primary" disabled data-i18n="search.search_button">
             検索
@@ -340,10 +278,16 @@
         </div>
       </section>
 
+
       <!-- Results Section -->
       <section class="results-section">
-        <h2 class="section-title" data-i18n="results.title">検索結果</h2>
-        
+        <div class="results-head">
+          <h2 class="section-title" data-i18n="results.title">検索結果</h2>
+          <div id="result-mode" class="segmented" role="group" aria-label="結果の表示方法" data-i18n-aria-label="results.mode_label" hidden>
+            <button type="button" data-mode="simple" data-i18n="results.mode_simple">かんたん</button>
+            <button type="button" data-mode="detail" data-i18n="results.mode_detail">くわしく</button>
+          </div>
+        </div>
         <!-- Loading Indicator -->
         <div id="loading" class="loading">
           <div class="loading-spinner"></div>
@@ -360,12 +304,92 @@
           もっと見る
         </button>
       </section>
+
+      <div class="map-column">
+        <button type="button" id="toggle-map" class="secondary-button" aria-expanded="false" aria-controls="map-container" data-i18n="search.toggle_map">地図</button>
+    <!-- Map Section -->
+    <section class="map-section">
+      <div id="map-container" class="map-container">
+        <button type="button" id="clear-route-button" class="btn-clear-route" hidden data-i18n="map.clear_route">
+          経路をクリア
+        </button>
+      </div>
+      
+      <!-- 方向選択UI（要件4.3） -->
+      <div id="direction-selector" class="direction-selector" hidden>
+        <label class="direction-selector-label" data-i18n="map.direction_label">表示方向:</label>
+        <div class="direction-options">
+          <button type="button" id="direction-both" class="direction-button active" data-direction="both" data-i18n="map.direction_both">
+            両方向
+          </button>
+          <button type="button" id="direction-outbound" class="direction-button" data-direction="0" data-i18n="map.direction_outbound">
+            往路
+          </button>
+          <button type="button" id="direction-inbound" class="direction-button" data-direction="1" data-i18n="map.direction_inbound">
+            復路
+          </button>
+        </div>
+      </div>
+    </section>
+      </div>
+    </main>
+
+    <!-- 路線図 -->
+    <main class="view split-view" data-view="routes" hidden>
+      <div class="split-map">
+        <div id="network-map" class="network-map"></div>
+        <button type="button" id="network-fit" class="map-chip" data-i18n="network.fit">全体を表示</button>
+      </div>
+      <section class="split-panel">
+        <h2 class="visually-hidden" data-i18n="nav.routes">路線図</h2>
+        <div id="network-detail" class="route-detail" hidden></div>
+        <input type="search" id="network-query" class="form-input" placeholder="路線名・停留所名で絞り込み" data-i18n-placeholder="network.query" aria-label="路線名・停留所名で絞り込み" data-i18n-aria-label="network.query">
+        <div class="chip-row">
+          <button type="button" id="network-favorites" class="chip" aria-pressed="false" data-i18n="favorites.only">★ お気に入り</button>
+          <div id="network-operators" class="chip-row" role="group" aria-label="事業者" data-i18n-aria-label="results.operator"></div>
+        </div>
+        <div id="network-color-mode" class="segmented" role="group" aria-label="色分け" data-i18n-aria-label="network.color_mode">
+          <button type="button" data-mode="route" aria-pressed="true" data-i18n="network.color_route">路線ごとの色</button>
+          <button type="button" data-mode="operator" aria-pressed="false" data-i18n="network.color_operator">事業者ごとの色</button>
+        </div>
+        <p id="network-status" class="status-text" role="status"></p>
+        <ul id="network-list" class="route-list-panel"></ul>
+      </section>
+    </main>
+
+    <!-- バス位置 -->
+    <main class="view split-view" data-view="live" hidden>
+      <div class="split-map">
+        <div id="live-map" class="live-map"></div>
+      </div>
+      <section class="split-panel">
+        <h2 class="visually-hidden" data-i18n="nav.live">バス位置</h2>
+        <div class="chip-row">
+          <select id="live-route" class="form-input" aria-label="路線で絞り込み" data-i18n-aria-label="live.filter_route"></select>
+          <button type="button" id="live-favorites" class="chip" aria-pressed="false" data-i18n="favorites.only">★ お気に入り</button>
+        </div>
+        <p id="live-status" class="status-text" role="status"></p>
+        <div id="live-trip" class="route-detail" hidden></div>
+        <div id="realtime-alerts-host"></div>
+        <ul id="live-list" class="route-list-panel"></ul>
+      </section>
+    </main>
+
+    <!-- お気に入り -->
+    <main class="view favorites-view" data-view="favorites" hidden>
+      <section>
+        <h2 class="section-title" data-i18n="favorites.trips">よく使う区間</h2>
+        <div id="favorite-trips" class="card-list"></div>
+      </section>
+      <section>
+        <h2 class="section-title" data-i18n="favorites.routes">よく乗る路線</h2>
+        <div id="favorite-routes" class="card-list"></div>
+      </section>
     </main>
 
     <!-- Footer -->
     <footer class="footer">
       <p class="footer-text">
-        <div id="language-switcher" class="language-switcher-dropdown"></div>
         &copy; 2025 <span data-i18n="footer.copyright">佐賀バスナビ</span> | 
         <a href="#usage" class="footer-link" data-i18n="footer.usage">使い方</a> | 
         <a href="#api" class="footer-link" data-i18n="footer.api">API</a> | 
@@ -431,6 +455,25 @@
       <div class="footer-modal-body">
         <!-- 使い方タブ -->
         <div id="usage-tab" class="footer-tab-content active" role="tabpanel" aria-labelledby="usage-tab-button">
+          <section class="usage-section">
+            <h3 class="usage-heading" data-i18n="modal.usage_menus">メニューの使い分け</h3>
+
+            <div class="usage-item">
+              <h4 class="usage-subheading" data-i18n="nav.routes">路線図</h4>
+              <p class="usage-text" data-i18n="modal.usage_menu_routes_desc">全路線を色分けして表示します。事業者・路線名・停留所名・お気に入りで絞り込めます。</p>
+            </div>
+
+            <div class="usage-item">
+              <h4 class="usage-subheading" data-i18n="nav.live">バス位置</h4>
+              <p class="usage-text" data-i18n="modal.usage_menu_live_desc">走行中のバスと運行情報を表示します。検索結果の「追跡」から、乗りたいバスの通過順も確認できます。</p>
+            </div>
+
+            <div class="usage-item">
+              <h4 class="usage-subheading" data-i18n="nav.favorites">お気に入り</h4>
+              <p class="usage-text" data-i18n="modal.usage_menu_favorites_desc">☆で登録した区間の次のバスと、よく乗る路線を表示します。登録内容はこのブラウザに保存されます。</p>
+            </div>
+          </section>
+
           <section class="usage-section">
             <h3 class="usage-heading" data-i18n="modal.usage_bus_stop_search">バス停の検索</h3>
             
@@ -1404,6 +1447,17 @@ fetch('https://bus.saga-city.link/api/stops/first-last?stop=佐賀駅バスセ�
   <script src="/js/ors-client.js"></script>
   <script src="/js/route-renderer.js"></script>
   <script src="/js/route-controller.js"></script>
+  <script src="/js/service-calendar.js"></script>
+  <script src="/js/stop-groups.js"></script>
+  <script src="/js/route-network.js"></script>
+  <script src="/js/route-colors.js"></script>
+  <script src="/js/favorites.js"></script>
+  <script src="/js/view-utils.js"></script>
+  <script src="/js/search-view.js"></script>
+  <script src="/js/network-view.js"></script>
+  <script src="/js/live-view.js"></script>
+  <script src="/js/favorites-view.js"></script>
+  <script src="/js/app-shell.js"></script>
   <script src="/js/app.js"></script>
   <script src="/js/footer-pages.js"></script>
 </body>

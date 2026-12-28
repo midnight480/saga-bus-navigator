@@ -3,25 +3,28 @@
    ======================================== */
 
 :root {
-  --color-bg-primary: #f5f5f5;
+  --color-bg-primary: #f1f4f2;
   --color-bg-secondary: #ffffff;
-  --color-text-primary: #333333;
-  --color-text-secondary: #666666;
-  --color-accent: #0066cc;
-  --color-accent-dark: #0052a3;
-  --color-accent-light: #f0f7ff;
-  --color-accent-lighter: #e6f2ff;
-  --color-border: #dddddd;
-  --color-border-light: #e0e0e0;
-  --color-border-focus: #0066cc;
+  --color-text-primary: #1d2623;
+  --color-text-secondary: #56635e;
+  --color-accent: #0b6e5f;
+  --color-accent-dark: #08564a;
+  --color-accent-light: #eef7f4;
+  --color-accent-lighter: #dff0eb;
+  --color-border: #c9d2ce;
+  --color-border-light: #dde4e1;
+  --color-border-focus: #0b6e5f;
+  --color-brand: #0b6e5f;
+  --color-brand-dark: #08564a;
+  --color-star: #b97700;
   --color-error-bg: #fee;
   --color-error-border: #fcc;
   --color-error-text: #c33;
   --color-success: #28a745;
   --color-fare: #e65100;
-  --color-header-gradient-start: #0066cc;
-  --color-header-gradient-end: #0052a3;
-  --color-footer-bg: #333333;
+  --color-header-gradient-start: #0b6e5f;
+  --color-header-gradient-end: #0b6e5f;
+  --color-footer-bg: #1d2b27;
   --color-footer-text: #ffffff;
   --color-shadow: rgba(0, 0, 0, 0.1);
   --color-shadow-dark: rgba(0, 0, 0, 0.2);
@@ -29,25 +32,28 @@
 }
 
 [data-theme="dark"] {
-  --color-bg-primary: #1a1a2e;
-  --color-bg-secondary: #16213e;
-  --color-text-primary: #e0e0e0;
-  --color-text-secondary: #a0a0a0;
-  --color-accent: #4a9eff;
-  --color-accent-dark: #3a8eef;
-  --color-accent-light: #1a3a5c;
-  --color-accent-lighter: #0f2a4c;
-  --color-border: #3a3a5c;
-  --color-border-light: #2a2a4c;
-  --color-border-focus: #4a9eff;
+  --color-bg-primary: #111816;
+  --color-bg-secondary: #1a2421;
+  --color-text-primary: #e6ecea;
+  --color-text-secondary: #a3b1ac;
+  --color-accent: #63cbb6;
+  --color-accent-dark: #8adccb;
+  --color-accent-light: #20332e;
+  --color-accent-lighter: #24423b;
+  --color-border: #3b4a45;
+  --color-border-light: #2b3834;
+  --color-border-focus: #63cbb6;
+  --color-brand: #0f7a69;
+  --color-brand-dark: #0b6556;
+  --color-star: #f5b83d;
   --color-error-bg: #3a1a1a;
   --color-error-border: #6b3333;
   --color-error-text: #ff6b6b;
   --color-success: #51cf66;
   --color-fare: #ffb347;
-  --color-header-gradient-start: #0a3d91;
-  --color-header-gradient-end: #072a66;
-  --color-footer-bg: #0f1629;
+  --color-header-gradient-start: #0a3f37;
+  --color-header-gradient-end: #0a3f37;
+  --color-footer-bg: #0c1210;
   --color-footer-text: #e0e0e0;
   --color-shadow: rgba(0, 0, 0, 0.3);
   --color-shadow-dark: rgba(0, 0, 0, 0.5);
@@ -104,7 +110,7 @@ body {
 
 .map-section {
   width: 100%;
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
   position: relative; /* 経路クリアボタンの基準点 */
 }
 
@@ -250,7 +256,7 @@ body {
 .form-input:focus {
   outline: none;
   border-color: var(--color-border-focus);
-  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+  box-shadow: 0 0 0 3px rgba(11, 110, 95, 0.1);
 }
 
 .form-help {
@@ -271,8 +277,8 @@ body {
   top: 100%;
   left: 0;
   right: 0;
-  background: white;
-  border: 2px solid #0066cc;
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-accent);
   border-top: none;
   border-radius: 0 0 4px 4px;
   max-height: 200px;
@@ -293,7 +299,7 @@ body {
   min-height: 44px;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .suggestion-item:last-child {
@@ -310,13 +316,13 @@ body {
 }
 
 .suggestion-item-empty {
-  color: #999;
+  color: var(--color-text-secondary);
   cursor: default;
   font-style: italic;
 }
 
 .suggestion-item-empty:hover {
-  background-color: white;
+  background-color: var(--color-bg-secondary);
 }
 
 /* ========================================
@@ -363,7 +369,7 @@ body {
 
 .radio-input:checked + .radio-text {
   font-weight: 600;
-  color: #0066cc;
+  color: var(--color-accent);
 }
 
 .radio-label:has(.radio-input:checked) {
@@ -410,14 +416,14 @@ body {
   padding: 0.75rem;
   font-size: 1.125rem;
   text-align: center;
-  border: 2px solid #ddd;
+  border: 2px solid var(--color-border);
   border-radius: 4px;
 }
 
 .time-input:focus {
   outline: none;
-  border-color: #0066cc;
-  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(11, 110, 95, 0.1);
 }
 
 .time-separator {
@@ -448,13 +454,13 @@ body {
 }
 
 .btn-primary {
-  background-color: var(--color-accent);
+  background-color: var(--color-brand);
   color: white;
   width: 100%;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--color-accent-dark);
+  background-color: var(--color-brand-dark);
   box-shadow: 0 2px 4px var(--color-shadow-dark);
 }
 
@@ -488,9 +494,9 @@ body {
   margin-top: 0.5rem;
   font-size: 0.9375rem;
   font-weight: 600;
-  background-color: white;
-  color: #0066cc;
-  border: 2px solid #0066cc;
+  background-color: var(--color-bg-secondary);
+  color: var(--color-accent);
+  border: 2px solid var(--color-accent);
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s;
@@ -498,7 +504,7 @@ body {
 }
 
 .btn-map-select:hover:not(:disabled) {
-  background-color: #f0f7ff;
+  background-color: var(--color-accent-lighter);
 }
 
 .btn-map-select:disabled {
@@ -507,12 +513,12 @@ body {
 }
 
 .btn-map-select.map-selection-active {
-  background-color: #0066cc;
+  background-color: var(--color-brand);
   color: white;
 }
 
 .btn-map-select.map-selection-active:hover:not(:disabled) {
-  background-color: #0052a3;
+  background-color: var(--color-brand-dark);
 }
 
 /* ========================================
@@ -546,7 +552,7 @@ body {
   padding: 0.875rem 1.5rem;
   font-size: 1rem;
   font-weight: 600;
-  background-color: #0066cc;
+  background-color: var(--color-brand);
   color: white;
   border: none;
   border-radius: 4px;
@@ -556,7 +562,7 @@ body {
 }
 
 .retry-button:hover {
-  background-color: #0052a3;
+  background-color: var(--color-brand-dark);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
@@ -575,7 +581,7 @@ body {
 }
 
 .loading-text {
-  color: #666;
+  color: var(--color-text-secondary);
   font-size: 0.9375rem;
 }
 
@@ -590,7 +596,7 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: #ffffff;
+  background-color: var(--color-bg-secondary);
   z-index: 9999;
   transition: opacity 0.3s ease-out;
   overflow-y: auto;
@@ -608,12 +614,12 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
 }
 
 /* スケルトンヘッダー（実際の.headerと同じ構造） */
 .skeleton-header {
-  background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+  background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-dark) 100%);
   color: white;
   padding: 1.5rem 1rem;
   text-align: center;
@@ -637,7 +643,7 @@ body {
 /* スケルトン地図セクション（実際の.map-sectionと同じ構造） */
 .skeleton-map-section {
   width: 100%;
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
   position: relative;
 }
 
@@ -645,7 +651,7 @@ body {
   width: 100%;
   height: 40vh;
   min-height: 300px;
-  background: linear-gradient(90deg, #f0f0f0 0%, #e8e8e8 20%, #f0f0f0 40%, #e8e8e8 60%, #f0f0f0 80%, #e8e8e8 100%);
+  background: linear-gradient(90deg, var(--color-bg-primary) 0%, #e8e8e8 20%, var(--color-bg-primary) 40%, #e8e8e8 60%, var(--color-bg-primary) 80%, #e8e8e8 100%);
   background-size: 200% 100%;
   animation: shimmer 2s ease-in-out infinite;
   animation-play-state: running;
@@ -679,13 +685,13 @@ body {
   margin-bottom: 1rem;
   border-radius: 8px;
   padding: 1rem;
-  background-color: white;
+  background-color: var(--color-bg-secondary);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 /* スケルトンライン（基本要素） */
 .skeleton-line {
-  background: linear-gradient(90deg, #f0f0f0 0%, #e8e8e8 20%, #f0f0f0 40%, #e8e8e8 60%, #f0f0f0 80%, #e8e8e8 100%);
+  background: linear-gradient(90deg, var(--color-bg-primary) 0%, #e8e8e8 20%, var(--color-bg-primary) 40%, #e8e8e8 60%, var(--color-bg-primary) 80%, #e8e8e8 100%);
   background-size: 200% 100%;
   border-radius: 4px;
   animation: shimmer 2s infinite;
@@ -839,7 +845,7 @@ body {
 }
 
 .loading-message {
-  color: #666;
+  color: var(--color-text-secondary);
   font-size: 0.9375rem;
   font-weight: 500;
   margin: 0;
@@ -863,7 +869,7 @@ body {
 .skeleton-direction-selector {
   margin-top: 1rem;
   padding: 0.75rem;
-  background-color: #f9f9f9;
+  background-color: var(--color-bg-primary);
   border-radius: 4px;
 }
 
@@ -907,7 +913,7 @@ body {
 .skeleton-time-picker {
   margin-top: 1rem;
   padding: 1rem;
-  background-color: #f9f9f9;
+  background-color: var(--color-bg-primary);
   border-radius: 4px;
 }
 
@@ -942,7 +948,7 @@ body {
   left: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
-  background: white;
+  background: var(--color-bg-secondary);
   padding: 2rem;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -1138,7 +1144,7 @@ body {
   .skeleton-line,
   .skeleton-map {
     animation: none;
-    background: #f0f0f0;
+    background: var(--color-bg-primary);
   }
   
   .loading-message {
@@ -1176,7 +1182,7 @@ body {
 }
 
 .results-list-scrollable::-webkit-scrollbar-track {
-  background: #f5f5f5;
+  background: var(--color-bg-primary);
   border-radius: 4px;
 }
 
@@ -1214,8 +1220,8 @@ body {
 }
 
 .result-item:hover {
-  border-color: #0066cc;
-  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.15);
+  border-color: var(--color-accent);
+  box-shadow: 0 2px 8px rgba(11, 110, 95, 0.15);
   transform: translateY(-2px);
 }
 
@@ -1227,7 +1233,7 @@ body {
   gap: 0.5rem;
   margin-bottom: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .result-departure-time,
@@ -1240,7 +1246,7 @@ body {
 
 .result-time-label {
   font-size: 0.75rem;
-  color: #666;
+  color: var(--color-text-secondary);
   margin-bottom: 0.25rem;
   font-weight: 500;
 }
@@ -1248,12 +1254,12 @@ body {
 .result-time-value {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0066cc;
+  color: var(--color-accent);
 }
 
 .result-arrow {
   font-size: 1.5rem;
-  color: #999;
+  color: var(--color-text-secondary);
   flex-shrink: 0;
 }
 
@@ -1274,36 +1280,36 @@ body {
 }
 
 .result-detail-label {
-  color: #666;
+  color: var(--color-text-secondary);
   margin-right: 0.5rem;
   font-weight: 500;
   min-width: 70px;
 }
 
 .result-detail-value {
-  color: #333;
+  color: var(--color-text-primary);
   font-weight: 600;
 }
 
 .result-duration .result-detail-value {
-  color: #0066cc;
+  color: var(--color-accent);
 }
 
 .result-fare .result-detail-value {
-  color: #e65100;
+  color: var(--color-fare);
 }
 
 /* 経由バス停 */
 .result-via-stops {
   margin-top: 0.5rem;
   padding-top: 0.5rem;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--color-border-light);
 }
 
 .result-via-stops-list {
   display: block;
   font-size: 0.875rem;
-  color: #666;
+  color: var(--color-text-secondary);
   font-weight: 400;
   line-height: 1.5;
   word-break: break-word;
@@ -1323,9 +1329,9 @@ body {
   padding: 0.75rem 1rem;
   font-size: 0.9375rem;
   font-weight: 600;
-  background-color: white;
-  color: #0066cc;
-  border: 2px solid #0066cc;
+  background-color: var(--color-bg-secondary);
+  color: var(--color-accent);
+  border: 2px solid var(--color-accent);
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s;
@@ -1333,8 +1339,8 @@ body {
 }
 
 .map-display-button:hover {
-  background-color: #f0f7ff;
-  box-shadow: 0 2px 4px rgba(0, 102, 204, 0.2);
+  background-color: var(--color-accent-lighter);
+  box-shadow: 0 2px 4px rgba(11, 110, 95, 0.2);
 }
 
 .map-display-button:active {
@@ -1342,7 +1348,7 @@ body {
 }
 
 .map-display-button:focus-visible {
-  outline: 3px solid #0066cc;
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -1352,7 +1358,7 @@ body {
   padding: 0.75rem 1rem;
   font-size: 0.9375rem;
   font-weight: 600;
-  background-color: white;
+  background-color: var(--color-bg-secondary);
   color: #28a745;
   border: 2px solid #28a745;
   border-radius: 4px;
@@ -1425,7 +1431,7 @@ body {
 
 .language-dropdown-button {
   background: transparent;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 0.25rem 0.5rem;
   font-size: 0.875rem;
@@ -1442,7 +1448,7 @@ body {
 }
 
 .language-dropdown-button:focus-visible {
-  outline: 3px solid #0066cc;
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -1471,8 +1477,8 @@ body {
   position: absolute;
   bottom: 100%;
   left: 0;
-  background: white;
-  border: 1px solid #ccc;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   list-style: none;
@@ -1497,25 +1503,25 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #333;
+  color: var(--color-text-primary);
   font-size: 0.875rem;
   transition: background-color 0.2s ease;
 }
 
 .language-dropdown-menu button:hover {
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
 }
 
 .language-dropdown-menu button:focus-visible {
-  outline: 3px solid #0066cc;
+  outline: 3px solid var(--color-accent);
   outline-offset: -3px;
 }
 
 .language-dropdown-menu [aria-selected="true"] button,
 .language-dropdown-menu li.selected button {
-  background-color: #e3f2fd;
+  background-color: var(--color-accent-lighter);
   font-weight: bold;
-  color: #0066cc;
+  color: var(--color-accent);
 }
 
 /* レスポンシブ対応 */
@@ -1750,7 +1756,7 @@ body {
 
 /* Focus styles for keyboard navigation */
 *:focus-visible {
-  outline: 3px solid #0066cc;
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -1787,7 +1793,7 @@ body {
   padding: 0.75rem 1.5rem;
   font-size: 0.9375rem;
   font-weight: 600;
-  background-color: white;
+  background-color: var(--color-bg-secondary);
   color: #d32f2f;
   border: 2px solid #d32f2f;
   border-radius: 4px;
@@ -1815,7 +1821,7 @@ body {
 .current-location-button {
   width: 44px;
   height: 44px;
-  background-color: white;
+  background-color: var(--color-bg-secondary);
   border: 2px solid #333;
   border-radius: 4px;
   cursor: pointer;
@@ -1828,7 +1834,7 @@ body {
 }
 
 .current-location-button:hover {
-  background-color: #f0f0f0;
+  background-color: var(--color-bg-primary);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -1838,7 +1844,7 @@ body {
 
 .current-location-button .location-icon {
   font-size: 1.5rem;
-  color: #333;
+  color: var(--color-text-primary);
   line-height: 1;
 }
 
@@ -1850,13 +1856,13 @@ body {
 
 .current-location-marker {
   font-size: 1.5rem;
-  color: #0066cc;
+  color: var(--color-accent);
   text-shadow: 0 0 3px white, 0 0 6px white;
 }
 
 /* 位置情報エラー通知 */
 .location-error-notification {
-  background-color: white;
+  background-color: var(--color-bg-secondary);
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   margin: 10px;
@@ -1871,22 +1877,22 @@ body {
 .route-popup-title {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #666;
+  color: var(--color-text-secondary);
   margin-bottom: 0.5rem;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--color-border-light);
   padding-bottom: 0.25rem;
 }
 
 .route-popup-name {
   font-size: 1rem;
   font-weight: 700;
-  color: #333;
+  color: var(--color-text-primary);
   margin-bottom: 0.25rem;
 }
 
 .route-popup-time {
   font-size: 0.875rem;
-  color: #0066cc;
+  color: var(--color-accent);
   font-weight: 600;
 }
 
@@ -1922,9 +1928,9 @@ body {
 .popup-title {
   font-size: 1.125rem;
   font-weight: 700;
-  color: #0066cc;
+  color: var(--color-accent);
   margin-bottom: 0.75rem;
-  border-bottom: 2px solid #0066cc;
+  border-bottom: 2px solid var(--color-accent);
   padding-bottom: 0.5rem;
 }
 
@@ -1935,12 +1941,12 @@ body {
 .popup-info p {
   margin-bottom: 0.5rem;
   font-size: 0.875rem;
-  color: #333;
+  color: var(--color-text-primary);
 }
 
 .popup-info strong {
   font-weight: 600;
-  color: #666;
+  color: var(--color-text-secondary);
 }
 
 .route-list {
@@ -1952,12 +1958,12 @@ body {
 .route-list li {
   padding: 0.25rem 0;
   font-size: 0.875rem;
-  color: #333;
+  color: var(--color-text-primary);
 }
 
 .route-list li:before {
   content: "• ";
-  color: #0066cc;
+  color: var(--color-accent);
   font-weight: bold;
   margin-right: 0.5rem;
 }
@@ -1971,7 +1977,7 @@ body {
 .destination-list li {
   padding: 0.25rem 0;
   font-size: 0.875rem;
-  color: #333;
+  color: var(--color-text-primary);
   word-wrap: break-word;
   overflow-wrap: break-word;
   line-height: 1.5;
@@ -1979,7 +1985,7 @@ body {
 
 .destination-list li:before {
   content: "→ ";
-  color: #0066cc;
+  color: var(--color-accent);
   font-weight: bold;
   margin-right: 0.5rem;
 }
@@ -1998,7 +2004,7 @@ body {
   padding: 0.75rem 1.5rem;
   font-size: 0.9375rem;
   font-weight: 600;
-  background-color: #0066cc;
+  background-color: var(--color-brand);
   color: white;
   border: none;
   border-radius: 4px;
@@ -2008,23 +2014,23 @@ body {
 }
 
 .popup-button-primary {
-  background-color: #0066cc;
+  background-color: var(--color-brand);
   color: white;
 }
 
 .popup-button-primary:hover {
-  background-color: #0052a3;
+  background-color: var(--color-brand-dark);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .popup-button-secondary {
-  background-color: white;
-  color: #0066cc;
-  border: 2px solid #0066cc;
+  background-color: var(--color-bg-secondary);
+  color: var(--color-accent);
+  border: 2px solid var(--color-accent);
 }
 
 .popup-button-secondary:hover {
-  background-color: #f0f7ff;
+  background-color: var(--color-accent-lighter);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
@@ -2157,13 +2163,13 @@ body {
 .map-error-message h3 {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #e65100;
+  color: var(--color-fare);
   margin-bottom: 0.5rem;
 }
 
 .map-error-message p {
   font-size: 0.9375rem;
-  color: #666;
+  color: var(--color-text-secondary);
   margin-bottom: 1.5rem;
 }
 
@@ -2174,7 +2180,7 @@ body {
 
 /* データ読み込みエラー通知 */
 .map-data-error {
-  background-color: white;
+  background-color: var(--color-bg-secondary);
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   margin: 10px;
@@ -2202,7 +2208,7 @@ body {
 
 /* タイル読み込みエラー通知 */
 .tile-error-notification {
-  background-color: white;
+  background-color: var(--color-bg-secondary);
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   margin: 10px;
@@ -2223,7 +2229,7 @@ body {
 
 .notification-content .notification-text {
   font-size: 0.875rem;
-  color: #0066cc;
+  color: var(--color-accent);
   font-weight: 500;
   line-height: 1.4;
 }
@@ -2287,7 +2293,7 @@ body {
 .current-location-button {
   width: 44px;
   height: 44px;
-  background: white;
+  background: var(--color-bg-secondary);
   border: 2px solid #333;
   border-radius: 4px;
   cursor: pointer;
@@ -2300,7 +2306,7 @@ body {
 }
 
 .current-location-button:hover {
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
   transform: translateY(-1px);
 }
@@ -2321,7 +2327,7 @@ body {
   justify-content: center;
   width: 100%;
   height: 100%;
-  color: #333;
+  color: var(--color-text-primary);
 }
 
 .current-location-button .location-icon svg {
@@ -2363,7 +2369,7 @@ body {
 
 /* 位置情報エラー通知 */
 .location-error-notification {
-  background-color: white;
+  background-color: var(--color-bg-secondary);
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   margin: 10px;
@@ -2439,7 +2445,7 @@ body {
 
 /* ダイアログ本体 */
 .safari-warning-dialog {
-  background: white;
+  background: var(--color-bg-secondary);
   border-radius: 8px;
   max-width: 500px;
   width: 100%;
@@ -2483,7 +2489,7 @@ body {
   align-items: center;
   gap: 0.75rem;
   padding: 1.5rem;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .safari-warning-icon {
@@ -2494,7 +2500,7 @@ body {
 .safari-warning-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #333;
+  color: var(--color-text-primary);
   margin: 0;
 }
 
@@ -2505,14 +2511,14 @@ body {
 
 .safari-warning-message {
   font-size: 1rem;
-  color: #333;
+  color: var(--color-text-primary);
   line-height: 1.6;
   margin: 0 0 1rem 0;
 }
 
 .safari-warning-recommendation {
   font-size: 1rem;
-  color: #0066cc;
+  color: var(--color-accent);
   font-weight: 500;
   line-height: 1.6;
   margin: 0;
@@ -2521,7 +2527,7 @@ body {
 /* フッター */
 .safari-warning-footer {
   padding: 1.5rem;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--color-border-light);
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -2534,7 +2540,7 @@ body {
   gap: 0.5rem;
   cursor: pointer;
   font-size: 0.9375rem;
-  color: #666;
+  color: var(--color-text-secondary);
   min-height: 44px;
   padding: 0.5rem 0;
 }
@@ -2547,7 +2553,7 @@ body {
 }
 
 .safari-warning-checkbox:focus {
-  outline: 2px solid #0066cc;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -2557,7 +2563,7 @@ body {
   padding: 0.875rem 1.5rem;
   font-size: 1rem;
   font-weight: 600;
-  background-color: #0066cc;
+  background-color: var(--color-brand);
   color: white;
   border: none;
   border-radius: 4px;
@@ -2567,7 +2573,7 @@ body {
 }
 
 .safari-warning-ok-button:hover {
-  background-color: #0052a3;
+  background-color: var(--color-brand-dark);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
@@ -2576,7 +2582,7 @@ body {
 }
 
 .safari-warning-ok-button:focus {
-  outline: 2px solid #0066cc;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -2633,7 +2639,7 @@ body {
 
 /* カレンダーモーダルのコンテンツ */
 .calendar-modal-content {
-  background-color: white;
+  background-color: var(--color-bg-secondary);
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   max-width: 500px;
@@ -2660,13 +2666,13 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .calendar-modal-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #333;
+  color: var(--color-text-primary);
   margin: 0;
 }
 
@@ -2674,7 +2680,7 @@ body {
   background: none;
   border: none;
   font-size: 1.75rem;
-  color: #666;
+  color: var(--color-text-secondary);
   cursor: pointer;
   padding: 0;
   width: 32px;
@@ -2687,12 +2693,12 @@ body {
 }
 
 .calendar-close-button:hover {
-  background-color: #f5f5f5;
-  color: #333;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
 }
 
 .calendar-close-button:focus {
-  outline: 2px solid #0066cc;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -2703,7 +2709,7 @@ body {
 
 .calendar-modal-description {
   font-size: 0.9375rem;
-  color: #666;
+  color: var(--color-text-secondary);
   margin: 0 0 1.5rem 0;
   line-height: 1.5;
 }
@@ -2720,8 +2726,8 @@ body {
   align-items: center;
   gap: 1rem;
   padding: 1rem 1.25rem;
-  background-color: #f8f9fa;
-  border: 2px solid #e0e0e0;
+  background-color: var(--color-bg-primary);
+  border: 2px solid var(--color-border-light);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
@@ -2731,14 +2737,14 @@ body {
 }
 
 .calendar-option-button:hover {
-  background-color: #e3f2fd;
-  border-color: #0066cc;
+  background-color: var(--color-accent-lighter);
+  border-color: var(--color-accent);
   transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.15);
+  box-shadow: 0 2px 8px rgba(11, 110, 95, 0.15);
 }
 
 .calendar-option-button:focus {
-  outline: 2px solid #0066cc;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -2753,7 +2759,7 @@ body {
 
 .calendar-option-text {
   font-weight: 500;
-  color: #333;
+  color: var(--color-text-primary);
   line-height: 1.4;
 }
 
@@ -2844,7 +2850,7 @@ body {
 
 /* 時刻表セクション */
 .trip-timetable {
-  background-color: #f8f9fa;
+  background-color: var(--color-bg-primary);
   border: 1px solid #dee2e6;
   border-radius: 6px;
   padding: 1rem;
@@ -2855,21 +2861,21 @@ body {
 .timetable-header {
   font-size: 1rem;
   font-weight: 700;
-  color: #333;
+  color: var(--color-text-primary);
   margin-bottom: 0.75rem;
   padding-bottom: 0.5rem;
-  border-bottom: 2px solid #0066cc;
+  border-bottom: 2px solid var(--color-accent);
 }
 
 .timetable-header strong {
-  color: #0066cc;
+  color: var(--color-accent);
 }
 
 .route-info {
   display: block;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #666;
+  color: var(--color-text-secondary);
   margin-top: 0.25rem;
 }
 
@@ -2909,14 +2915,14 @@ body {
 .stop-item {
   display: inline;
   font-size: 0.875rem;
-  color: #333;
+  color: var(--color-text-primary);
   margin: 0 0.25rem;
 }
 
 /* 矢印 */
 .stop-arrow {
   display: inline;
-  color: #999;
+  color: var(--color-text-secondary);
   margin: 0 0.5rem;
   font-weight: 400;
 }
@@ -2924,8 +2930,8 @@ body {
 /* 現在位置のバス停 */
 .current-stop {
   font-weight: 700;
-  color: #0066cc;
-  background-color: #e3f2fd;
+  color: var(--color-accent);
+  background-color: var(--color-accent-lighter);
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
 }
@@ -2945,7 +2951,7 @@ body {
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #0066cc;
+  color: var(--color-accent);
   text-decoration: underline;
   cursor: pointer;
   border: none;
@@ -2954,14 +2960,14 @@ body {
 }
 
 .timetable-toggle:hover {
-  color: #0052a3;
+  color: var(--color-accent-dark);
   text-decoration: none;
-  background-color: #f0f7ff;
+  background-color: var(--color-accent-lighter);
   border-radius: 4px;
 }
 
 .timetable-toggle:focus {
-  outline: 2px solid #0066cc;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -2997,7 +3003,7 @@ body {
 .trip-timetable-text {
   margin-top: 10px;
   padding: 8px;
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
   border-radius: 4px;
   font-size: 13px;
   line-height: 1.6;
@@ -3020,7 +3026,7 @@ body {
 }
 
 .trip-timetable-text > div:last-child::-webkit-scrollbar-track {
-  background: #f5f5f5;
+  background: var(--color-bg-primary);
   border-radius: 4px;
 }
 
@@ -3040,8 +3046,8 @@ body {
 .realtime-alerts-container {
   width: 100%;
   padding: 1rem;
-  background-color: #fff;
-  border-bottom: 2px solid #e0e0e0;
+  background-color: var(--color-bg-secondary);
+  border-bottom: 2px solid var(--color-border-light);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
@@ -3057,7 +3063,7 @@ body {
   font-size: 1rem;
   font-weight: 700;
   margin-bottom: 0.75rem;
-  color: #333;
+  color: var(--color-text-primary);
 }
 
 .alert-section-cancellation .alert-title {
@@ -3073,7 +3079,7 @@ body {
   margin-bottom: 0.75rem;
   border-radius: 4px;
   border-left: 4px solid;
-  background-color: #fafafa;
+  background-color: var(--color-bg-primary);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
@@ -3095,7 +3101,7 @@ body {
   font-size: 0.9375rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
-  color: #333;
+  color: var(--color-text-primary);
 }
 
 .alert-card-red .alert-header {
@@ -3109,7 +3115,7 @@ body {
 .alert-description {
   font-size: 0.875rem;
   line-height: 1.6;
-  color: #666;
+  color: var(--color-text-secondary);
   margin: 0;
 }
 
@@ -3119,20 +3125,20 @@ body {
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #0066cc;
+  color: var(--color-accent);
   text-decoration: underline;
   border-radius: 4px;
   transition: all 0.2s;
 }
 
 .alert-more-link:hover {
-  color: #0052a3;
+  color: var(--color-accent-dark);
   text-decoration: none;
-  background-color: #f0f7ff;
+  background-color: var(--color-accent-lighter);
 }
 
 .alert-more-link:focus {
-  outline: 2px solid #0066cc;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -3172,7 +3178,7 @@ body {
   position: absolute;
   top: 10px;
   right: 10px;
-  background-color: white;
+  background-color: var(--color-bg-secondary);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   padding: 0.75rem;
@@ -3185,7 +3191,7 @@ body {
 .direction-selector-label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #333;
+  color: var(--color-text-primary);
   margin: 0;
 }
 
@@ -3198,9 +3204,9 @@ body {
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #666;
-  background-color: #f5f5f5;
-  border: 1px solid #ddd;
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s;
@@ -3208,17 +3214,17 @@ body {
 
 .direction-button:hover {
   background-color: #e8e8e8;
-  border-color: #ccc;
+  border-color: var(--color-border);
 }
 
 .direction-button.active {
   color: white;
-  background-color: #0066cc;
-  border-color: #0066cc;
+  background-color: var(--color-brand);
+  border-color: var(--color-accent);
 }
 
 .direction-button:focus {
-  outline: 2px solid #0066cc;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -3232,11 +3238,11 @@ body {
 
 .result-headsign .result-detail-label {
   font-weight: 600;
-  color: #666;
+  color: var(--color-text-secondary);
 }
 
 .result-headsign .result-detail-value {
-  color: #0066cc;
+  color: var(--color-accent);
   font-weight: 500;
 }
 

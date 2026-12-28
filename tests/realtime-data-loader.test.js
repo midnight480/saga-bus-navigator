@@ -214,6 +214,7 @@ describe('RealtimeDataLoader', () => {
         latitude: 33.2649,
         longitude: 130.3008,
         currentStopSequence: 5,
+        currentStatus: null,
         timestamp: 1700000000,
         vehicleId: 'bus_001',
         vehicleLabel: '佐賀1号'

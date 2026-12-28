@@ -45,7 +45,7 @@ class ThemeManager {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       meta.setAttribute('content',
-        this.currentTheme === 'dark' ? '#0a3d91' : '#0066cc');
+        this.currentTheme === 'dark' ? '#0a3f37' : '#0b6e5f');
     }
     this.updateToggleButton();
   }

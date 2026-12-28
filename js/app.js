@@ -25,8 +25,44 @@ class SearchController {
     // tripIdからroute_idへのマッピングを作成
     this.tripToRouteMap = this.createTripToRouteMap(trips);
     
+    // tripIdから行き先（trip_headsign）へのマッピングを作成
+    this.tripHeadsignMap = new Map(trips.map(trip => [trip.trip_id, trip.trip_headsign || '']));
+    
+    // tripIdからservice_id（運行日）へのマッピングを作成
+    this.tripServiceMap = new Map(trips.map(trip => [trip.trip_id, trip.service_id]));
+    
+    // のりばを停留所名でまとめるグループ（未設定の場合はのりば名の完全一致で検索）
+    this.stopGroups = null;
+    
     // バス停翻訳システム
     this.busStopTranslator = null;
+  }
+  
+  /**
+   * 停留所グループを設定
+   * @param {StopGroups} stopGroups
+   */
+  setStopGroups(stopGroups) {
+    this.stopGroups = stopGroups;
+  }
+  
+  /**
+   * 1つの便の中から、乗車と降車の組み合わせを探す
+   * 循環線などで同じ停留所を複数回通る場合は、乗車時間が最も短い組み合わせを選ぶ
+   * @returns {{departureIndex: number, arrivalIndex: number}|null}
+   */
+  findStopPair(stops, departureNames, arrivalNames) {
+    let best = null;
+    let departureIndex = -1;
+    stops.forEach((stop, index) => {
+      if (departureIndex !== -1 && arrivalNames.has(stop.stopName)) {
+        if (!best || index - departureIndex < best.arrivalIndex - best.departureIndex) {
+          best = { departureIndex, arrivalIndex: index };
+        }
+      }
+      if (departureNames.has(stop.stopName)) departureIndex = index;
+    });
+    return best;
   }
   
   /**
@@ -78,29 +114,33 @@ class SearchController {
    * @param {string} arrivalStop - 降車バス停名
    * @param {object} searchCriteria - 検索条件 { type, hour, minute }
    * @param {string} weekdayType - 曜日区分（平日 or 土日祝）
+   * @param {Set<string>|null} activeServices - 運行するservice_id。指定した場合は曜日区分の代わりに使う
    * @returns {Array} 検索結果の配列
    */
-  searchDirectTrips(departureStop, arrivalStop, searchCriteria, weekdayType) {
+  searchDirectTrips(departureStop, arrivalStop, searchCriteria, weekdayType, activeServices = null) {
     const results = [];
     const seenKeys = new Set(); // 重複チェック用のSet
+    const departureNames = this.stopGroups ? this.stopGroups.expand(departureStop) : new Set([departureStop]);
+    const arrivalNames = this.stopGroups ? this.stopGroups.expand(arrivalStop) : new Set([arrivalStop]);
     
     // 各tripを検索
     Object.keys(this.tripIndex).forEach(tripId => {
       const stops = this.tripIndex[tripId];
       
-      // 曜日区分でフィルタ
-      if (stops[0].weekdayType !== weekdayType) {
+      // 運行日（分からない場合は曜日区分）でフィルタ
+      const runs = activeServices
+        ? activeServices.has(this.tripServiceMap.get(tripId))
+        : stops[0].weekdayType === weekdayType;
+      if (!runs) {
         return;
       }
       
-      // 乗車バス停と降車バス停のインデックスを検索
-      const departureIndex = stops.findIndex(s => s.stopName === departureStop);
-      const arrivalIndex = stops.findIndex(s => s.stopName === arrivalStop);
-      
-      // 直通便チェック: 乗車バス停が降車バス停より前に出現
-      if (departureIndex === -1 || arrivalIndex === -1 || departureIndex >= arrivalIndex) {
+      // 乗車バス停と降車バス停をこの順に通る便だけを対象にする
+      const pair = this.findStopPair(stops, departureNames, arrivalNames);
+      if (!pair) {
         return;
       }
+      const { departureIndex, arrivalIndex } = pair;
       
       const departureEntry = stops[departureIndex];
       const arrivalEntry = stops[arrivalIndex];
@@ -133,7 +173,7 @@ class SearchController {
       );
       
       // 運賃を取得（tripIdを渡してFareCalculatorを使用）
-      const fare = this.getFare(departureStop, arrivalStop, departureEntry.operator, tripId);
+      const fare = this.getFare(departureEntry.stopName, arrivalEntry.stopName, departureEntry.operator, tripId);
       
       // 経由バス停を取得（乗車バス停と降車バス停の間）
       const viaStops = stops
@@ -149,8 +189,8 @@ class SearchController {
         routeNumber: departureEntry.routeNumber,
         routeName: departureEntry.routeName,
         operator: departureEntry.operator,
-        departureStop: departureStop,
-        arrivalStop: arrivalStop,
+        departureStop: departureEntry.stopName, // 実際に乗車するのりば
+        arrivalStop: arrivalEntry.stopName,
         departureTime: this.formatTime(departureEntry.hour, departureEntry.minute),
         arrivalTime: this.formatTime(arrivalEntry.hour, arrivalEntry.minute),
         departureHour: departureEntry.hour,
@@ -162,7 +202,7 @@ class SearchController {
         childFare: fare.childFare,
         weekdayType: weekdayType,
         viaStops: viaStops,
-        tripHeadsign: departureEntry.tripHeadsign || '', // 行き先を追加（要件3.2）
+        tripHeadsign: departureEntry.tripHeadsign || this.tripHeadsignMap.get(tripId) || '', // 行き先を追加（要件3.2）
         direction: departureEntry.direction || 'unknown' // 方向情報を追加（要件1.1）
       });
     });
@@ -456,6 +496,17 @@ class UIController {
     // 多言語対応関連
     this.translationManager = null;
     this.languageSwitcher = null;
+    
+    // のりばを停留所名でまとめるグループ
+    this.stopGroups = null;
+  }
+  
+  /**
+   * 停留所グループを設定
+   * @param {StopGroups} stopGroups
+   */
+  setStopGroups(stopGroups) {
+    this.stopGroups = stopGroups;
   }
 
   /**
@@ -634,6 +685,10 @@ class UIController {
   filterBusStops(query) {
     const lowerQuery = query.toLowerCase();
     
+    if (this.stopGroups) {
+      return this.filterStopGroups(query);
+    }
+    
     // 日本語名で直接検索
     let matches = this.busStops.filter(stop => 
       stop.name.toLowerCase().includes(lowerQuery)
@@ -653,6 +708,23 @@ class UIController {
     }
     
     return matches;
+  }
+
+  /**
+   * 停留所名（のりばをまとめたグループ）のフィルタリング
+   */
+  filterStopGroups(query) {
+    const names = new Set(this.stopGroups.search(query));
+    
+    // 英語名で一致したのりばは、所属するグループに置き換える
+    const translator = this.translationManager && this.translationManager.busStopTranslator;
+    if (translator) {
+      translator.searchStopNames(query).forEach(name => {
+        const group = this.stopGroups.toGroup(name);
+        if (this.stopGroups.has(group)) names.add(group);
+      });
+    }
+    return Array.from(names, name => ({ name }));
   }
 
   /**
@@ -743,6 +815,7 @@ class UIController {
    * @returns {boolean} 有効な場合true
    */
   validateBusStopName(stopName) {
+    if (this.stopGroups && this.stopGroups.has(stopName)) return true;
     return this.busStops.some(stop => stop.name === stopName);
   }
 
@@ -768,6 +841,7 @@ class UIController {
                     this.selectedDepartureStop !== this.selectedArrivalStop;
     
     this.searchButton.disabled = !isValid;
+    window.dispatchEvent(new CustomEvent('searchStopsChanged'));
   }
 
   /**
@@ -1132,6 +1206,7 @@ class UIController {
     
     scrollableContainer.appendChild(resultsList);
     resultsContainer.appendChild(scrollableContainer);
+    if (window.searchView) window.searchView.onResultsDisplayed(results);
     
     // もっと見るボタンは現在非表示（20件制限のため）
     // 将来的に実装する場合はここで表示制御
@@ -1703,6 +1778,9 @@ class UIController {
     
     // リストアイテムに追加
     li.appendChild(timeContainer);
+    if (window.searchView) {
+      li.appendChild(window.searchView.createResultSummary(result, li));
+    }
     li.appendChild(detailsContainer);
     
     return li;
@@ -1737,6 +1815,9 @@ class UIController {
     // 方向選択UIを表示し、現在の路線IDを保存（要件4.3）
     // 注: 検索結果からの表示では特定の経路のみなので、方向選択UIは表示しない
     // 路線全体を表示する場合のみ方向選択UIを表示する
+    
+    // スマートフォンでは地図を閉じているため、先に開く
+    if (window.searchView) window.searchView.openMap();
     
     // 地図エリアにスクロール
     const mapContainer = document.getElementById('map-container');
@@ -1879,6 +1960,9 @@ class UIController {
     // ボタンの表示を更新
     this.updateMapSelectionButtonState(type, true);
     
+    // スマートフォンでは地図を閉じているため、先に開く
+    if (window.searchView) window.searchView.openMap();
+    
     // 地図エリアにスクロール
     const mapContainer = document.getElementById('map-container');
     if (mapContainer && typeof mapContainer.scrollIntoView === 'function') {
@@ -1924,10 +2008,10 @@ class UIController {
     if (!button) return;
     
     if (isActive) {
-      button.textContent = '選択を中止';
+      button.textContent = this.translationManager ? this.translationManager.translate('map.cancel_selection') : '選択を中止';
       button.classList.add('map-selection-active');
     } else {
-      button.textContent = '地図から選択';
+      button.textContent = this.translationManager ? this.translationManager.translate('map.select_from_map') : '地図から選択';
       button.classList.remove('map-selection-active');
     }
   }
@@ -1945,6 +2029,9 @@ class UIController {
       this.displayError('error.invalid_stop_selected', true);
       return;
     }
+    
+    // 選んだのりばだけに限定せず、同じ停留所の全のりばを検索対象にする
+    if (this.stopGroups) stopName = this.stopGroups.toGroup(stopName);
     
     // バス停名を翻訳して表示
     const translatedName = this.translationManager ? 
@@ -1967,6 +2054,7 @@ class UIController {
     
     // 選択モードを終了
     this.stopMapSelection();
+    if (window.searchView) window.searchView.closeMapAfterSelection();
     
     // エラーメッセージをクリア
     this.clearError();
@@ -2116,11 +2204,16 @@ class UIController {
       
       // 曜日区分を取得
       let weekdayType;
+      let activeServices = null;
       if (this.selectedWeekdayOption === 'auto') {
         // 自動判定
         weekdayType = await window.timeUtils.getWeekdayType(
           this.currentTime || new Date()
         );
+        // 祝日・年末年始・特別ダイヤを含めて、その日に走る便だけに絞る
+        if (window.serviceCalendar) {
+          activeServices = window.serviceCalendar.activeServices(this.currentTime || new Date());
+        }
       } else {
         // 手動選択
         weekdayType = this.selectedWeekdayOption;
@@ -2131,7 +2224,8 @@ class UIController {
         this.selectedDepartureStop,
         this.selectedArrivalStop,
         timeOption,
-        weekdayType
+        weekdayType,
+        activeServices
       );
       
       // 結果表示
@@ -2465,6 +2559,12 @@ async function initializeApp() {
       window.timetableUI = null;
     }
     
+    // 今日走る便を判定するためのカレンダー
+    window.serviceCalendar = await ServiceCalendar.load(dataLoader);
+    
+    // のりばを停留所名でまとめるグループ
+    const stopGroups = new StopGroups(dataLoader.gtfsStops);
+    
     // SearchControllerの初期化
     window.searchController = new SearchController(
       dataLoader.timetable,
@@ -2473,10 +2573,12 @@ async function initializeApp() {
       dataLoader.busStops, // 変換後のバス停データ（name -> idマッピング用）
       dataLoader.trips // tripId -> route_idマッピング用
     );
+    window.searchController.setStopGroups(stopGroups);
     console.log('SearchControllerの初期化が完了しました');
     
     // UIControllerの初期化（BusStopTranslatorより先に初期化）
     window.uiController = new UIController();
+    window.uiController.setStopGroups(stopGroups);
     window.uiController.initialize(dataLoader.busStops);
     
     // BusStopTranslatorの初期化（多言語対応）
@@ -2562,6 +2664,16 @@ async function initializeApp() {
       window.uiController.handleRouteDisplayed(routeId);
     });
     
+    // バス位置画面の地図（検索画面の地図とは分ける）
+    window.liveMapController = new MapController();
+    window.liveMapController.initialize('live-map', dataLoader.busStops);
+    if (window.uiController.translationManager) {
+      window.liveMapController.setTranslationManager(window.uiController.translationManager);
+    }
+    
+    // 各画面の初期化
+    window.appShell.initializeViews(dataLoader, stopGroups);
+    
     const mapLoadTime = performance.now() - mapStartTime;
     console.log(`MapControllerの初期化が完了しました（${mapLoadTime.toFixed(2)}ms）`);
     
@@ -2587,7 +2699,7 @@ async function initializeApp() {
         
         // RealtimeVehicleControllerのインスタンス化
         window.realtimeVehicleController = new RealtimeVehicleController(
-          window.mapController,
+          window.liveMapController,
           dataLoader,
           window.realtimeDataLoader,
           window.tripTimetableFormatter
@@ -2616,12 +2728,16 @@ async function initializeApp() {
           window.translationService = translationService;
         }
         
+        // バス位置画面に車両データを渡す
+        window.liveView.attach(window.realtimeDataLoader, window.realtimeVehicleController);
+        
         // 初期化とポーリング開始
         await window.realtimeVehicleController.initialize();
         
         // エラーハンドリングの統合
         window.realtimeDataLoader.addEventListener('fetchError', (data) => {
           const { error, dataType } = data;
+          window.liveView.showUnavailable(dataType);
           console.error(`[App] リアルタイムデータ取得エラー (${dataType}):`, error);
           
           // UIにエラーメッセージを表示（一時的に表示して自動的に消す）
@@ -2658,6 +2774,7 @@ async function initializeApp() {
         console.warn('リアルタイム車両追跡機能は利用できません（静的データのみ表示）');
         window.realtimeVehicleController = null;
         window.realtimeDataLoader = null;
+        window.liveView.showUnavailable('vehicle');
       }
     })();
     

@@ -174,6 +174,7 @@ class RealtimeDataLoader {
         latitude: vehicle.position.latitude || null,
         longitude: vehicle.position.longitude || null,
         currentStopSequence: vehicle.currentStopSequence || vehicle.current_stop_sequence || null,
+        currentStatus: vehicle.currentStatus ?? vehicle.current_status ?? null,
         timestamp: vehicle.timestamp ? (typeof vehicle.timestamp === 'number' ? vehicle.timestamp : parseInt(vehicle.timestamp) || Date.now() / 1000) : Date.now() / 1000,
         vehicleId: vehicle.vehicle?.id || null,
         vehicleLabel: vehicle.vehicle?.label || null

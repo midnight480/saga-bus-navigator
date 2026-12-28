@@ -995,6 +995,8 @@ class MapController {
     
     // UIControllerのselectBusStopメソッドを呼び出す
     if (typeof window.uiController.selectBusStop === 'function') {
+      // 選んだのりばだけに限定せず、同じ停留所の全のりばを検索対象にする
+      if (window.uiController.stopGroups) stopName = window.uiController.stopGroups.toGroup(stopName);
       window.uiController.selectBusStop(stopName, type);
       console.log('[MapController] バス停を入力フィールドに設定しました:', stopName, type);
     } else {

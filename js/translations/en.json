@@ -5,13 +5,18 @@
   },
   "search": {
     "conditions": "Search Conditions",
-    "departure_stop": "Departure Stop",
-    "arrival_stop": "Arrival Stop",
+    "departure_stop": "Board at",
+    "arrival_stop": "Get off at",
     "search_button": "Search",
     "clear_results": "Clear Results",
     "input_help": "Candidates will be displayed when you enter one or more characters",
     "placeholder_stop": "Enter bus stop name",
-    "no_stops_found": "No matching bus stops found"
+    "no_stops_found": "No matching bus stops found",
+    "swap": "Swap stops",
+    "toggle_map": "Map",
+    "nearest": "Near me",
+    "nearest_loading": "Looking for nearby stops...",
+    "nearest_failed": "Could not get your location"
   },
   "time": {
     "weekday_type": "Day Type",
@@ -51,7 +56,15 @@
     "map_display": "Show on Map",
     "add_to_calendar": "Add to Calendar",
     "map_aria_label": "Show route from {{departure}} to {{arrival}} on map",
-    "calendar_aria_label": "Add bus from {{departure}} to {{arrival}} to calendar"
+    "calendar_aria_label": "Add bus from {{departure}} to {{arrival}} to calendar",
+    "mode_label": "Result view",
+    "mode_simple": "Simple",
+    "mode_detail": "Detailed",
+    "open_detail": "Details",
+    "close_detail": "Hide",
+    "bound_for": "For {{name}}",
+    "in_minutes": "in {{minutes}} min",
+    "departing_now": "Departing now"
   },
   "map": {
     "select_from_map": "Select from Map",
@@ -69,7 +82,8 @@
     "departure_stop": "Departure Stop",
     "arrival_stop": "Arrival Stop",
     "via_stop": "Via Stop",
-    "passing_time": "Passing"
+    "passing_time": "Passing",
+    "cancel_selection": "Cancel selection"
   },
   "footer": {
     "usage": "How to Use",
@@ -217,7 +231,11 @@
     "ack_leaflet": "Leaflet",
     "ack_leaflet_desc": "A JavaScript library for creating mobile-friendly interactive maps.",
     "ack_openstreetmap": "OpenStreetMap",
-    "ack_openstreetmap_desc": "A project that provides open source map data. This application uses OpenStreetMap map tiles."
+    "ack_openstreetmap_desc": "A project that provides open source map data. This application uses OpenStreetMap map tiles.",
+    "usage_menus": "Menus",
+    "usage_menu_routes_desc": "Shows every route in its own color. Filter by operator, route name, stop name or favorites.",
+    "usage_menu_live_desc": "Shows running buses and service alerts. Use \"Track\" in the search results to follow your bus stop by stop.",
+    "usage_menu_favorites_desc": "Shows the next buses for trips and the routes you saved with ☆. Favorites are stored in this browser."
   },
   "timetable": {
     "title": "Timetable",
@@ -351,5 +369,68 @@
     "tool_get_first_last_bus_example": "\"What time are the first and last buses at Saga Station Bus Center?\"",
     "github_title": "Source Code",
     "github_desc": "The MCP server source code is available on GitHub."
+  },
+  "nav": {
+    "label": "Menu",
+    "search": "Search",
+    "routes": "Route map",
+    "live": "Live buses",
+    "favorites": "Favorites"
+  },
+  "network": {
+    "query": "Filter by route or stop",
+    "all_operators": "All",
+    "color_mode": "Colors",
+    "color_route": "Color by route",
+    "color_operator": "Color by operator",
+    "fit": "Show all",
+    "loading": "Loading the route map...",
+    "load_failed": "The route map could not be loaded. Please open it again later.",
+    "count": "{{count}} routes",
+    "no_match": "No routes match",
+    "no_favorites": "No favorite routes yet. Tap ☆ to add one.",
+    "routes_here": "{{count}} routes pass here",
+    "show_live": "See running buses",
+    "change_color": "Line color",
+    "reset_color": "Reset color",
+    "stops": "Stops on the main service ({{count}})",
+    "close_detail": "Close",
+    "ride_from": "Board here",
+    "ride_to": "Get off here"
+  },
+  "live": {
+    "filter_route": "Filter by route",
+    "all_routes": "All running routes",
+    "loading": "Getting bus locations...",
+    "unavailable": "Bus locations are unavailable. Retrying automatically.",
+    "none": "No buses are running",
+    "no_favorites": "No buses are running on your favorite routes",
+    "count": "{{count}} buses running",
+    "updated": "updated {{time}}",
+    "near": "near {{name}}",
+    "alerts": "{{count}} service alerts",
+    "trip_title": "Tracking this bus",
+    "no_position": "No location for this bus yet",
+    "stops_before": "{{count}} stops away (passed {{name}})",
+    "at_stop": "At your boarding stop",
+    "passed": "Already left your boarding stop",
+    "track": "Track",
+    "stop_tracking": "Stop tracking",
+    "approaching": "Arriving soon"
+  },
+  "favorites": {
+    "only": "★ Favorites",
+    "trips": "Frequent trips",
+    "routes": "Frequent routes",
+    "save_trip": "Save this trip",
+    "trip_saved": "Trip saved",
+    "add_aria": "Add {{name}} to favorites",
+    "remove_aria": "Remove {{name}} from favorites",
+    "trips_empty": "Choose boarding and exit stops in Search to save a trip.",
+    "routes_empty": "Tap ☆ on the route map to save routes you often ride.",
+    "go_search": "Open search",
+    "go_routes": "Open route map",
+    "search_trip": "Search this trip",
+    "no_more_buses": "No more buses today"
   }
 }
