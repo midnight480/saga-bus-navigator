@@ -16,7 +16,8 @@
     "toggle_map": "地図",
     "nearest": "現在地の近く",
     "nearest_loading": "近くの停留所を探しています...",
-    "nearest_failed": "現在地を取得できませんでした"
+    "nearest_failed": "現在地を取得できませんでした",
+    "conditions_done": "この条件にする"
   },
   "time": {
     "weekday_type": "曜日区分",
@@ -26,9 +27,9 @@
     "search_conditions": "検索条件",
     "departure_time": "出発時刻指定",
     "arrival_time": "到着時刻指定",
-    "now": "今すぐ",
+    "now": "いますぐ",
     "first_bus": "始発",
-    "last_bus": "終電",
+    "last_bus": "最終",
     "time_label": "時刻",
     "hour_placeholder": "時",
     "minute_placeholder": "分"
@@ -64,7 +65,8 @@
     "close_detail": "閉じる",
     "bound_for": "{{name}} 行き",
     "in_minutes": "あと{{minutes}}分",
-    "departing_now": "まもなく発車"
+    "departing_now": "まもなく発車",
+    "change_trip": "検索条件を変える"
   },
   "map": {
     "select_from_map": "地図から選択",
@@ -436,5 +438,13 @@
     "go_routes": "路線図を開く",
     "search_trip": "この区間を検索",
     "no_more_buses": "本日のバスは終了しました"
+  },
+  "picker": {
+    "title_departure": "のる停留所をえらぶ",
+    "title_arrival": "おりる停留所をえらぶ",
+    "close": "閉じる",
+    "recent": "最近えらんだ停留所",
+    "others": "その他",
+    "jump": "「{{name}}」へ移動"
   }
 }

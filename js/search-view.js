@@ -17,6 +17,8 @@ class SearchView {
     this.saveTrip = document.getElementById('save-trip');
     this.nearest = document.getElementById('nearest-stops');
     this.conditions = document.getElementById('search-conditions');
+    this.tripBar = document.getElementById('results-trip');
+    this.picker = new StopPicker({ stopGroups });
 
     document.getElementById('swap-stops').addEventListener('click', () => this.swap());
     document.getElementById('toggle-map').addEventListener('click', () => {
@@ -30,6 +32,12 @@ class SearchView {
       button.addEventListener('click', () => this.setMode(button.dataset.mode));
     });
 
+    this.tripBar.addEventListener('click', () => window.appShell.navigate('search'));
+    document.getElementById('conditions-done').addEventListener('click', () => { this.conditions.open = false; });
+    document.getElementById('map-select-cancel').addEventListener('click', () => {
+      window.uiController.stopMapSelection();
+      this.closeMapAfterSelection();
+    });
     document.getElementById('nearest-stops-button').addEventListener('click', () => this.findNearest());
     this.conditions.addEventListener('change', () => this.renderConditions());
     this.conditions.addEventListener('input', () => this.renderConditions());
@@ -41,6 +49,7 @@ class SearchView {
     });
     window.addEventListener('languageChanged', () => {
       this.render();
+      this.renderTripBar();
       this.refreshResults();
     });
     window.addEventListener('routeColorsChanged', () => this.refreshResults());
@@ -55,7 +64,12 @@ class SearchView {
     this.render();
   }
 
-  show() {
+  /** スマートフォンでは、検索結果を入力欄とは別の画面として見せる（#/search?view=results） */
+  show(params) {
+    const results = Boolean(params && params.get('view') === 'results' && this.lastResults);
+    const changed = this.section.classList.contains('is-results') !== results;
+    this.section.classList.toggle('is-results', results);
+    if (changed && this.picker.mobile.matches) window.scrollTo(0, 0);
     this.render();
     if (window.mapController && window.mapController.map) window.mapController.map.invalidateSize();
   }
@@ -78,7 +92,8 @@ class SearchView {
   swap() {
     const ui = window.uiController;
     const { from, to } = this.selected();
-    const hadResults = Boolean(this.results.querySelector('.result-item'));
+    // スマートフォンでは結果が別画面なので、入れ替えただけでは検索しない
+    const hadResults = !this.picker.mobile.matches && Boolean(this.results.querySelector('.result-item'));
     ui.selectedDepartureStop = null;
     ui.selectedArrivalStop = null;
     ui.departureInput.value = '';
@@ -172,7 +187,22 @@ class SearchView {
     this.lastResults = results;
     this.nearest.hidden = true;
     document.getElementById('result-mode').hidden = results.length === 0;
-    if (isNewSearch) this.results.closest('.results-section').scrollIntoView({ block: 'nearest' });
+    if (!isNewSearch) return;
+    this.trip = this.selected();
+    this.picker.remember(this.trip.from, this.trip.to);
+    this.renderTripBar();
+    if (this.picker.mobile.matches) window.appShell.navigate('search', { view: 'results' });
+    else this.results.closest('.results-section').scrollIntoView({ block: 'nearest' });
+  }
+
+  /** 検索結果の上に出す「いつ・どこからどこまで」。押すと検索条件に戻る */
+  renderTripBar() {
+    if (!this.trip) return;
+    const { h, t, stopName } = ViewUtils;
+    this.tripBar.setAttribute('aria-label', t('results.change_trip'));
+    this.tripBar.replaceChildren(
+      h('span.trip-when', {}, document.getElementById('conditions-summary').textContent),
+      h('span.trip-stops-text', {}, h('span', {}, stopName(this.trip.from)), h('span', {}, `→ ${stopName(this.trip.to)}`)));
   }
 
   /** お気に入りや色、言語の変更を表示中の結果に反映する */
@@ -224,12 +254,12 @@ class SearchView {
       status,
       h('div.result-points', {},
         point(result.departureTime, result.departureStop),
-        h('span.result-points-arrow', { 'aria-hidden': 'true' }, '→'),
+        h('span.result-points-arrow', { 'aria-hidden': 'true' }),
         point(result.arrivalTime, result.arrivalStop)),
       h('div.result-foot', {},
         h('span', {}, facts),
         wait !== null && h('strong.result-wait', {}, wait === 0 ? t('results.departing_now') : t('results.in_minutes', { minutes: wait })),
-        h('button.text-button', {
+        h('button.secondary-button.track-button', {
           onclick: () => window.appShell.navigate('live', { trip: result.tripId, from: result.departureStop, to: result.arrivalStop })
         }, t('live.track')),
         h('button.text-button.result-toggle', { 'aria-expanded': 'false', onclick: () => this.toggleDetails(item) }, t('results.open_detail'))));
@@ -252,9 +282,12 @@ class SearchView {
 
   /** 検索画面を表示して地図を開く */
   openMap() {
+    const { currentMapSelectionType: type, isMapSelectionActive } = window.uiController;
     if (window.appShell.current !== 'search') window.appShell.navigate('search');
     this.section.hidden = false; // hashchangeは非同期のため、地図の大きさを測れるよう先に表示する
     this.openedForSelection = window.uiController.isMapSelectionActive;
+    this.section.classList.toggle('is-selecting-map', isMapSelectionActive);
+    if (isMapSelectionActive) document.getElementById('map-select-title').textContent = ViewUtils.t(`picker.title_${type}`);
     this.setMapOpen(true);
   }
 
@@ -266,6 +299,7 @@ class SearchView {
 
   /** 停留所を選ぶために開いた地図は、選び終わったら閉じる */
   closeMapAfterSelection() {
+    this.section.classList.remove('is-selecting-map');
     if (this.openedForSelection) this.setMapOpen(false);
     this.openedForSelection = false;
   }
