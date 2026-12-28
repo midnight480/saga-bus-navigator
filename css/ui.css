@@ -191,6 +191,7 @@ html[lang="en"] .search-form > .form-group > .form-label { font-size: .625rem; p
 .view[data-view="search"] .map-container { height: 60vh; min-height: 280px; border-radius: 12px; overflow: hidden; }
 
 /* ---- 停留所えらび・検索結果（スマートフォンは1画面ずつ） ---- */
+.location-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .picker-head.map-select-head, .results-trip { display: none; }
 .picker-head { display: flex; align-items: center; gap: 8px; min-height: var(--header-height); padding: 0 8px; background: var(--color-header-gradient-start); color: #fff; font-size: 1.0625rem; }
 .picker-head strong { flex: 1; padding-right: 48px; text-align: center; }
@@ -232,6 +233,10 @@ html[lang="en"] .search-form > .form-group > .form-label { font-size: .625rem; p
   .is-selecting-map .map-column { position: fixed; inset: 0; z-index: 1200; gap: 0; background: var(--color-bg-secondary); }
   .is-selecting-map .picker-head.map-select-head { display: flex; flex: none; padding-top: env(safe-area-inset-top); }
   .is-selecting-map #toggle-map { display: none; }
+  .leaflet-container .current-location-button { width: auto; min-height: 48px; padding: 0 16px 0 12px; gap: 6px; border: 0; border-radius: 24px; background: var(--color-brand); color: #fff; font-size: 1rem; font-weight: 700; }
+  .leaflet-container .current-location-button:hover { background: var(--color-brand-dark); }
+  .leaflet-container .current-location-button .location-icon { width: auto; color: inherit; }
+  .leaflet-container .current-location-button .location-label { position: static; width: auto; height: auto; clip-path: none; }
   .is-selecting-map .map-section { flex: 1; min-height: 0; }
   .view[data-view="search"].is-selecting-map .map-container { height: 100%; border-radius: 0; }
 

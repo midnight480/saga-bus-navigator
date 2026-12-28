@@ -86,6 +86,7 @@
     "via_stop": "Via Stop",
     "passing_time": "Passing",
     "cancel_selection": "Cancel selection",
+    "current_location": "My location",
     "tile_failed": "Part of the map could not be loaded",
     "tile_retry": "Reload"
   },
