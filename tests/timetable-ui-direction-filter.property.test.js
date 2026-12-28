@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import '../js/direction-detector.js';
 import '../js/timetable-controller.js';
 import '../js/timetable-ui.js';

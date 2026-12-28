@@ -142,9 +142,12 @@ class RealtimeVehicleController {
     container.className = 'realtime-alerts-container';
     container.style.display = 'none'; // 初期状態は非表示
     
-    // 地図コンテナの上部に挿入（map-containerを参照）
+    // 専用の表示場所があればそこに、なければ地図コンテナの上部に挿入
+    const alertsHost = document.getElementById('realtime-alerts-host');
     const mapSection = document.querySelector('.map-section');
-    if (mapSection) {
+    if (alertsHost) {
+      alertsHost.appendChild(container);
+    } else if (mapSection) {
       mapSection.insertBefore(container, mapSection.firstChild);
     } else {
       // map-sectionが見つからない場合は、map-containerの親要素に挿入
@@ -398,6 +401,25 @@ class RealtimeVehicleController {
   }
   
   /**
+   * 便の停車時刻を停車順で取得（毎回全件を走査しないように索引を作る）
+   * @param {string} tripId - 便ID
+   * @returns {Array<Object>} stop_times.txtの行
+   */
+  getStopTimesForTrip(tripId) {
+    if (this._stopTimesIndexSource !== this.stopTimes) {
+      this._stopTimesIndex = new Map();
+      this.stopTimes.forEach(st => {
+        if (!this._stopTimesIndex.has(st.trip_id)) this._stopTimesIndex.set(st.trip_id, []);
+        this._stopTimesIndex.get(st.trip_id).push(st);
+      });
+      this._stopTimesIndex.forEach(list =>
+        list.sort((a, b) => parseInt(a.stop_sequence) - parseInt(b.stop_sequence)));
+      this._stopTimesIndexSource = this.stopTimes;
+    }
+    return this._stopTimesIndex.get(tripId) || [];
+  }
+  
+  /**
    * 遅延時間の計算
    * @param {Object} vehicleData - 車両位置情報
    * @param {Object} trip - 便情報（trips.txt）
@@ -424,9 +446,7 @@ class RealtimeVehicleController {
     
     // route.pbが利用できない場合: vehicle.pbのcurrent_stop_sequenceとstop_times.txtを突合して遅延を推定
     if (vehicleData.currentStopSequence !== undefined && vehicleData.currentStopSequence !== null) {
-      const stopTimes = this.stopTimes
-        .filter(st => st.trip_id === tripId)
-        .sort((a, b) => parseInt(a.stop_sequence) - parseInt(b.stop_sequence));
+      const stopTimes = this.getStopTimesForTrip(tripId);
       
       const currentStopTime = stopTimes.find(st => parseInt(st.stop_sequence) === vehicleData.currentStopSequence);
       
@@ -478,9 +498,7 @@ class RealtimeVehicleController {
     const tripId = vehicleData.tripId;
     
     // stop_times.txtから該当便の停車時刻を取得
-    const stopTimes = this.stopTimes
-      .filter(st => st.trip_id === tripId)
-      .sort((a, b) => parseInt(a.stop_sequence) - parseInt(b.stop_sequence));
+    const stopTimes = this.getStopTimesForTrip(tripId);
     
     if (stopTimes.length === 0) {
       console.warn('[RealtimeVehicleController] stop_timesが見つかりません:', tripId);
@@ -872,18 +890,32 @@ class RealtimeVehicleController {
       card.appendChild(descriptionContainer);
     }
     
+    // お知らせに詳細ページのURLが付いている場合は、開閉に関係なくリンクを表示
+    const url = (alert.url || '').trim();
+    if (typeof window !== 'undefined' && window.URLParser && window.URLParser.isValidURL(url)) {
+      const label = window.translationManager
+        ? window.translationManager.translate('alert.open_link')
+        : '詳しく見る';
+      const link = window.URLParser.createLinkElement(url, label);
+      link.className = 'alert-link';
+      card.appendChild(link);
+    }
+    
     // AlertEnhancerが設定されている場合、非同期翻訳を開始
     if (this.alertEnhancer && this.alertEnhancer.shouldTranslate()) {
       this._startAsyncTranslation(alert, alertId, card);
     }
     
     // クリックイベントで展開/折りたたみ
-    titleContainer.addEventListener('click', () => {
+    titleContainer.addEventListener('click', (e) => {
+      // 見出し内のリンクを押したときは開閉しない
+      if (e.target.closest?.('a')) return;
       this.toggleAlertCard(card, titleContainer, toggleIcon);
     });
     
     // キーボード操作対応（Enter/Spaceキー）
     titleContainer.addEventListener('keydown', (e) => {
+      if (e.target.closest?.('a')) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         this.toggleAlertCard(card, titleContainer, toggleIcon);

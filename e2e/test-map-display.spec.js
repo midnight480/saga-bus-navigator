@@ -1,5 +1,10 @@
 const { test, expect } = require('@playwright/test');
 
+// 検索結果のすべての項目を確認するため「くわしく」表示で開く
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('resultMode', 'detail'));
+});
+
 test.describe('地図表示機能', () => {
   test('初期状態で地図が表示される', async ({ page }) => {
     // ページを開く
@@ -16,7 +21,7 @@ test.describe('地図表示機能', () => {
     await expect(mapContainer).toBeVisible();
 
     // 地図が初期化されている（Leafletの地図要素が存在する）
-    const leafletContainer = page.locator('#map-container .leaflet-container');
+    const leafletContainer = page.locator('#map-container.leaflet-container');
     await expect(leafletContainer).toBeVisible();
   });
 
@@ -81,14 +86,14 @@ test.describe('地図表示機能', () => {
     const mapContainer = page.locator('#map-container');
 
     // ズームインボタンをクリック
-    const zoomInButton = page.locator('.leaflet-control-zoom-in');
+    const zoomInButton = page.locator('#map-container .leaflet-control-zoom-in');
     await zoomInButton.click();
 
     // 少し待つ
     await page.waitForTimeout(500);
 
     // ズームアウトボタンをクリック
-    const zoomOutButton = page.locator('.leaflet-control-zoom-out');
+    const zoomOutButton = page.locator('#map-container .leaflet-control-zoom-out');
     await zoomOutButton.click();
 
     // 少し待つ
@@ -319,7 +324,7 @@ test.describe('経路表示フロー', () => {
       await page.waitForTimeout(500);
 
       // 経路が地図上に表示される（経路線が存在する）
-      const routePolyline = page.locator('.leaflet-interactive');
+      const routePolyline = page.locator('#map-container path.leaflet-interactive').first();
       await expect(routePolyline).toBeVisible({ timeout: 2000 });
 
       // 「経路をクリア」ボタンが表示される

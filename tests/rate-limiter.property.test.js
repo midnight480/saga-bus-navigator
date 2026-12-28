@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import RateLimiter from '../js/rate-limiter.js';
 
 describe('RateLimiter - プロパティベーステスト', () => {

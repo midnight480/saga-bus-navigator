@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { executeGetFirstLastBus } from '../../lib/mcp/tools/get-first-last-bus';
 
 describe('Property 4: First and Last Bus Information Structure', () => {
@@ -357,7 +357,7 @@ describe('Property 4: First and Last Bus Information Structure', () => {
       // 数値のみ
       fc.integer({ min: 1, max: 999 }).map(n => n.toString()),
       // 英数字
-      fc.stringOf(fc.constantFrom('a', 'b', 'c', '1', '2', '3', '-', '_'), { minLength: 1, maxLength: 20 }),
+      fc.string({ unit: fc.constantFrom('a', 'b', 'c', '1', '2', '3', '-', '_'), minLength: 1, maxLength: 20 }),
       // 実際のパターン
       fc.constantFrom('route-1', 'route-2', 'line-a', 'line-b', '1', '2', '3')
     ).filter(s => s.trim().length > 0);

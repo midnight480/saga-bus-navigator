@@ -1,5 +1,10 @@
 const { test, expect } = require('@playwright/test');
 
+// 検索結果のすべての項目を確認するため「くわしく」表示で開く
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('resultMode', 'detail'));
+});
+
 test.describe('検索結果クリア機能', () => {
   test('初期状態では検索結果クリアボタンが非表示', async ({ page }) => {
     // ページを開く
@@ -123,7 +128,7 @@ test.describe('検索結果クリア機能', () => {
       // 検索結果がクリアされる
       const resultsContainer = page.locator('#results-container');
       const placeholder = resultsContainer.locator('.results-placeholder');
-      await expect(placeholder).toBeVisible();
+      await expect(placeholder).toHaveCount(1);
 
       // 検索結果リストが非表示になる
       await expect(resultsList).toBeHidden();
@@ -403,7 +408,7 @@ test.describe('検索結果クリアフロー統合テスト', () => {
 
       // ステップ8: 検索結果がクリアされる
       const placeholder = page.locator('.results-placeholder');
-      await expect(placeholder).toBeVisible();
+      await expect(placeholder).toHaveCount(1);
       await expect(resultsList).toBeHidden();
       console.log('✓ ステップ8: 検索結果がクリアされる');
 

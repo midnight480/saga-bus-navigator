@@ -27,17 +27,17 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "gtfs-realtime-bindings": "^2.0.0",
-    "protobufjs": "^8.6.0"
+    "gtfs-realtime-bindings": "^3.0.0",
+    "protobufjs": "^8.8.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.40.0",
-    "eslint": "^10.0.0",
-    "fast-check": "^4.3.0",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "fast-check": "^5.0.1",
     "jsdom": "^31.3.0",
-    "jszip": "^3.10.1",
-    "prettier": "^3.0.0",
-    "vitest": "^4.1.6",
-    "wrangler": "^4.102.0"
+    "jszip": "^3.10.2",
+    "prettier": "^3.10.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

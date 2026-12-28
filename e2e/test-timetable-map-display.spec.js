@@ -13,9 +13,9 @@ test.describe('時刻表 - 地図表示機能', () => {
 
   test('地図で表示するボタンをクリックすると経路が地図に表示される', async ({ page }) => {
     // 地図を最大ズームしてクラスターを解除
-    await page.waitForSelector('.leaflet-control-zoom-in', { timeout: 5000 });
+    await page.waitForSelector('#map-container .leaflet-control-zoom-in', { timeout: 5000 });
     for (let i = 0; i < 5; i++) {
-      await page.click('.leaflet-control-zoom-in');
+      await page.click('#map-container .leaflet-control-zoom-in');
       await page.waitForTimeout(200);
     }
 
@@ -50,9 +50,9 @@ test.describe('時刻表 - 地図表示機能', () => {
 
   test('地図表示後、経路をクリアボタンが表示される', async ({ page }) => {
     // 地図を最大ズームしてクラスターを解除
-    await page.waitForSelector('.leaflet-control-zoom-in', { timeout: 5000 });
+    await page.waitForSelector('#map-container .leaflet-control-zoom-in', { timeout: 5000 });
     for (let i = 0; i < 5; i++) {
-      await page.click('.leaflet-control-zoom-in');
+      await page.click('#map-container .leaflet-control-zoom-in');
       await page.waitForTimeout(200);
     }
 
@@ -83,9 +83,9 @@ test.describe('時刻表 - 地図表示機能', () => {
 
   test('経路をクリアボタンをクリックすると経路が消える', async ({ page }) => {
     // 地図を最大ズームしてクラスターを解除
-    await page.waitForSelector('.leaflet-control-zoom-in', { timeout: 5000 });
+    await page.waitForSelector('#map-container .leaflet-control-zoom-in', { timeout: 5000 });
     for (let i = 0; i < 5; i++) {
-      await page.click('.leaflet-control-zoom-in');
+      await page.click('#map-container .leaflet-control-zoom-in');
       await page.waitForTimeout(200);
     }
 
@@ -126,9 +126,9 @@ test.describe('時刻表 - 地図表示機能', () => {
 
   test('地図表示後、地図エリアにスクロールする', async ({ page }) => {
     // 地図を最大ズームしてクラスターを解除
-    await page.waitForSelector('.leaflet-control-zoom-in', { timeout: 5000 });
+    await page.waitForSelector('#map-container .leaflet-control-zoom-in', { timeout: 5000 });
     for (let i = 0; i < 5; i++) {
-      await page.click('.leaflet-control-zoom-in');
+      await page.click('#map-container .leaflet-control-zoom-in');
       await page.waitForTimeout(200);
     }
 
@@ -160,9 +160,9 @@ test.describe('時刻表 - 地図表示機能', () => {
 
   test('経路表示時、乗車バス停と降車バス停のマーカーが表示される', async ({ page }) => {
     // 地図を最大ズームしてクラスターを解除
-    await page.waitForSelector('.leaflet-control-zoom-in', { timeout: 5000 });
+    await page.waitForSelector('#map-container .leaflet-control-zoom-in', { timeout: 5000 });
     for (let i = 0; i < 5; i++) {
-      await page.click('.leaflet-control-zoom-in');
+      await page.click('#map-container .leaflet-control-zoom-in');
       await page.waitForTimeout(200);
     }
 

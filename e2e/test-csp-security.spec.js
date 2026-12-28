@@ -78,7 +78,7 @@ test.describe('CSPセキュリティテスト', () => {
     await page.goto('/');
     
     // 地図が表示されるまで待機
-    await page.waitForSelector('.leaflet-container', { timeout: 10000 });
+    await page.waitForSelector('#map-container.leaflet-container', { timeout: 10000 });
     
     // タイルが読み込まれるまで待機（最大5秒）
     await page.waitForSelector('.leaflet-tile', { timeout: 5000 });
@@ -136,7 +136,7 @@ test.describe('CSPセキュリティテスト', () => {
     await page.goto('/');
     
     // 地図コンテナが表示されることを確認
-    const mapContainer = await page.locator('.leaflet-container');
+    const mapContainer = await page.locator('#map-container.leaflet-container');
     await expect(mapContainer).toBeVisible();
     
     // 地図が初期化されていることを確認

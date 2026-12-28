@@ -1115,6 +1115,8 @@ class TimetableUI {
     // MapControllerが利用可能な場合、地図に経路を表示
     const mapController = window.mapController;
     if (mapController && typeof mapController.displayRoute === 'function') {
+      // 経路検索画面の地図に表示する
+      if (window.searchView) window.searchView.openMap();
       mapController.displayRoute(routeData);
       
       // モーダルを閉じる

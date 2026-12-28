@@ -1,5 +1,10 @@
 const { test, expect } = require('@playwright/test');
 
+// 検索結果のすべての項目を確認するため「くわしく」表示で開く
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('resultMode', 'detail'));
+});
+
 test.describe('地図経路クリア機能', () => {
   test('初期状態では経路クリアボタンが非表示', async ({ page }) => {
     // ページを開く
@@ -125,7 +130,7 @@ test.describe('地図経路クリア機能', () => {
       await page.waitForTimeout(500);
 
       // 経路が表示されていることを確認（経路線が存在する）
-      const routePolyline = page.locator('.leaflet-interactive');
+      const routePolyline = page.locator('#map-container path.leaflet-interactive');
       const polylineCountBefore = await routePolyline.count();
       expect(polylineCountBefore).toBeGreaterThan(0);
 
@@ -263,7 +268,7 @@ test.describe('地図経路クリア機能', () => {
       await expect(mapContainer).toBeVisible();
 
       // 地図が初期化されている
-      const leafletContainer = page.locator('#map-container .leaflet-container');
+      const leafletContainer = page.locator('#map-container.leaflet-container');
       await expect(leafletContainer).toBeVisible();
 
       console.log('経路クリア後も地図は表示されたままです');
@@ -418,7 +423,7 @@ test.describe('地図経路クリアフロー統合テスト', () => {
       console.log('✓ ステップ6: 「地図で表示」ボタンをクリック');
 
       // ステップ7: 経路が地図上に表示される
-      const routePolyline = page.locator('.leaflet-interactive');
+      const routePolyline = page.locator('#map-container path.leaflet-interactive');
       const polylineCount = await routePolyline.count();
       expect(polylineCount).toBeGreaterThan(0);
       console.log('✓ ステップ7: 経路が地図上に表示される');

@@ -9,6 +9,8 @@ test.describe('時刻選択UI', () => {
     await page.goto('http://localhost:8788');
     // データ読み込み完了を待つ
     await page.waitForTimeout(2000);
+    // 時刻と曜日の条件は折りたたまれている
+    await page.locator('#search-conditions summary').click();
   });
 
   test('デフォルトで「今すぐ」が選択されている', async ({ page }) => {

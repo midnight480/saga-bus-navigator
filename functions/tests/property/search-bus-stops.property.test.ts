@@ -13,7 +13,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { executeSearchBusStops } from '../../lib/mcp/tools/search-bus-stops';
 
 describe('Property 2: Bus Stop Search Result Validity', () => {

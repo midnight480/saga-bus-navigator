@@ -1,5 +1,10 @@
 const { test, expect } = require('@playwright/test');
 
+// 検索結果のすべての項目を確認するため「くわしく」表示で開く
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('resultMode', 'detail'));
+});
+
 test.describe('地図パフォーマンステスト', () => {
   test('初期表示時間が3秒以内である', async ({ page }) => {
     const startTime = Date.now();
@@ -136,12 +141,12 @@ test.describe('地図パフォーマンステスト', () => {
 
       for (let i = 0; i < 5; i++) {
         // ズームイン
-        const zoomInButton = page.locator('.leaflet-control-zoom-in');
+        const zoomInButton = page.locator('#map-container .leaflet-control-zoom-in');
         await zoomInButton.click();
         await page.waitForTimeout(200);
 
         // ズームアウト
-        const zoomOutButton = page.locator('.leaflet-control-zoom-out');
+        const zoomOutButton = page.locator('#map-container .leaflet-control-zoom-out');
         await zoomOutButton.click();
         await page.waitForTimeout(200);
 

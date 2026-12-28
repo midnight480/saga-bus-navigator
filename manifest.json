@@ -4,8 +4,8 @@
   "description": "佐賀市内バス時刻表検索",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0066cc",
+  "background_color": "#f1f4f2",
+  "theme_color": "#0b6e5f",
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -16,6 +16,12 @@
       "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -6,6 +6,11 @@
 
 const { test, expect } = require('@playwright/test');
 
+// 検索結果のすべての項目を確認するため「くわしく」表示で開く
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('resultMode', 'detail'));
+});
+
 test.describe('運賃計算・表示機能', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('http://localhost:8788');

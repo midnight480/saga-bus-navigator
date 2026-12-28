@@ -8,16 +8,16 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@aws-sdk/client-translate": "^3.700.0",
-    "ajv": "^8.17.1",
-    "jszip": "^3.10.1"
+    "@aws-sdk/client-translate": "^3.1197.0",
+    "ajv": "^8.21.0",
+    "jszip": "^3.10.2"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260203.0",
-    "@types/node": "^22.10.2",
-    "@vitest/coverage-v8": "^4.1.12",
-    "fast-check": "^3.23.0",
-    "typescript": "^5.7.2",
-    "vitest": "^4.1.12"
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "fast-check": "^5.0.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

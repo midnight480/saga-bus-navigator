@@ -5,6 +5,11 @@
 
 const { test, expect } = require('@playwright/test');
 
+// 検索結果のすべての項目を確認するため「くわしく」表示で開く
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('resultMode', 'detail'));
+});
+
 test.describe('時刻表 - 方向情報表示機能', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('http://localhost:8788');
@@ -584,7 +589,7 @@ test.describe('時刻表 - 方向情報表示機能', () => {
         await expect(directionLabel).toBeVisible();
         
         // タブレットでは短縮形または完全形が表示される
-        const labelText = await directionLabel.textContent();
+        const labelText = await directionLabel.getAttribute('aria-label');
         expect(labelText).toMatch(/往|復|往路|復路/);
       }
     });
@@ -632,7 +637,7 @@ test.describe('時刻表 - 方向情報表示機能', () => {
         await expect(directionLabel).toBeVisible();
         
         // デスクトップでは完全形が表示される
-        const labelText = await directionLabel.textContent();
+        const labelText = await directionLabel.getAttribute('aria-label');
         expect(labelText).toMatch(/往路|復路/);
       }
     });

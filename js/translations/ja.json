@@ -5,13 +5,18 @@
   },
   "search": {
     "conditions": "検索条件",
-    "departure_stop": "乗車バス停",
-    "arrival_stop": "降車バス停",
-    "search_button": "検索",
+    "departure_stop": "のる",
+    "arrival_stop": "おりる",
+    "search_button": "しらべる",
     "clear_results": "検索結果をクリア",
     "input_help": "1文字以上入力すると候補が表示されます",
     "placeholder_stop": "バス停名を入力",
-    "no_stops_found": "該当するバス停が見つかりません"
+    "no_stops_found": "該当するバス停が見つかりません",
+    "swap": "乗車と降車を入れ替え",
+    "toggle_map": "地図",
+    "nearest": "現在地の近く",
+    "nearest_loading": "近くの停留所を探しています...",
+    "nearest_failed": "現在地を取得できませんでした"
   },
   "time": {
     "weekday_type": "曜日区分",
@@ -51,7 +56,15 @@
     "map_display": "地図で表示",
     "add_to_calendar": "カレンダーに登録",
     "map_aria_label": "{{departure}}から{{arrival}}への経路を{{action}}",
-    "calendar_aria_label": "{{departure}}から{{arrival}}のバスを{{action}}"
+    "calendar_aria_label": "{{departure}}から{{arrival}}のバスを{{action}}",
+    "mode_label": "結果の表示方法",
+    "mode_simple": "かんたん",
+    "mode_detail": "くわしく",
+    "open_detail": "詳細",
+    "close_detail": "閉じる",
+    "bound_for": "{{name}} 行き",
+    "in_minutes": "あと{{minutes}}分",
+    "departing_now": "まもなく発車"
   },
   "map": {
     "select_from_map": "地図から選択",
@@ -69,7 +82,10 @@
     "departure_stop": "乗車バス停",
     "arrival_stop": "降車バス停",
     "via_stop": "経由バス停",
-    "passing_time": "通過"
+    "passing_time": "通過",
+    "cancel_selection": "選択を中止",
+    "tile_failed": "地図の一部を読み込めませんでした",
+    "tile_retry": "再読み込み"
   },
   "footer": {
     "usage": "使い方",
@@ -217,7 +233,11 @@
     "ack_leaflet": "Leaflet",
     "ack_leaflet_desc": "モバイル対応のインタラクティブな地図を実現するためのJavaScriptライブラリです。",
     "ack_openstreetmap": "OpenStreetMap",
-    "ack_openstreetmap_desc": "オープンソースの地図データを提供するプロジェクトです。本アプリケーションでは、OpenStreetMapの地図タイルを使用しています。"
+    "ack_openstreetmap_desc": "オープンソースの地図データを提供するプロジェクトです。本アプリケーションでは、OpenStreetMapの地図タイルを使用しています。",
+    "usage_menus": "メニューの使い分け",
+    "usage_menu_routes_desc": "全路線を色分けして表示します。事業者・路線名・停留所名・お気に入りで絞り込めます。",
+    "usage_menu_live_desc": "走行中のバスと運行情報を表示します。検索結果の「追跡」から、乗りたいバスの通過順も確認できます。",
+    "usage_menu_favorites_desc": "☆で登録した区間の次のバスと、よく乗る路線を表示します。登録内容はこのブラウザに保存されます。"
   },
   "timetable": {
     "title": "時刻表",
@@ -252,7 +272,8 @@
     "show_inbound_only": "復路のみを表示"
   },
   "alert": {
-    "delay_title": "お知らせ"
+    "delay_title": "お知らせ",
+    "open_link": "詳しく見る"
   },
   "vehicle": {
     "trip_id": "便ID",
@@ -351,5 +372,68 @@
     "tool_get_first_last_bus_example": "「佐賀駅バスセンターの始発と終電は何時？」",
     "github_title": "ソースコード",
     "github_desc": "MCPサーバのソースコードはGitHubで公開されています。"
+  },
+  "nav": {
+    "label": "メニュー",
+    "search": "経路検索",
+    "routes": "路線図",
+    "live": "バス位置",
+    "favorites": "お気に入り"
+  },
+  "network": {
+    "query": "路線名・停留所名で絞り込み",
+    "all_operators": "すべて",
+    "color_mode": "色分け",
+    "color_route": "路線ごとの色",
+    "color_operator": "事業者ごとの色",
+    "fit": "全体を表示",
+    "loading": "路線図を読み込んでいます...",
+    "load_failed": "路線図を読み込めませんでした。時間をおいて開き直してください。",
+    "count": "{{count}}路線",
+    "no_match": "条件に合う路線がありません",
+    "no_favorites": "お気に入りの路線がまだありません。☆を押すと登録できます。",
+    "routes_here": "ここを通る{{count}}路線",
+    "show_live": "走行中のバスを見る",
+    "change_color": "線の色",
+    "reset_color": "元の色に戻す",
+    "stops": "主な便の停留所（{{count}}か所）",
+    "close_detail": "閉じる",
+    "ride_from": "ここから乗る",
+    "ride_to": "ここで降りる"
+  },
+  "live": {
+    "filter_route": "路線で絞り込み",
+    "all_routes": "走行中のすべての路線",
+    "loading": "バスの位置を取得しています...",
+    "unavailable": "バスの位置を取得できません。自動で再取得します。",
+    "none": "走行中のバスはありません",
+    "no_favorites": "お気に入りの路線で走行中のバスはありません",
+    "count": "{{count}}台が走行中",
+    "updated": "{{time}}更新",
+    "near": "{{name}}付近",
+    "alerts": "運行情報が{{count}}件あります",
+    "trip_title": "このバスを追跡",
+    "no_position": "このバスの位置情報はまだありません",
+    "stops_before": "{{count}}停前を通過（{{name}}）",
+    "at_stop": "乗車停留所に停車中",
+    "passed": "乗車停留所を通過済み",
+    "track": "追跡",
+    "stop_tracking": "追跡をやめる",
+    "approaching": "まもなく到着"
+  },
+  "favorites": {
+    "only": "★ お気に入り",
+    "trips": "よく使う区間",
+    "routes": "よく乗る路線",
+    "save_trip": "この区間をお気に入りに登録",
+    "trip_saved": "お気に入りに登録済み",
+    "add_aria": "{{name}}をお気に入りに登録",
+    "remove_aria": "{{name}}をお気に入りから外す",
+    "trips_empty": "経路検索で乗車・降車の停留所を選ぶと、区間を登録できます。",
+    "routes_empty": "路線図で☆を押すと、よく乗る路線を登録できます。",
+    "go_search": "経路検索を開く",
+    "go_routes": "路線図を開く",
+    "search_trip": "この区間を検索",
+    "no_more_buses": "本日のバスは終了しました"
   }
 }

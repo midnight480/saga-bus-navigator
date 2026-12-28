@@ -8,7 +8,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { SecurityLayer } from '../../lib/mcp/security';
 
 describe('Feature: mcp-apps, Property 7: セキュリティヘッダーの存在', () => {

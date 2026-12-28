@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import RateLimiter from '../js/rate-limiter.js';
 import ORSClient from '../js/ors-client.js';
 

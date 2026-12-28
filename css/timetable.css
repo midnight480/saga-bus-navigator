@@ -83,7 +83,7 @@
 
 .timetable-close-button:hover {
   background-color: #e0e0e0;
-  color: #333;
+  color: var(--color-text-primary);
 }
 
 .timetable-close-button:focus {
@@ -97,11 +97,11 @@
   width: calc(100% - 40px);
   margin: 16px 20px;
   padding: 10px 16px;
-  background-color: #f0f0f0;
-  border: 1px solid #ccc;
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   font-size: 14px;
-  color: #333;
+  color: var(--color-text-primary);
   cursor: pointer;
   text-align: left;
   transition: background-color 0.2s;
@@ -121,8 +121,8 @@
   padding: 16px 20px;
   margin: 0;
   font-size: 14px;
-  color: #666;
-  border-bottom: 1px solid #e0e0e0;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .timetable-route-list {
@@ -133,19 +133,19 @@
   display: flex;
   align-items: center;
   padding: 16px 20px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--color-border-light);
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .timetable-route-item:hover {
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
 }
 
 .timetable-route-item:focus {
   outline: 2px solid #007bff;
   outline-offset: -2px;
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
 }
 
 .timetable-route-item:last-child {
@@ -155,7 +155,7 @@
 .timetable-route-number {
   font-size: 16px;
   font-weight: 600;
-  color: #666;
+  color: var(--color-text-secondary);
   margin-right: 12px;
   min-width: 24px;
 }
@@ -167,19 +167,19 @@
 .timetable-route-name {
   font-size: 16px;
   font-weight: 500;
-  color: #333;
+  color: var(--color-text-primary);
   margin-bottom: 4px;
 }
 
 .timetable-agency-name {
   font-size: 13px;
-  color: #666;
+  color: var(--color-text-secondary);
 }
 
 /* タブ */
 .timetable-tabs {
   display: flex;
-  border-bottom: 2px solid #e0e0e0;
+  border-bottom: 2px solid var(--color-border-light);
   margin: 16px 20px 0;
 }
 
@@ -191,13 +191,13 @@
   border-bottom: 3px solid transparent;
   font-size: 15px;
   font-weight: 500;
-  color: #666;
+  color: var(--color-text-secondary);
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s;
 }
 
 .timetable-tab:hover {
-  color: #333;
+  color: var(--color-text-primary);
 }
 
 .timetable-tab:focus {
@@ -255,7 +255,7 @@
 .timetable-no-data {
   text-align: center;
   padding: 40px 20px;
-  color: #666;
+  color: var(--color-text-secondary);
   font-size: 14px;
 }
 
@@ -267,19 +267,19 @@
 }
 
 .timetable-table thead {
-  background-color: #f5f5f5;
-  border-bottom: 2px solid #e0e0e0;
+  background-color: var(--color-bg-primary);
+  border-bottom: 2px solid var(--color-border-light);
 }
 
 .timetable-table th {
   padding: 12px 8px;
   text-align: left;
   font-weight: 600;
-  color: #333;
+  color: var(--color-text-primary);
 }
 
 .timetable-table tbody tr {
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .timetable-table tbody tr:last-child {
@@ -287,12 +287,12 @@
 }
 
 .timetable-table tbody tr:hover {
-  background-color: #f9f9f9;
+  background-color: var(--color-bg-primary);
 }
 
 .timetable-table td {
   padding: 12px 8px;
-  color: #333;
+  color: var(--color-text-primary);
 }
 
 .timetable-time {
@@ -302,7 +302,7 @@
 }
 
 .timetable-destination {
-  color: #666;
+  color: var(--color-text-secondary);
 }
 
 /* レスポンシブデザイン */
@@ -451,7 +451,7 @@
 }
 
 .direction-label-outbound {
-  background-color: #e3f2fd;
+  background-color: var(--color-accent-lighter);
   color: #1976d2;
 }
 
@@ -461,7 +461,7 @@
 }
 
 .direction-label-unknown {
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
   color: #757575;
 }
 
@@ -481,25 +481,25 @@
   gap: 8px;
   margin: 16px 20px;
   padding: 12px;
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
   border-radius: 8px;
 }
 
 .direction-filter-button {
   flex: 1;
   padding: 8px 16px;
-  background-color: #fff;
-  border: 1px solid #ccc;
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   font-size: 14px;
   cursor: pointer;
   transition: all 0.2s;
-  color: #333;
+  color: var(--color-text-primary);
   font-weight: 500;
 }
 
 .direction-filter-button:hover {
-  background-color: #f0f0f0;
+  background-color: var(--color-bg-primary);
 }
 
 .direction-filter-button:focus {
@@ -540,7 +540,7 @@
 }
 
 .detection-badge-na {
-  background-color: #f5f5f5;
+  background-color: var(--color-bg-primary);
   color: #757575;
 }
 
@@ -680,7 +680,7 @@
 
   .direction-label-inbound {
     background-color: #ffe0b2;
-    color: #e65100;
+    color: var(--color-fare);
   }
 
   .direction-label-unknown {
@@ -714,7 +714,7 @@
 
   .detection-badge-caution {
     background-color: #ffe0b2;
-    color: #e65100;
+    color: var(--color-fare);
   }
 
   .detection-badge-success {

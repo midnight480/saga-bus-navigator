@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { searchBusStopsSchema } from './tools/search-bus-stops.js';
 import { searchRoutesSchema } from './tools/search-routes.js';
 import { getFirstLastBusSchema } from './tools/get-first-last-bus.js';

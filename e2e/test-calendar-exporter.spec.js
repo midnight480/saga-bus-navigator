@@ -5,6 +5,11 @@
 
 import { test, expect } from '@playwright/test';
 
+// 検索結果のすべての項目を確認するため「くわしく」表示で開く
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('resultMode', 'detail'));
+});
+
 test.describe('CalendarExporter', () => {
   test.beforeEach(async ({ page }) => {
     // テストページに移動

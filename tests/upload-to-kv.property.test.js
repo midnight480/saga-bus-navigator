@@ -8,7 +8,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { generateVersion, generateKey } from '../scripts/upload_to_kv.js';
 
 describe('KVアップロードスクリプト - プロパティベーステスト', () => {
