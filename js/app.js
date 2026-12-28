@@ -2484,13 +2484,15 @@ async function initializeApp() {
     const dataLoader = new DataLoader();
     
     // 進捗コールバックを設定
-    dataLoader.onProgress = (message) => {
-      loadingController.updateProgress(message);
+    dataLoader.onProgress = (message, percent) => {
+      loadingController.updateProgress(message, percent);
     };
     
     // データの読み込み（要件1.1, 1.2: GTFSファイルを1回だけ読み込む）
     // loadAllDataOnce()を1回だけ呼び出す（Promise.allによる並列呼び出しを削除）
     await dataLoader.loadAllDataOnce();
+    // 以降の追加読み込み（路線図など）は初期読み込みの進捗に含めない
+    dataLoader.onProgress = null;
     
     // 進捗メッセージ「データの読み込みが完了しました」が表示されるまで少し待機
     // これにより、Skeletonの読み込みアニメーションが最後まで表示される

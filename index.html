@@ -47,17 +47,24 @@
 <body>
   <!-- Loading Screen (Skeleton) -->
   <div id="loading-screen" class="loading-screen" role="status" aria-live="polite" aria-label="データ読み込み状態">
-    <!-- Progress Message -->
-    <div class="loading-message-container">
-      <p class="loading-message">データを読み込んでいます...</p>
-    </div>
-    
     <!-- Skeleton Container (実際の.containerと同じ構造) -->
     <div class="skeleton-container-wrapper">
       <!-- Skeleton Header -->
       <header class="skeleton-header">
-        <div class="skeleton-line skeleton-title"></div>
+        <p class="header-title" data-i18n="app.title">佐賀バスナビ</p>
       </header>
+      
+      <!-- Progress -->
+      <div class="loading-message-container">
+        <div class="loading-status">
+          <p class="loading-message">データを読み込んでいます...</p>
+          <span class="loading-percent" aria-hidden="true">0%</span>
+        </div>
+        <div class="loading-progress" role="progressbar" aria-label="読み込みの進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="loading-progress-fill"></div>
+        </div>
+        <p class="loading-hint">初回は少し時間がかかります。次回からは早く開きます。</p>
+      </div>
       
       <!-- Skeleton Main (実際の.mainと同じ構造) -->
       <main class="skeleton-main">
