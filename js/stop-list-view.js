@@ -80,9 +80,16 @@ class StopListView {
     return this.patternsByRoute.get(routeId);
   }
 
+  /** 深夜0時以降の便は、前日のダイヤの24時台以降として扱う */
+  static isLateNight(now) {
+    return now.getHours() < 4;
+  }
+
   /** 今日走る便。運行日がわからない場合は空にし、違う日の時刻を出さない */
   todayTrips(pattern) {
-    const active = window.serviceCalendar && window.serviceCalendar.activeServices(new Date());
+    const now = new Date();
+    const serviceDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (StopListView.isLateNight(now) ? 1 : 0));
+    const active = window.serviceCalendar && window.serviceCalendar.activeServices(serviceDate);
     return active ? pattern.trips.filter(trip => active.has(trip.serviceId)) : [];
   }
 
@@ -91,9 +98,13 @@ class StopListView {
     return window.liveView.vehicles.filter(({ trip }) => ids.has(trip.trip_id));
   }
 
-  static nowMinutes() {
-    const now = new Date();
-    return now.getHours() * 60 + now.getMinutes();
+  /** 次のバスの候補。年末年始などは、運行日のデータと違うダイヤの便番号で位置が配信されることがあるため、走行中の便は必ず含める */
+  static candidateTrips(pattern, today, running) {
+    return pattern.trips.filter(trip => running.has(trip.id) || today.includes(trip));
+  }
+
+  static nowMinutes(now = new Date()) {
+    return (now.getHours() + (StopListView.isLateNight(now) ? 24 : 0)) * 60 + now.getMinutes();
   }
 
   /** 走行中のバスがある行き先、次の始発が早い行き先の順に選ぶ */
@@ -146,7 +157,8 @@ class StopListView {
       passed: window.liveView.passedIndex(vehicle),
       delay: window.liveView.controller.calculateDelay(vehicle.position, vehicle.trip) || 0
     }]));
-    const next = StopListView.nextArrivals(today, pattern.stopIds.length, StopListView.nowMinutes(), running);
+    const next = StopListView.nextArrivals(
+      StopListView.candidateTrips(pattern, today, running), pattern.stopIds.length, StopListView.nowMinutes(), running);
 
     ViewUtils.rerender(this.panel, [
       h('div.route-detail-head', { color: this.colors.get(this.routeId) },
@@ -257,11 +269,12 @@ class StopListView {
   }
 
   /** バスがどこにいるか（例: 佐賀駅バスセンターへ走行中） */
-  placeOf({ position }, pattern, passed) {
+  placeOf(vehicle, pattern, passed) {
     const { t } = ViewUtils;
     if (passed === null) return t('stops.position_unknown');
-    const isStopped = position.currentStatus === 1 || position.currentStatus === 'STOPPED_AT';
-    return isStopped
+    // 終点に着いた後は、次の停留所がない
+    const atStop = passed >= 0 && (window.liveView.isStopped(vehicle) || passed === pattern.stopIds.length - 1);
+    return atStop
       ? t('stops.stopped', { name: this.nameOf(pattern.stopIds[passed]) })
       : t('stops.heading', { name: this.nameOf(pattern.stopIds[passed + 1]) });
   }

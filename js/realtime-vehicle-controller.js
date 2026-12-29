@@ -433,8 +433,22 @@ class RealtimeVehicleController {
       const tripUpdate = this.tripUpdates.find(tu => tu.tripId === tripId);
       
       if (tripUpdate && tripUpdate.stopTimeUpdates && tripUpdate.stopTimeUpdates.length > 0) {
-        // 最新のstop_time_updateからdelay値を取得
-        const latestUpdate = tripUpdate.stopTimeUpdates[tripUpdate.stopTimeUpdates.length - 1];
+        // 最新のstop_time_updateからdelay値を取得（停車順に並んでいるとは限らない）
+        const latestUpdate = tripUpdate.stopTimeUpdates.reduce((latest, update) =>
+          (update.stopSequence >= latest.stopSequence ? update : latest));
+        
+        // delayがなく到着時刻だけが配信される場合は、時刻表との差を遅れとする
+        if (!latestUpdate.arrivalDelay && latestUpdate.arrivalTime) {
+          const row = this.getStopTimesForTrip(tripId)
+            .find(st => parseInt(st.stop_sequence) === latestUpdate.stopSequence);
+          if (row) {
+            const [hour, minute] = row.arrival_time.split(':').map(Number);
+            const arrival = new Date(latestUpdate.arrivalTime * 1000);
+            const difference = arrival.getHours() * 60 + arrival.getMinutes() - (hour * 60 + minute);
+            // 24時台以降の時刻や日付をまたぐ場合も、近い方の差にそろえる
+            return difference - Math.round(difference / 1440) * 1440;
+          }
+        }
         
         if (latestUpdate.arrivalDelay !== undefined && latestUpdate.arrivalDelay !== null) {
           // delay値を分単位に変換
@@ -485,6 +499,47 @@ class RealtimeVehicleController {
     
     // tripUpdatesを保存（calculateDelay()で使用）
     this.tripUpdates = tripUpdates;
+  }
+  
+  /**
+   * 到着が記録された停留所のうち、最も先の停車順
+   * @param {string} tripId - 便ID
+   * @returns {number} 停車順。記録がない場合は0
+   */
+  lastArrivedSequence(tripId) {
+    const update = (this.tripUpdates || []).find(tu => tu.tripId === tripId);
+    const now = Date.now() / 1000;
+    return Math.max(0, ...(update ? update.stopTimeUpdates : [])
+      .filter(({ arrivalTime }) => arrivalTime && arrivalTime <= now)
+      .map(({ stopSequence }) => stopSequence || 0));
+  }
+  
+  /**
+   * 終点の予定時刻を過ぎても、遅れて走行中かどうか
+   * @param {Object} vehicleData - 車両位置情報
+   * @param {Object} trip - 便情報（trips.txt）
+   * @param {number} overrun - 終点の予定時刻からの経過時間（分）
+   * @returns {boolean} まだ終点に着いていないと判断できる場合true
+   */
+  isRunningLate(vehicleData, trip, overrun) {
+    // 終点に着いた後も配信が続くことがあるため、長く経過したものは運行終了とみなす
+    if (overrun > 60) return false;
+    const sequence = vehicleData.currentStopSequence;
+    if (!sequence) return overrun <= (this.calculateDelay(vehicleData, trip) || 0);
+    
+    const stopTimes = this.getStopTimesForTrip(vehicleData.tripId);
+    const lastStopTime = stopTimes[stopTimes.length - 1];
+    const lastSequence = parseInt(lastStopTime.stop_sequence);
+    if (this.lastArrivedSequence(vehicleData.tripId) >= lastSequence) return false;
+    if (sequence < lastSequence) return true;
+    if (vehicleData.currentStatus === 1 || vehicleData.currentStatus === 'STOPPED_AT') return false;
+    
+    // 終点へ向かっている途中か、着いた後かは、終点までの距離（約200m）で見分ける
+    const stop = (this.stops || []).find(s => s.stop_id === lastStopTime.stop_id);
+    if (!stop) return false;
+    const dy = (vehicleData.latitude - Number(stop.stop_lat)) * 111000;
+    const dx = (vehicleData.longitude - Number(stop.stop_lon)) * 111000 * Math.cos(vehicleData.latitude * Math.PI / 180);
+    return Math.hypot(dx, dy) > 200;
   }
   
   /**
@@ -541,7 +596,7 @@ class RealtimeVehicleController {
     }
     
     // 運行終了
-    if (currentMinutes > endMinutes) {
+    if (currentMinutes > endMinutes && !this.isRunningLate(vehicleData, trip, currentMinutes - endMinutes)) {
       const message = this.translationManager ? 
         this.translationManager.translate('vehicle.status_after_end') : '運行終了しました';
       return {

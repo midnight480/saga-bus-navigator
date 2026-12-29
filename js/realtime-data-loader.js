@@ -269,7 +269,8 @@ class RealtimeDataLoader {
           const stu = {
             stopSequence: stopTimeUpdate.stopSequence || stopTimeUpdate.stop_sequence || null,
             arrivalDelay: arrival.delay || 0,
-            departureDelay: departure.delay || 0
+            departureDelay: departure.delay || 0,
+            arrivalTime: parseInt(arrival.time) || undefined // 到着時刻（UNIX秒）
           };
           
           update.stopTimeUpdates.push(stu);

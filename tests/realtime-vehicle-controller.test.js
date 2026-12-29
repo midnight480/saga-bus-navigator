@@ -245,6 +245,27 @@ describe('RealtimeVehicleController', () => {
       vi.useRealTimers();
     });
 
+    it('終点の予定時刻を過ぎても、まだ着いていないバスは運行終了にしない', () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2025-11-16T08:20:00')); // 終点の予定時刻は8:10
+      const trip = dataLoaderMock.trips[0];
+      const rows = controller.getStopTimesForTrip('trip_123');
+      const last = parseInt(rows[rows.length - 1].stop_sequence);
+      const terminal = controller.stops.find(stop => stop.stop_id === rows[rows.length - 1].stop_id);
+      const latitude = Number(terminal.stop_lat);
+      const longitude = Number(terminal.stop_lon);
+      const state = data => controller.determineVehicleStatus({ tripId: 'trip_123', latitude, longitude, ...data }, trip).state;
+
+      expect(state({ currentStopSequence: last - 1 })).toBe('delayed');
+      expect(state({ currentStopSequence: last, latitude: latitude + 0.01 })).toBe('delayed');
+      expect(state({ currentStopSequence: last })).toBe('after_end');
+      expect(state({ currentStopSequence: last, latitude: latitude + 0.01, currentStatus: 'STOPPED_AT' })).toBe('after_end');
+      vi.setSystemTime(new Date('2025-11-16T09:11:00'));
+      expect(state({ currentStopSequence: last - 1 })).toBe('after_end');
+
+      vi.useRealTimers();
+    });
+
     it('定刻通りの状態を判定する', () => {
       // 現在時刻を8:05に設定（運行中、遅延なし）
       vi.useFakeTimers();
@@ -347,6 +368,19 @@ describe('RealtimeVehicleController', () => {
       const delay = controller.calculateDelay(vehicleData, trip);
 
       expect(delay).toBe(3);
+    });
+
+    it('到着時刻だけが配信される場合は、時刻表との差を遅れとする', () => {
+      const trip = dataLoaderMock.trips[0];
+      const first = controller.getStopTimesForTrip('trip_123')[0]; // 8:00着
+      const at = time => new Date(`2025-11-16T${time}`).getTime() / 1000;
+      controller.tripUpdates = [{
+        tripId: 'trip_123',
+        stopTimeUpdates: [{ stopSequence: parseInt(first.stop_sequence), arrivalDelay: 0, arrivalTime: at('08:07:30') }]
+      }];
+      expect(controller.calculateDelay({ tripId: 'trip_123' }, trip)).toBe(7);
+      expect(controller.lastArrivedSequence('trip_123')).toBe(parseInt(first.stop_sequence));
+      expect(controller.lastArrivedSequence('other')).toBe(0);
     });
 
     it('route.pbが利用できない場合はcurrent_stop_sequenceから推定する', () => {

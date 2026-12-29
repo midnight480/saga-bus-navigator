@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import StopListView from '../js/stop-list-view.js';
 
 const row = (trip_id, stop_id, stop_sequence, departure_time) => ({ trip_id, stop_id, stop_sequence, departure_time });
@@ -42,5 +42,32 @@ describe('StopListView.nextArrivals', () => {
 
   it('今日の便が残っていなければnullにする', () => {
     expect(StopListView.nextArrivals(trips, 3, 600, new Map())).toEqual([null, null, null]);
+  });
+});
+
+describe('StopListView.candidateTrips', () => {
+  it('運行日のデータでは走らない便でも、走行中なら次のバスに含める', () => {
+    const [weekday, holiday, other] = [{ id: '平日' }, { id: '土日祝' }, { id: '平日2' }];
+    const pattern = { trips: [weekday, holiday, other] };
+    expect(StopListView.candidateTrips(pattern, [holiday], new Map([['平日', { passed: 0, delay: 0 }]])))
+      .toEqual([weekday, holiday]);
+  });
+});
+
+describe('StopListView.nowMinutes', () => {
+  it('深夜0時台は前日の24時台として数える', () => {
+    expect(StopListView.nowMinutes(new Date(2027, 0, 13, 0, 10))).toBe(1450);
+    expect(StopListView.nowMinutes(new Date(2027, 0, 13, 10, 0))).toBe(600);
+  });
+});
+
+describe('placeOf', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('走行中・始発前・終点到着後・位置不明を言い分ける', () => {
+    vi.stubGlobal('ViewUtils', { t: (key, params) => (params ? `${key}:${params.name}` : key) });
+    vi.stubGlobal('window', { liveView: { isStopped: () => false } });
+    const place = passed => StopListView.prototype.placeOf.call({ nameOf: id => id }, {}, { stopIds: ['A', 'B', 'C'] }, passed);
+    expect([-1, 0, 2, null].map(place)).toEqual(['stops.heading:A', 'stops.heading:B', 'stops.stopped:C', 'stops.position_unknown']);
   });
 });

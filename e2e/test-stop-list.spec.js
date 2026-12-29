@@ -19,7 +19,7 @@ test('バスの位置を見ながら停留所を選んで検索できる', async
     const running = window.stopListView.todayTrips(pattern).find(trip => trip.minutes[0] < 620 && trip.minutes.at(-1) > 620);
     const trip = window.liveView.tripById.get(running.id);
     const rows = window.liveView.stopTimesOf(running.id);
-    window.liveView.controller = { getStopTimesForTrip: () => rows, calculateDelay: () => 4 };
+    window.liveView.controller = { getStopTimesForTrip: () => rows, calculateDelay: () => 4, lastArrivedSequence: () => 0 };
     window.liveView.vehicles = [{
       trip,
       route,
