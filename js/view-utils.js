@@ -23,6 +23,16 @@ const ViewUtils = {
     return manager ? manager.translateRouteName(name) : name;
   },
 
+  headsign(name) {
+    const manager = window.uiController && window.uiController.translationManager;
+    return manager ? manager.translateHeadsign(name) : name;
+  },
+
+  operatorName(name) {
+    const manager = window.uiController && window.uiController.translationManager;
+    return manager ? manager.translateOperator(name) : name;
+  },
+
   /**
    * 要素を作る
    * @param {string} tag - タグ名（'button.primary'のようにクラスを付けられる）

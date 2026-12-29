@@ -115,7 +115,7 @@ class NetworkView {
         this.filter.operator = name;
         this.update({ fit: true });
       }
-    }, name ? name.replace('株式会社', '') : t('network.all_operators'))));
+    }, name ? ViewUtils.operatorName(name).replace('株式会社', '') : t('network.all_operators'))));
     this.favoritesToggle.setAttribute('aria-pressed', String(this.filter.favoritesOnly));
     document.querySelectorAll('#network-color-mode button').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.mode === this.colorMode));
@@ -183,7 +183,7 @@ class NetworkView {
           onclick: () => this.select(this.selectedId === route.id ? null : route.id, { fit: true })
         },
         h('span.route-swatch', { 'aria-hidden': 'true' }),
-        h('span', {}, h('span.route-row-name', {}, routeName(route.name)), h('small', {}, route.operator))),
+        h('span', {}, h('span.route-row-name', {}, routeName(route.name)), h('small', {}, ViewUtils.operatorName(route.operator)))),
         routeStar(route.id, route.name))));
   }
 
@@ -206,7 +206,7 @@ class NetworkView {
         h('h3', {}, routeName(route.name)),
         routeStar(route.id, route.name),
         h('button.icon-button', { 'aria-label': t('network.close_detail'), onclick: () => this.select(null) }, '×')),
-      h('p.route-detail-meta', {}, route.operator),
+      h('p.route-detail-meta', {}, ViewUtils.operatorName(route.operator)),
       h('div.route-detail-actions', {},
         h('button.secondary-button', { onclick: () => window.appShell.navigate('stops', { route: route.id }) }, t('stops.title')),
         h('button.secondary-button', { onclick: () => window.appShell.navigate('live', { route: route.id }) }, t('network.show_live')),

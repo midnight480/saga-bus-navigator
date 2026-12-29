@@ -249,7 +249,7 @@ class SearchView {
     return h('div.result-summary', {},
       h('div.result-line', {},
         h('span.route-badge', { style: `background:${color};color:${RouteColors.textOn(color)}` }, routeName(result.routeName)),
-        result.tripHeadsign && h('span.result-bound', {}, t('results.bound_for', { name: stopName(result.tripHeadsign) })),
+        result.tripHeadsign && h('span.result-bound', {}, t('results.bound_for', { name: ViewUtils.headsign(result.tripHeadsign) })),
         routeId && routeStar(routeId, result.routeName)),
       status,
       h('div.result-points', {},

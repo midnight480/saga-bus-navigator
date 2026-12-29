@@ -1611,7 +1611,8 @@ class UIController {
     
     const operatorValue = document.createElement('span');
     operatorValue.className = 'result-detail-value';
-    operatorValue.textContent = result.operator;
+    operatorValue.textContent = this.translationManager && this.translationManager.translateOperator
+      ? this.translationManager.translateOperator(result.operator) : result.operator;
     
     operator.appendChild(operatorLabel);
     operator.appendChild(operatorValue);
@@ -1664,7 +1665,9 @@ class UIController {
     headsignValue.className = 'result-detail-value';
     const infoNoneText = this.translationManager ? 
       this.translationManager.translate('results.info_none') : '情報なし';
-    headsignValue.textContent = result.tripHeadsign || infoNoneText;
+    const headsignText = this.translationManager && this.translationManager.translateHeadsign
+      ? this.translationManager.translateHeadsign(result.tripHeadsign) : result.tripHeadsign;
+    headsignValue.textContent = headsignText || infoNoneText;
     
     headsign.appendChild(headsignLabel);
     headsign.appendChild(headsignValue);

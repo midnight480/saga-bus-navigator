@@ -34,6 +34,12 @@ class LiveView {
       this.render();
       this.fit();
     });
+    // 運行状況の文は受信時の言語で作られているので、描き直す前に作り直す
+    window.addEventListener('languageChanged', () => {
+      this.vehicles.forEach(vehicle => {
+        vehicle.status = this.controller.determineVehicleStatus(vehicle.position, vehicle.trip);
+      });
+    });
     ['favoritesChanged', 'routeColorsChanged', 'languageChanged'].forEach(name => {
       window.addEventListener(name, () => this.render());
     });
@@ -363,7 +369,7 @@ class LiveView {
           h('span.route-swatch', { 'aria-hidden': 'true' }),
           h('span', {},
             h('span.route-row-name', {}, routeName(route.route_long_name)),
-            trip.trip_headsign && h('small', {}, t('results.bound_for', { name: trip.trip_headsign })),
+            trip.trip_headsign && h('small', {}, t('results.bound_for', { name: ViewUtils.headsign(trip.trip_headsign) })),
             h('small', {},
               h(`span.live-state.is-${status.state}`, {}, status.message),
               stop && ` ${t('live.near', { name: stop })}`))),
