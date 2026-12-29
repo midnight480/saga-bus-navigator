@@ -35,6 +35,10 @@ class LiveView {
     ['favoritesChanged', 'routeColorsChanged', 'languageChanged'].forEach(name => {
       window.addEventListener(name, () => this.render());
     });
+    // 位置情報が更新されなくても、時刻表からの推定を進める
+    setInterval(() => {
+      if (this.tracking && window.appShell.current === 'live') this.renderTrip();
+    }, 30000);
     this.render();
   }
 
@@ -136,14 +140,61 @@ class LiveView {
     return stop ? ViewUtils.stopName(this.stopGroups.toGroup(stop.stop_name)) : null;
   }
 
-  /** 通過済みの最後の停留所の位置（stop_timesの配列の添字）。まだ始発を出ていない場合は-1 */
-  passedIndex({ position, trip }) {
-    if (!position.currentStopSequence) return null;
-    const index = this.controller.getStopTimesForTrip(trip.trip_id)
-      .findIndex(st => parseInt(st.stop_sequence) === position.currentStopSequence);
+  isStopped({ position }) {
+    return position.currentStatus === 1 || position.currentStatus === 'STOPPED_AT';
+  }
+
+  /** 通過済みの最後の停留所の位置（stop_timesの配列の添字）。まだ始発を出ていない場合は-1、不明な場合はnull */
+  passedIndex(vehicle) {
+    const { position, trip } = vehicle;
+    const rows = this.controller.getStopTimesForTrip(trip.trip_id);
+    if (!position.currentStopSequence) return this.nearestSegment(position, rows);
+    const index = rows.findIndex(st => parseInt(st.stop_sequence) === position.currentStopSequence);
     if (index < 0) return null;
-    const isStopped = position.currentStatus === 1 || position.currentStatus === 'STOPPED_AT';
-    return isStopped ? index : index - 1;
+    // 到着済みの停留所の停車順を送り続ける車両があるため、到着の記録も使う
+    const arrived = this.controller.lastArrivedSequence(trip.trip_id);
+    return this.isStopped(vehicle) || arrived >= position.currentStopSequence ? index : index - 1;
+  }
+
+  /** 停車順が配信されない車両は、緯度・経度に一番近い停留所間を走っているとみなす。1km以上離れていればnull */
+  nearestSegment({ latitude, longitude }, rows) {
+    const scale = Math.cos(latitude * Math.PI / 180);
+    // 車両を原点とした座標（m）
+    const points = rows.map(row => {
+      const stop = this.stopById.get(row.stop_id);
+      return stop && [(Number(stop.stop_lon) - longitude) * 111000 * scale, (Number(stop.stop_lat) - latitude) * 111000];
+    });
+    let nearest = null;
+    let shortest = 1000;
+    for (let i = 0; i + 1 < points.length; i++) {
+      if (!points[i] || !points[i + 1]) continue;
+      const [ax, ay] = points[i];
+      const dx = points[i + 1][0] - ax;
+      const dy = points[i + 1][1] - ay;
+      const ratio = Math.min(1, Math.max(0, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+      const distance = Math.hypot(ax + dx * ratio, ay + dy * ratio);
+      if (distance < shortest) {
+        shortest = distance;
+        nearest = i;
+      }
+    }
+    return nearest;
+  }
+
+  /** 位置情報がない便の通過済みの停留所を、時刻表と遅れの情報から推定する。今日運行しない便や発車前はnull */
+  estimatedPassedIndex(trip, now = new Date()) {
+    // 深夜0時以降の便は、前日のダイヤの24時台以降として扱われる
+    const lateNight = now.getHours() < 4;
+    const serviceDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (lateNight ? 1 : 0));
+    const services = window.serviceCalendar && window.serviceCalendar.activeServices(serviceDate);
+    if (!services || !services.has(trip.service_id)) return null;
+    const delay = (this.controller && this.controller.calculateDelay({ tripId: trip.trip_id }, trip)) || 0;
+    const current = (now.getHours() + (lateNight ? 24 : 0)) * 60 + now.getMinutes() - delay;
+    const passed = this.stopTimesOf(trip.trip_id).filter(row => {
+      const [hour, minute] = row.departure_time.split(':').map(Number);
+      return hour * 60 + minute <= current;
+    }).length - 1;
+    return passed >= 0 ? passed : null;
   }
 
   /** 便の運行状況と、指定した停留所から見て何停前にいるか */
@@ -159,8 +210,7 @@ class LiveView {
       const remaining = target - passed;
       if (remaining > 0) position = t('live.stops_before', { count: remaining, name: stopName(this.stopGroups.toGroup(stops[passed].stop_name)) });
       else {
-        const isStopped = vehicle.position.currentStatus === 1 || vehicle.position.currentStatus === 'STOPPED_AT';
-        position = t(remaining === 0 && isStopped ? 'live.at_stop' : 'live.passed');
+        position = t(remaining === 0 && this.isStopped(vehicle) ? 'live.at_stop' : 'live.passed');
       }
     }
     return { state: vehicle.status.state, message: vehicle.status.message, position };
@@ -181,8 +231,13 @@ class LiveView {
     const route = this.routeById.get(trip.route_id);
     const vehicle = this.vehicles.find(item => item.trip.trip_id === tripId);
     const live = this.describeTrip(tripId, from);
-    const passed = vehicle ? this.passedIndex(vehicle) : null;
     const rows = this.stopTimesOf(tripId);
+    let passed = vehicle ? this.passedIndex(vehicle) : null;
+    const estimated = passed === null;
+    if (estimated) passed = this.estimatedPassedIndex(trip);
+    // バスのアイコンは、停車中なら停留所の上、走行中なら次の停留所との間に置く
+    const atStop = passed !== null && (passed < 0 || passed === rows.length - 1 || (!estimated && this.isStopped(vehicle)));
+    const busIndex = passed === null ? -1 : Math.max(0, atStop ? passed : passed + 1);
     const names = rows.map(row => (this.stopById.get(row.stop_id) || {}).stop_name || '');
     const fromIndex = names.indexOf(from);
     const toIndex = names.indexOf(to, fromIndex + 1);
@@ -196,14 +251,17 @@ class LiveView {
       h(`p.result-status${live ? `.is-${live.state}` : ''}`, { role: 'status' },
         live ? h('strong', {}, live.message) : t('live.no_position'),
         live && live.position ? ` ${live.position}` : null,
-        live && time ? `（${t('live.updated', { time })}）` : null),
+        live && time ? `（${t('live.updated', { time })}）` : null,
+        estimated && passed !== null && h('small', {}, t('live.estimated'))),
       h('ol.stop-line.trip-stops', { color: this.colors.get(trip.route_id) }, rows.map((row, index) => {
         const classes = [
           passed !== null && index <= passed ? 'is-passed' : '',
           passed !== null && index === passed + 1 ? 'is-next' : '',
+          atStop && index === passed ? 'is-stopped' : '',
           index === fromIndex || index === toIndex ? 'is-mine' : ''
         ].filter(Boolean).join(' ');
         return h('li', { class: classes || null },
+          index === busIndex && this.busIcon(atStop, estimated),
           h('span', {}, stopName(index === fromIndex || index === toIndex
             ? names[index] : this.stopGroups.toGroup(names[index])),
             index === fromIndex && h('b.stop-tag', {}, t('search.departure_stop')),
@@ -211,6 +269,15 @@ class LiveView {
           h('time', {}, row.departure_time.slice(0, 5)));
       }))
     ]);
+  }
+
+  /** 停留所の線の上に置く、バスの現在地 */
+  busIcon(atStop, estimated) {
+    const icon = ViewUtils.h(`span.trip-bus${atStop ? '.is-at-stop' : ''}${estimated ? '.is-estimated' : ''}`, {
+      role: 'img', 'aria-label': ViewUtils.t(estimated ? 'live.bus_estimated' : 'live.bus_here')
+    });
+    icon.innerHTML = LiveView.BUS_SVG;
+    return icon;
   }
 
   /** 便の停車時刻。リアルタイム情報が使えない場合もダイヤは表示する */
@@ -258,7 +325,7 @@ class LiveView {
         marker.liveIconKey = key;
         marker.setIcon(L.divIcon({
           className: `bus-marker${status.state === 'delayed' ? ' is-delayed' : ''}`,
-          html: `<span style="background:${color};color:${RouteColors.textOn(color)}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V21h-3v-2H7v2H4v-2.3A2 2 0 0 1 3 17V6a2 2 0 0 1 2-2Zm0 3v5h14V7H5Zm2 7.5a1.5 1.5 0 1 0 0 .01Zm11.5 0a1.5 1.5 0 1 0 0 .01Z"/></svg></span>`,
+          html: `<span style="background:${color};color:${RouteColors.textOn(color)}">${LiveView.BUS_SVG}</span>`,
           iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -16]
         }));
       }
@@ -319,5 +386,7 @@ class LiveView {
     this.banner.textContent = ViewUtils.t('live.alerts', { count });
   }
 }
+
+LiveView.BUS_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V21h-3v-2H7v2H4v-2.3A2 2 0 0 1 3 17V6a2 2 0 0 1 2-2Zm0 3v5h14V7H5Zm2 7.5a1.5 1.5 0 1 0 0 .01Zm11.5 0a1.5 1.5 0 1 0 0 .01Z"/></svg>';
 
 window.LiveView = LiveView;
