@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onRequest } from '../../api/_middleware';
 import { onRequestPost } from '../../api/mcp';
-import { PUBLIC_POLICY, TRANSLATE_POLICY } from '../../lib/api-rate-limiter';
+import { PUBLIC_POLICY, ALERT_TRANSLATION_POLICY } from '../../lib/api-rate-limiter';
 
 /** Cache APIの代わり。有効期限は記録側のresetAtで判定されるため扱わない */
 class FakeCache {
@@ -20,7 +20,7 @@ let cache: FakeCache;
 /** 別インスタンスに届いた状態にする */
 function clearMemory() {
   PUBLIC_POLICY.memory.clear();
-  TRANSLATE_POLICY.memory.clear();
+  ALERT_TRANSLATION_POLICY.memory.clear();
 }
 
 async function call(path: string, { ip = '192.0.2.1', ua = 'test-agent', method = 'GET' } = {}) {
@@ -68,24 +68,24 @@ describe('APIのレート制限', () => {
     expect((await call('/api/stops/search')).status).toBe(429);
   });
 
-  it('翻訳は1分間に20回まで。同時に送っても超えられず、公開APIとは別に数える', async () => {
-    const post = () => call('/api/translate', { method: 'POST' });
-    const responses = await Promise.all(Array.from({ length: 30 }, post));
+  it('お知らせの英訳は1分間に20回まで。同時に送っても超えられず、公開APIとは別に数える', async () => {
+    const get = () => call('/api/alert-translations');
+    const responses = await Promise.all(Array.from({ length: 30 }, get));
     expect(responses.filter((r) => r.status === 200)).toHaveLength(20);
     const blocked = responses.find((r) => r.status === 429)!;
     expect((await blocked.json() as any).code).toBe('RATE_LIMIT');
     expect((await call('/api/stops/search')).status).toBe(200);
     vi.advanceTimersByTime(60_000);
-    expect((await post()).status).toBe(200);
+    expect((await get()).status).toBe(200);
   });
 
-  it('翻訳の回数も別インスタンスと共有する', async () => {
+  it('お知らせの英訳の回数も別インスタンスと共有する', async () => {
     for (let i = 0; i < 20; i++) {
       clearMemory();
-      expect((await call('/api/translate', { method: 'POST' })).status).toBe(200);
+      expect((await call('/api/alert-translations')).status).toBe(200);
     }
     clearMemory();
-    expect((await call('/api/translate', { method: 'POST' })).status).toBe(429);
+    expect((await call('/api/alert-translations')).status).toBe(429);
   });
 
   it('IPまたはUAが違えば別々に数える', async () => {

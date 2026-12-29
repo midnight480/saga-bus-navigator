@@ -2276,6 +2276,7 @@ class UIController {
         // RealtimeVehicleControllerの車両マーカーを更新
         if (window.realtimeVehicleController) {
           window.realtimeVehicleController.updateVehicleMarkersForLanguageChange();
+          window.realtimeVehicleController.onLanguageChange();
         }
       });
       
@@ -2715,22 +2716,9 @@ async function initializeApp() {
           window.realtimeVehicleController.translationManager = window.uiController.translationManager;
         }
         
-        // AlertEnhancerを設定（お知らせのURLハイパーリンク化と翻訳機能）
-        if (typeof AlertEnhancer !== 'undefined' && typeof TranslationService !== 'undefined') {
-          const translationCache = typeof TranslationCache !== 'undefined' ? new TranslationCache() : null;
-          const translationService = new TranslationService({
-            enabled: true,
-            cache: translationCache
-          });
-          
-          const alertEnhancer = new AlertEnhancer({
-            translationService: translationService,
-            languageManager: window.uiController?.translationManager || { getLanguage: () => 'ja' }
-          });
-          
-          window.realtimeVehicleController.setAlertEnhancer(alertEnhancer);
-          window.alertEnhancer = alertEnhancer;
-          window.translationService = translationService;
+        // 英語表示でお知らせの英訳を使う
+        if (window.uiController?.translationManager) {
+          window.realtimeVehicleController.alertTranslator = new AlertTranslator(window.uiController.translationManager);
         }
         
         // バス位置画面に車両データを渡す

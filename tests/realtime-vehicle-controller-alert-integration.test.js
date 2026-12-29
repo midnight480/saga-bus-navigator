@@ -1,566 +1,135 @@
 /**
- * RealtimeVehicleControllerとAlertEnhancerの統合テスト
- * Feature: alert-enhancement
- * Task: 6.1 統合テスト実装
- * 
- * RealtimeVehicleControllerとAlertEnhancerの統合動作テスト
- * 実際のお知らせデータを使用したエンドツーエンドテスト
+ * お知らせの表示（リンク化・分類・英訳）
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import fs from 'fs';
 
-// 必要なモジュールを読み込み
-const fs = await import('fs');
-const path = await import('path');
-
-// グローバルスコープの設定
 global.window = global;
+for (const file of ['url-parser', 'alert-translator', 'realtime-vehicle-controller']) {
+  (0, eval)(fs.readFileSync(`js/${file}.js`, 'utf-8'));
+}
 
-// fetchのモック
-global.fetch = vi.fn();
+const HOUR = 3600;
+const now = () => Math.floor(Date.now() / 1000);
+const alertData = (id, headerText, descriptionText, extra = {}) =>
+  ({ id, headerText, descriptionText, activeStart: now() - HOUR, activeEnd: now() + HOUR, ...extra });
+const suspended = () => alertData('1', '運休のお知らせ', '本日は運休します。詳細は https://example.com をご確認ください。');
+const airport = () => alertData('2', '佐賀空港発のバス', '遅れて発車する場合があります。');
 
-// localStorageのモック
-global.localStorage = {
-  data: {},
-  getItem: function(key) { return this.data[key] || null; },
-  setItem: function(key, value) { this.data[key] = value; },
-  removeItem: function(key) { delete this.data[key]; },
-  clear: function() { this.data = {}; }
-};
-
-// URLParserを読み込み
-const urlParserCode = fs.readFileSync(
-  path.join(process.cwd(), 'js/url-parser.js'),
-  'utf-8'
-);
-eval(urlParserCode);
-
-// TranslationCacheを読み込み
-const translationCacheCode = fs.readFileSync(
-  path.join(process.cwd(), 'js/translation-cache.js'),
-  'utf-8'
-);
-eval(translationCacheCode);
-
-// TranslationServiceを読み込み
-const translationServiceCode = fs.readFileSync(
-  path.join(process.cwd(), 'js/translation-service.js'),
-  'utf-8'
-);
-eval(translationServiceCode);
-
-// AlertEnhancerを読み込み
-const alertEnhancerCode = fs.readFileSync(
-  path.join(process.cwd(), 'js/alert-enhancer.js'),
-  'utf-8'
-);
-eval(alertEnhancerCode);
-
-const URLParser = global.URLParser;
-const TranslationCache = global.TranslationCache;
-const TranslationService = global.TranslationService;
-const AlertEnhancer = global.AlertEnhancer;
-
-// MapControllerのモック
-const createMapControllerMock = () => {
-  return {
-    createVehicleMarker: vi.fn(),
-    updateVehicleMarkerPosition: vi.fn(),
-    removeVehicleMarker: vi.fn(),
-    vehicleMarkers: new Map()
+describe('お知らせの表示', () => {
+  let controller, language, reply, requests;
+  const cards = () => [...document.querySelectorAll('.alert-card')];
+  const show = async alerts => {
+    controller.realtimeDataLoader.alerts = alerts;
+    controller.handleAlertsUpdate(alerts);
+    await vi.advanceTimersByTimeAsync(0);
   };
-};
-
-// DataLoaderのモック
-const createDataLoaderMock = () => {
-  return {
-    loadGTFSData: vi.fn().mockResolvedValue(),
-    trips: [
-      {
-        trip_id: 'trip_123',
-        route_id: 'route_456',
-        service_id: 'weekday'
-      }
-    ],
-    gtfsStops: [
-      {
-        stop_id: 'stop_001',
-        stop_name: '佐賀駅バスセンター',
-        stop_lat: '33.2649',
-        stop_lon: '130.3008'
-      }
-    ],
-    stopTimes: [
-      {
-        trip_id: 'trip_123',
-        stop_id: 'stop_001',
-        stop_sequence: '1',
-        arrival_time: '08:00:00',
-        departure_time: '08:00:00'
-      }
-    ],
-    routes: [
-      {
-        route_id: 'route_456',
-        route_long_name: '佐賀駅～大和線'
-      }
-    ]
-  };
-};
-
-// RealtimeDataLoaderのモック
-const createRealtimeDataLoaderMock = () => {
-  return {
-    initialize: vi.fn().mockResolvedValue(),
-    addEventListener: vi.fn(),
-    vehiclePositions: [],
-    tripUpdates: [],
-    alerts: []
-  };
-};
-
-// TripTimetableFormatterのモック
-const createTripTimetableFormatterMock = () => {
-  return {
-    formatTimetableText: vi.fn((tripId) => `時刻表: ${tripId}`)
-  };
-};
-
-// RealtimeVehicleControllerを読み込み
-const realtimeVehicleControllerCode = fs.readFileSync(
-  path.join(process.cwd(), 'js/realtime-vehicle-controller.js'),
-  'utf-8'
-);
-eval(realtimeVehicleControllerCode);
-
-const RealtimeVehicleController = global.RealtimeVehicleController;
-
-describe('RealtimeVehicleController - AlertEnhancer統合テスト', () => {
-  let controller;
-  let mapControllerMock;
-  let dataLoaderMock;
-  let realtimeDataLoaderMock;
-  let alertEnhancer;
-  let translationService;
+  const translated = (source, header, description) =>
+    ({ source: { header: source.headerText, description: source.descriptionText }, translation: { header, description } });
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    global.localStorage.clear();
+    vi.useFakeTimers();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    document.body.innerHTML = '<div id="realtime-alerts-host"></div>';
+    language = 'ja';
+    requests = 0;
+    reply = { translations: [
+      translated(suspended(), 'Service suspended', 'No service today. See https://example.com.'),
+      translated(airport(), 'Buses from Saga Airport', 'Departures may be late.')
+    ] };
+    vi.stubGlobal('fetch', vi.fn(async url => {
+      expect(url).toBe('/api/alert-translations');
+      requests += 1;
+      if (reply instanceof Error) throw reply;
+      return { ok: true, json: async () => reply };
+    }));
+    controller = new RealtimeVehicleController({}, {}, { alerts: [] }, {});
+    controller.createAlertsContainer();
+    controller.alertTranslator = new AlertTranslator({ getLanguage: () => language });
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
-    // DOM要素をモック
-    document.body.innerHTML = `
-      <div class="map-section">
-        <div id="map-container"></div>
-      </div>
-    `;
-
-    // モックを作成
-    mapControllerMock = createMapControllerMock();
-    dataLoaderMock = createDataLoaderMock();
-    realtimeDataLoaderMock = createRealtimeDataLoaderMock();
-
-    // RealtimeVehicleControllerインスタンスを作成
-    controller = new RealtimeVehicleController(
-      mapControllerMock,
-      dataLoaderMock,
-      realtimeDataLoaderMock,
-      createTripTimetableFormatterMock()
-    );
+  it('日本語表示では原文を出し、翻訳を問い合わせない', async () => {
+    await show([suspended(), airport()]);
+    expect(requests).toBe(0);
+    expect(cards()).toHaveLength(2);
+    expect(document.querySelector('.alert-section-cancellation .alert-header').textContent).toBe('運休のお知らせ');
+    expect(document.querySelector('.alert-section-delay .alert-header').textContent).toBe('佐賀空港発のバス');
+    expect(document.querySelector('.alert-description a').getAttribute('href')).toBe('https://example.com');
+    expect(document.querySelector('.alert-original')).toBeNull();
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-    document.body.innerHTML = '';
+  it('期間外のお知らせは出さない', async () => {
+    await show([alertData('3', '終わったお知らせ', '本文', { activeStart: 1, activeEnd: 2 }), airport()]);
+    expect(cards()).toHaveLength(1);
   });
 
-  describe('setAlertEnhancer', () => {
-    it('AlertEnhancerを正しく設定できる', () => {
-      const languageManager = { getLanguage: () => 'ja' };
-      translationService = new TranslationService({ apiEndpoint: null });
-      alertEnhancer = new AlertEnhancer({
-        translationService,
-        languageManager
-      });
-
-      controller.setAlertEnhancer(alertEnhancer);
-
-      expect(controller.alertEnhancer).toBe(alertEnhancer);
-    });
+  it('英語表示では訳を出し、機械翻訳であることと原文を示す。運休の分類は原文で行う', async () => {
+    language = 'en';
+    await show([suspended(), airport()]);
+    const card = document.querySelector('.alert-section-cancellation .alert-card');
+    expect(card.querySelector('.alert-header').textContent).toBe('Service suspended');
+    expect(card.querySelector('.alert-description-container').textContent).toContain('No service today');
+    const original = card.querySelector('.alert-original');
+    expect(original.querySelector('summary').textContent).toContain('機械翻訳');
+    expect(original.querySelector('p').lang).toBe('ja');
+    expect(original.querySelector('p').textContent).toContain('本日は運休します');
+    expect(document.querySelector('.alert-section-delay .alert-header').textContent).toBe('Buses from Saga Airport');
   });
 
-  describe('createAlertCard - URLハイパーリンク化', () => {
-    beforeEach(async () => {
-      await controller.initialize();
-      
-      const languageManager = { getLanguage: () => 'ja' };
-      translationService = new TranslationService({ apiEndpoint: null });
-      alertEnhancer = new AlertEnhancer({
-        translationService,
-        languageManager
-      });
-      controller.setAlertEnhancer(alertEnhancer);
-    });
-
-    it('お知らせ内のURLがハイパーリンク化される', () => {
-      const alert = {
-        id: 'alert_1',
-        headerText: '運休のお知らせ',
-        descriptionText: '詳細は https://example.com をご確認ください。'
-      };
-
-      const card = controller.createAlertCard(alert, 'red');
-
-      // 説明文を展開
-      const titleContainer = card.querySelector('.alert-title-container');
-      titleContainer.click();
-
-      const description = card.querySelector('.alert-description');
-      expect(description.innerHTML).toContain('<a href="https://example.com"');
-      expect(description.innerHTML).toContain('target="_blank"');
-      expect(description.innerHTML).toContain('rel="noopener noreferrer"');
-    });
-
-    it('複数のURLが全てハイパーリンク化される', () => {
-      const alert = {
-        id: 'alert_2',
-        headerText: 'お知らせ',
-        descriptionText: 'サイト1: https://example1.com サイト2: https://example2.com'
-      };
-
-      const card = controller.createAlertCard(alert, 'yellow');
-
-      // 説明文を展開
-      const titleContainer = card.querySelector('.alert-title-container');
-      titleContainer.click();
-
-      const description = card.querySelector('.alert-description');
-      const links = description.querySelectorAll('a');
-      expect(links.length).toBe(2);
-    });
-
-    it('URLがない場合はテキストがそのまま表示される', () => {
-      const alert = {
-        id: 'alert_3',
-        headerText: '運休のお知らせ',
-        descriptionText: '本日は運休します。'
-      };
-
-      const card = controller.createAlertCard(alert, 'red');
-
-      // 説明文を展開
-      const titleContainer = card.querySelector('.alert-title-container');
-      titleContainer.click();
-
-      const description = card.querySelector('.alert-description');
-      expect(description.innerHTML).toBe('本日は運休します。');
-    });
+  it('訳の中のタグを要素にしない', async () => {
+    language = 'en';
+    reply = { translations: [translated(airport(), '<img src=x onerror=alert(1)>Late', 'Body')] };
+    await show([airport()]);
+    expect(document.querySelector('.alert-card img')).toBeNull();
+    expect(document.querySelector('.alert-header').textContent).toContain('Late');
   });
 
-  describe('createAlertCard - 翻訳機能', () => {
-    it('日本語設定の場合は翻訳が行われない', async () => {
-      await controller.initialize();
-      
-      const languageManager = { getLanguage: () => 'ja' };
-      translationService = new TranslationService({
-        apiEndpoint: 'https://api.example.com/translate'
-      });
-      alertEnhancer = new AlertEnhancer({
-        translationService,
-        languageManager
-      });
-      controller.setAlertEnhancer(alertEnhancer);
-
-      const alert = {
-        id: 'alert_4',
-        headerText: '運休のお知らせ',
-        descriptionText: '本日は運休します。'
-      };
-
-      const card = controller.createAlertCard(alert, 'red');
-
-      // 翻訳APIが呼ばれないことを確認
-      expect(global.fetch).not.toHaveBeenCalled();
-
-      // 日本語テキストが表示される
-      const header = card.querySelector('.alert-header');
-      expect(header.textContent).toBe('運休のお知らせ');
-    });
-
-    it('英語設定で翻訳が設定されていない場合は日本語が表示される', async () => {
-      await controller.initialize();
-      
-      const languageManager = { getLanguage: () => 'en' };
-      translationService = new TranslationService({ apiEndpoint: null });
-      alertEnhancer = new AlertEnhancer({
-        translationService,
-        languageManager
-      });
-      controller.setAlertEnhancer(alertEnhancer);
-
-      const alert = {
-        id: 'alert_5',
-        headerText: '運休のお知らせ',
-        descriptionText: '本日は運休します。'
-      };
-
-      const card = controller.createAlertCard(alert, 'red');
-
-      // 日本語テキストが表示される
-      const header = card.querySelector('.alert-header');
-      expect(header.textContent).toBe('運休のお知らせ');
-    });
-
-    it('英語設定で翻訳が設定されている場合は非同期翻訳が開始される', async () => {
-      await controller.initialize();
-      
-      const languageManager = { getLanguage: () => 'en' };
-      translationService = new TranslationService({
-        apiEndpoint: 'https://api.example.com/translate'
-      });
-      alertEnhancer = new AlertEnhancer({
-        translationService,
-        languageManager
-      });
-      controller.setAlertEnhancer(alertEnhancer);
-
-      // 翻訳APIをモック
-      global.fetch.mockImplementation(() => {
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve({ translatedText: 'Service Suspension Notice' })
-        });
-      });
-
-      const alert = {
-        id: 'alert_6',
-        headerText: '運休のお知らせ',
-        descriptionText: '本日は運休します。'
-      };
-
-      const card = controller.createAlertCard(alert, 'red');
-
-      // ローディング状態が設定される
-      expect(card.classList.contains('alert-card-loading')).toBe(true);
-
-      // 非同期処理の完了を待つ
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      // 翻訳APIが呼ばれることを確認
-      expect(global.fetch).toHaveBeenCalled();
-    });
+  it('訳がそろえば問い合わせず、足りない間も1分に1回までにする', async () => {
+    language = 'en';
+    reply = { translations: [reply.translations[0]] };
+    await show([suspended(), airport()]);
+    await show([suspended(), airport()]);
+    expect(requests).toBe(1);
+    expect(document.querySelector('.alert-section-delay .alert-header').textContent).toBe('佐賀空港発のバス'); // 訳がなければ原文
+    await vi.advanceTimersByTimeAsync(60000);
+    await show([suspended(), airport()]);
+    expect(requests).toBe(2);
+    await vi.advanceTimersByTimeAsync(60000);
+    await show([suspended()]);
+    expect(requests).toBe(2);
   });
 
-  describe('onLanguageChange', () => {
-    beforeEach(async () => {
-      await controller.initialize();
-    });
-
-    it('言語変更時にキャッシュがクリアされる', () => {
-      const languageManager = { getLanguage: () => 'ja' };
-      translationService = new TranslationService({ apiEndpoint: null });
-      alertEnhancer = new AlertEnhancer({
-        translationService,
-        languageManager
-      });
-      controller.setAlertEnhancer(alertEnhancer);
-
-      // キャッシュにデータを追加
-      controller.enhancedAlertsCache.set('alert_1', { id: 'alert_1' });
-      expect(controller.enhancedAlertsCache.size).toBe(1);
-
-      // 言語変更
-      controller.onLanguageChange();
-
-      // キャッシュがクリアされる
-      expect(controller.enhancedAlertsCache.size).toBe(0);
-    });
-
-    it('言語変更時にAlertEnhancerに通知される', () => {
-      const languageManager = { getLanguage: () => 'en' };
-      translationService = new TranslationService({ apiEndpoint: null });
-      alertEnhancer = new AlertEnhancer({
-        translationService,
-        languageManager
-      });
-      controller.setAlertEnhancer(alertEnhancer);
-
-      const onLanguageChangeSpy = vi.spyOn(alertEnhancer, 'onLanguageChange');
-
-      controller.onLanguageChange();
-
-      expect(onLanguageChangeSpy).toHaveBeenCalledWith('en');
-    });
+  it('問い合わせに失敗したら原文を出す', async () => {
+    language = 'en';
+    reply = new TypeError('Failed to fetch');
+    await show([airport()]);
+    expect(document.querySelector('.alert-header').textContent).toBe('佐賀空港発のバス');
+    expect(document.querySelector('.alert-original')).toBeNull();
   });
 
-  describe('displayAlerts - AlertEnhancer統合', () => {
-    beforeEach(async () => {
-      await controller.initialize();
-      
-      const languageManager = { getLanguage: () => 'ja' };
-      translationService = new TranslationService({ apiEndpoint: null });
-      alertEnhancer = new AlertEnhancer({
-        translationService,
-        languageManager
-      });
-      controller.setAlertEnhancer(alertEnhancer);
-    });
-
-    it('運休情報と遅延情報が正しく表示される', () => {
-      const cancellations = [
-        {
-          id: 'cancel_1',
-          headerText: '運休のお知らせ',
-          descriptionText: '詳細は https://example.com をご確認ください。'
-        }
-      ];
-
-      const delays = [
-        {
-          id: 'delay_1',
-          headerText: '遅延のお知らせ',
-          descriptionText: '約10分の遅延が発生しています。'
-        }
-      ];
-
-      controller.displayAlerts(cancellations, delays);
-
-      // 運休情報セクションが表示される
-      const cancellationSection = controller.alertsContainer.querySelector('.alert-section-cancellation');
-      expect(cancellationSection).toBeTruthy();
-
-      // 遅延情報セクションが表示される
-      const delaySection = controller.alertsContainer.querySelector('.alert-section-delay');
-      expect(delaySection).toBeTruthy();
-
-      // URLがハイパーリンク化されている
-      const cancellationCard = cancellationSection.querySelector('.alert-card');
-      const titleContainer = cancellationCard.querySelector('.alert-title-container');
-      titleContainer.click();
-      
-      const description = cancellationCard.querySelector('.alert-description');
-      expect(description.innerHTML).toContain('<a href="https://example.com"');
-    });
+  it('言語を切り替えると、受信を待たずに表示を変える', async () => {
+    await show([airport()]);
+    language = 'en';
+    controller.onLanguageChange();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(document.querySelector('.alert-header').textContent).toBe('Buses from Saga Airport');
+    language = 'ja';
+    controller.onLanguageChange();
+    expect(document.querySelector('.alert-header').textContent).toBe('佐賀空港発のバス');
   });
 
-  describe('handleAlertsUpdate - AlertEnhancer統合', () => {
-    beforeEach(async () => {
-      await controller.initialize();
-      
-      const languageManager = { getLanguage: () => 'ja' };
-      translationService = new TranslationService({ apiEndpoint: null });
-      alertEnhancer = new AlertEnhancer({
-        translationService,
-        languageManager
-      });
-      controller.setAlertEnhancer(alertEnhancer);
-    });
-
-    it('お知らせ更新時にAlertEnhancerが適用される', () => {
-      const alerts = [
-        {
-          id: 'alert_1',
-          headerText: 'お知らせ',
-          descriptionText: '詳細は https://example.com をご確認ください。'
-        }
-      ];
-
-      controller.handleAlertsUpdate(alerts);
-
-      // お知らせが表示される
-      expect(controller.alertsContainer.style.display).toBe('block');
-
-      // URLがハイパーリンク化されている
-      const alertCard = controller.alertsContainer.querySelector('.alert-card');
-      const titleContainer = alertCard.querySelector('.alert-title-container');
-      titleContainer.click();
-      
-      const description = alertCard.querySelector('.alert-description');
-      expect(description.innerHTML).toContain('<a href="https://example.com"');
-    });
-  });
-
-  describe('実際のお知らせデータを使用したテスト', () => {
-    beforeEach(async () => {
-      await controller.initialize();
-      
-      const languageManager = { getLanguage: () => 'ja' };
-      translationService = new TranslationService({ apiEndpoint: null });
-      alertEnhancer = new AlertEnhancer({
-        translationService,
-        languageManager
-      });
-      controller.setAlertEnhancer(alertEnhancer);
-    });
-
-    it('佐賀バスの実際のお知らせ形式を処理できる', () => {
-      // 実際のGTFS-RTアラート形式に近いデータ
-      const alerts = [
-        {
-          id: '1',
-          headerText: '【重要】年末年始の運行について',
-          descriptionText: '12月31日～1月3日は特別ダイヤで運行します。詳細は https://www.sagabus.info/schedule をご確認ください。',
-          activeStart: Math.floor(Date.now() / 1000) - 3600,
-          activeEnd: Math.floor(Date.now() / 1000) + 86400
-        },
-        {
-          id: '2',
-          headerText: '運休のお知らせ',
-          descriptionText: '佐賀駅～大和線は道路工事のため本日運休します。',
-          activeStart: Math.floor(Date.now() / 1000) - 3600,
-          activeEnd: Math.floor(Date.now() / 1000) + 86400
-        }
-      ];
-
-      controller.handleAlertsUpdate(alerts);
-
-      // 運休情報と遅延情報が正しく分類される
-      const cancellationSection = controller.alertsContainer.querySelector('.alert-section-cancellation');
-      const delaySection = controller.alertsContainer.querySelector('.alert-section-delay');
-
-      expect(cancellationSection).toBeTruthy();
-      expect(delaySection).toBeTruthy();
-
-      // 運休情報に「運休」を含むお知らせが表示される
-      const cancellationCards = cancellationSection.querySelectorAll('.alert-card');
-      expect(cancellationCards.length).toBe(1);
-
-      // 遅延情報（その他のお知らせ）が表示される
-      const delayCards = delaySection.querySelectorAll('.alert-card');
-      expect(delayCards.length).toBe(1);
-
-      // URLがハイパーリンク化されている
-      const delayCard = delayCards[0];
-      const titleContainer = delayCard.querySelector('.alert-title-container');
-      titleContainer.click();
-      
-      const description = delayCard.querySelector('.alert-description');
-      expect(description.innerHTML).toContain('<a href="https://www.sagabus.info/schedule"');
-    });
-
-    it('有効期間外のお知らせがフィルタリングされる', () => {
-      const now = Math.floor(Date.now() / 1000);
-      
-      const alerts = [
-        {
-          id: '1',
-          headerText: '有効なお知らせ',
-          descriptionText: 'このお知らせは有効期間内です。',
-          activeStart: now - 3600,
-          activeEnd: now + 3600
-        },
-        {
-          id: '2',
-          headerText: '期限切れのお知らせ',
-          descriptionText: 'このお知らせは期限切れです。',
-          activeStart: now - 7200,
-          activeEnd: now - 3600
-        }
-      ];
-
-      controller.handleAlertsUpdate(alerts);
-
-      // 有効なお知らせのみ表示される
-      const alertCards = controller.alertsContainer.querySelectorAll('.alert-card');
-      expect(alertCards.length).toBe(1);
-    });
+  it('30秒ごとの更新で作り直しても、開いているお知らせと原文は閉じない', async () => {
+    language = 'en';
+    await show([suspended(), airport()]);
+    const card = () => document.querySelector('.alert-section-delay .alert-card');
+    card().querySelector('.alert-title-container').click();
+    card().querySelector('.alert-original').open = true;
+    await show([suspended(), airport()]);
+    expect(card().querySelector('.alert-title-container').getAttribute('aria-expanded')).toBe('true');
+    expect(card().querySelector('.alert-description-container').style.display).toBe('block');
+    expect(card().querySelector('.alert-original').open).toBe(true);
+    expect(document.querySelector('.alert-section-cancellation .alert-title-container').getAttribute('aria-expanded')).toBe('false');
   });
 });

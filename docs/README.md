@@ -28,7 +28,7 @@
 - [ORS経路描画](ORS_INTEGRATION.md)
 - [ORS設定ファイル](ORS_CONFIG.md)
 - [ORS APIキー管理](ORS_API_KEY_MANAGEMENT.md)
-- [翻訳機能の設定](TRANSLATION_SETUP.md)
+- [お知らせの英訳](TRANSLATION_SETUP.md)
 
 ## 設計・品質
 

@@ -69,7 +69,7 @@ saga-bus-navigator/
 ├── index.html         # 画面全体のHTML
 ├── manifest.json      # PWA設定
 ├── _headers           # セキュリティヘッダー（CSPなど）
-├── wrangler.toml      # Cloudflare Pages / KV の設定
+├── wrangler.toml      # Cloudflare Pages（KV・D1・Workers AI）の設定
 ├── css/               # スタイルシート
 ├── js/                # 画面側のJavaScript
 │   ├── i18n/          # 多言語対応
@@ -133,7 +133,7 @@ functions/
 │   ├── vehicle.ts    # /api/vehicle（GTFS-Realtime 車両位置のプロキシ）
 │   ├── health.ts     # /api/health
 │   ├── mcp.ts        # /api/mcp（MCP Apps）
-│   ├── translate.ts  # /api/translate
+│   ├── alert-translations.ts # /api/alert-translations（お知らせの英訳）
 │   ├── favorites.ts  # /api/favorites（お気に入りのバックアップ）
 │   ├── stops/        # /api/stops/search, /api/stops/first-last
 │   └── routes/       # /api/routes/search, /api/routes/first-last
