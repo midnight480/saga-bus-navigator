@@ -33,8 +33,8 @@ class TranslationManager {
       this.fallbackLocale = LocaleStorageClass.getDefaultLanguage();
     }
     
-    // 初期化時にデフォルト言語を読み込み
-    this.loadTranslations(this.currentLocale).then(() => {
+    // 初期化時にデフォルト言語を読み込み（readyは、読み込みに失敗した場合も完了する）
+    this.ready = this.loadTranslations(this.currentLocale).then(() => {
       // 初期翻訳を適用
       this.updateDOMTranslations();
     });

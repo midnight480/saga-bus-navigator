@@ -53,8 +53,8 @@ class StopListView {
    * 停留所ごとに、次に来るバスの時刻を求める
    * @param {Array} trips - 今日走る便
    * @param {number} now - 現在時刻（0時からの分）
-   * @param {Map<string, {passed: number|null, delay: number}>} running - 走行中の便の位置と遅れ
-   * @returns {Array<{scheduled: number, wait: number}|null>}
+   * @param {Map<string, {passed: number|null, delay: number|null}>} running - 走行中の便の位置と遅れ（不明ならnull）
+   * @returns {Array<{scheduled: number, wait: number|null}|null>} waitは、遅れがわからず予定時刻を過ぎた場合null
    */
   static nextArrivals(trips, stopCount, now, running) {
     return Array.from({ length: stopCount }, (_, index) => {
@@ -66,9 +66,10 @@ class StopListView {
         const wait = trip.minutes[index] + (live ? Math.max(0, live.delay) : 0) - now;
         // 位置がわかっているバスは、予定時刻を過ぎていてもまだ来ていない
         if (wait < 0 && !known) return;
-        if (!next || wait < next.wait) next = { scheduled: trip.minutes[index], wait: Math.max(0, wait) };
+        if (next && wait >= next.wait) return;
+        next = { scheduled: trip.minutes[index], wait, unknown: wait < 0 && live.delay === null };
       });
-      return next;
+      return next && { scheduled: next.scheduled, wait: next.unknown ? null : Math.max(0, next.wait) };
     });
   }
 
@@ -155,7 +156,7 @@ class StopListView {
     const vehicles = this.vehiclesOf(pattern);
     const running = new Map(vehicles.map(vehicle => [vehicle.trip.trip_id, {
       passed: window.liveView.passedIndex(vehicle),
-      delay: window.liveView.controller.calculateDelay(vehicle.position, vehicle.trip) || 0
+      delay: window.liveView.controller.calculateDelay(vehicle.position, vehicle.trip)
     }]));
     const next = StopListView.nextArrivals(
       StopListView.candidateTrips(pattern, today, running), pattern.stopIds.length, StopListView.nowMinutes(), running);
@@ -308,7 +309,7 @@ class StopListView {
         group === to && h('b.stop-tag', {}, t('search.arrival_stop'))),
       next && h('span.stop-board-time', {},
         h('time', {}, `${pad(Math.floor(next.scheduled / 60) % 24)}:${pad(next.scheduled % 60)}`),
-        next.wait < 60 && h('small', {}, next.wait === 0 ? t('live.approaching') : t('results.in_minutes', { minutes: next.wait })))),
+        next.wait !== null && next.wait < 60 && h('small', {}, next.wait === 0 ? t('live.approaching') : t('results.in_minutes', { minutes: next.wait })))),
       isOpen && h('div.stop-board-actions', {},
         h('button.secondary-button', { onclick: () => this.choose('from', group) }, t('network.ride_from')),
         h('button.secondary-button', { onclick: () => this.choose('to', group) }, t('network.ride_to')),

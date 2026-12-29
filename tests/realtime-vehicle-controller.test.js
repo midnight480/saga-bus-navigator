@@ -383,6 +383,52 @@ describe('RealtimeVehicleController', () => {
       expect(controller.lastArrivedSequence('other')).toBe(0);
     });
 
+    describe('つじつまの合わない到着の記録', () => {
+      const at = time => new Date(`2025-11-16T${time}`).getTime() / 1000;
+      const delayAt = (time, latitude, updates) => {
+        vi.setSystemTime(new Date(`2025-11-16T${time}`));
+        controller.tripUpdates = [{
+          tripId: 'long',
+          stopTimeUpdates: updates.map(([stopSequence, arrival]) => ({ stopSequence, arrivalDelay: 0, arrivalTime: at(arrival) }))
+        }];
+        return controller.calculateDelay({ tripId: 'long', currentStopSequence: 2, latitude, longitude: 130.3, timestamp: at(time) }, {});
+      };
+
+      beforeEach(() => {
+        vi.useFakeTimers();
+        // 停留所1 -(5分)- 停留所2 -(高速道路で60分)- 停留所3 -(5分)- 停留所4
+        controller.stops = [33, 33.02, 33.5, 33.52].map((lat, i) => ({ stop_id: `s${i + 1}`, stop_lat: String(lat), stop_lon: '130.3' }));
+        controller.stopTimes = ['08:00:00', '08:05:00', '09:05:00', '09:10:00'].map((time, i) => (
+          { trip_id: 'long', stop_id: `s${i + 1}`, stop_sequence: String(i + 1), arrival_time: time, departure_time: time }));
+      });
+      afterEach(() => vi.useRealTimers());
+
+      it('先の停留所の記録が混ざっていても、一番新しい記録から求める', () => {
+        expect(delayAt('08:09:00', 33.03, [[1, '08:01:00'], [4, '08:03:00'], [2, '08:08:00']])).toBe(3);
+        expect(controller.lastArrivedSequence('long')).toBe(2);
+      });
+
+      it('現在地まで走れるはずのない時刻の記録は使わない', () => {
+        expect(delayAt('09:05:00', 33.35, [[1, '08:03:00'], [2, '09:00:00']])).toBeNull();
+      });
+
+      it('停留所の間が長くても、記録と現在地が合っていれば使う', () => {
+        expect(delayAt('08:48:00', 33.35, [[1, '08:03:00'], [2, '08:09:00']])).toBe(4);
+      });
+
+      it('長い渋滞で進んでいないだけなら、遅れとして扱う', () => {
+        expect(delayAt('09:30:00', 33.04, [[1, '08:03:00'], [2, '09:20:00']])).toBe(75);
+      });
+
+      it('大幅に早い記録は使わない', () => {
+        expect(delayAt('08:06:00', 33.52, [[4, '08:06:00']])).toBeNull();
+      });
+
+      it('到着の記録がなく、停留所から離れている場合は推定しない', () => {
+        expect(delayAt('08:45:00', 33.35, [])).toBeNull();
+      });
+    });
+
     it('route.pbが利用できない場合はcurrent_stop_sequenceから推定する', () => {
       // 現在時刻を8:05に設定（予定到着時刻8:00より5分遅れ）
       vi.useFakeTimers();
