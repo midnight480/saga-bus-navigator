@@ -488,6 +488,32 @@ class RealtimeVehicleController {
   }
   
   /**
+   * 終点の予定時刻を過ぎても、遅れて走行中かどうか
+   * @param {Object} vehicleData - 車両位置情報
+   * @param {Object} trip - 便情報（trips.txt）
+   * @param {number} overrun - 終点の予定時刻からの経過時間（分）
+   * @returns {boolean} まだ終点に着いていないと判断できる場合true
+   */
+  isRunningLate(vehicleData, trip, overrun) {
+    // 終点に着いた後も配信が続くことがあるため、長く経過したものは運行終了とみなす
+    if (overrun > 60) return false;
+    const sequence = vehicleData.currentStopSequence;
+    if (!sequence) return overrun <= (this.calculateDelay(vehicleData, trip) || 0);
+    
+    const stopTimes = this.getStopTimesForTrip(vehicleData.tripId);
+    const lastStopTime = stopTimes[stopTimes.length - 1];
+    if (sequence < parseInt(lastStopTime.stop_sequence)) return true;
+    if (vehicleData.currentStatus === 1 || vehicleData.currentStatus === 'STOPPED_AT') return false;
+    
+    // 終点へ向かっている途中か、着いた後かは、終点までの距離（約200m）で見分ける
+    const stop = (this.stops || []).find(s => s.stop_id === lastStopTime.stop_id);
+    if (!stop) return false;
+    const dy = (vehicleData.latitude - Number(stop.stop_lat)) * 111000;
+    const dx = (vehicleData.longitude - Number(stop.stop_lon)) * 111000 * Math.cos(vehicleData.latitude * Math.PI / 180);
+    return Math.hypot(dx, dy) > 200;
+  }
+  
+  /**
    * 運行状態の判定
    * @param {Object} vehicleData - 車両位置情報
    * @param {Object} trip - 便情報（trips.txt）
@@ -541,7 +567,7 @@ class RealtimeVehicleController {
     }
     
     // 運行終了
-    if (currentMinutes > endMinutes) {
+    if (currentMinutes > endMinutes && !this.isRunningLate(vehicleData, trip, currentMinutes - endMinutes)) {
       const message = this.translationManager ? 
         this.translationManager.translate('vehicle.status_after_end') : '運行終了しました';
       return {
