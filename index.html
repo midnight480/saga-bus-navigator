@@ -382,12 +382,18 @@
         <div class="chip-row">
           <select id="live-route" class="form-input" aria-label="路線で絞り込み" data-i18n-aria-label="live.filter_route"></select>
           <button type="button" id="live-favorites" class="chip" aria-pressed="false" data-i18n="favorites.only">★ お気に入り</button>
+          <button type="button" id="live-stops" class="secondary-button" data-i18n="stops.title" hidden>停留所の一覧</button>
         </div>
         <p id="live-status" class="status-text" role="status"></p>
         <div id="live-trip" class="route-detail" hidden></div>
         <div id="realtime-alerts-host"></div>
         <ul id="live-list" class="route-list-panel"></ul>
       </section>
+    </main>
+
+    <!-- 停留所の一覧 -->
+    <main class="view stop-list-view" data-view="stops" hidden>
+      <section id="stop-list" aria-label="停留所の一覧" data-i18n-aria-label="stops.title"></section>
     </main>
 
     <!-- お気に入り -->
@@ -481,7 +487,7 @@
 
             <div class="usage-item">
               <h4 class="usage-subheading" data-i18n="nav.live">バス位置</h4>
-              <p class="usage-text" data-i18n="modal.usage_menu_live_desc">走行中のバスと運行情報を表示します。検索結果の「追跡」から、乗りたいバスの通過順も確認できます。</p>
+              <p class="usage-text" data-i18n="modal.usage_menu_live_desc">走行中のバスと運行情報を表示します。検索結果の「追跡」から、乗りたいバスの通過順も確認できます。「停留所の一覧」では、路線の停留所を順番に並べ、バスがどこまで来ているかを表示します。</p>
             </div>
 
             <div class="usage-item">
@@ -1480,6 +1486,7 @@ fetch('https://bus.saga-city.link/api/stops/first-last?stop=佐賀駅バスセ�
   <script src="/js/search-view.js"></script>
   <script src="/js/network-view.js"></script>
   <script src="/js/live-view.js"></script>
+  <script src="/js/stop-list-view.js"></script>
   <script src="/js/favorites-view.js"></script>
   <script src="/js/app-shell.js"></script>
   <script src="/js/app.js"></script>

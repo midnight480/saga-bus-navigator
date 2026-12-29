@@ -4,7 +4,7 @@
  */
 class AppShell {
   constructor() {
-    this.VIEWS = ['search', 'routes', 'live', 'favorites', 'help'];
+    this.VIEWS = ['search', 'routes', 'live', 'stops', 'favorites', 'help'];
     this.controllers = {};
     this.current = null;
     this.ready = false;
@@ -24,11 +24,13 @@ class AppShell {
     window.searchView = new SearchView(context);
     window.networkView = new NetworkView(context);
     window.liveView = new LiveView(context);
+    window.stopListView = new StopListView(context);
     window.favoritesView = new FavoritesView(context);
     this.controllers = {
       search: window.searchView,
       routes: window.networkView,
       live: window.liveView,
+      stops: window.stopListView,
       favorites: window.favoritesView
     };
     this.ready = true;
@@ -61,7 +63,8 @@ class AppShell {
       element.hidden = element.dataset.view !== view;
     });
     document.querySelectorAll('.app-nav a').forEach(link => {
-      if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
+      // 停留所の一覧は、メニューでは「バス位置」の中の画面として扱う
+      if (link.dataset.view === (view === 'stops' ? 'live' : view)) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
     if (changed) window.scrollTo(0, 0);

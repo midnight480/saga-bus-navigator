@@ -241,7 +241,7 @@
     "ack_openstreetmap_desc": "オープンソースの地図データを提供するプロジェクトです。本アプリケーションでは、OpenStreetMapの地図タイルを使用しています。",
     "usage_menus": "メニューの使い分け",
     "usage_menu_routes_desc": "全路線を色分けして表示します。事業者・路線名・停留所名・お気に入りで絞り込めます。",
-    "usage_menu_live_desc": "走行中のバスと運行情報を表示します。検索結果の「追跡」から、乗りたいバスの通過順も確認できます。",
+    "usage_menu_live_desc": "走行中のバスと運行情報を表示します。検索結果の「追跡」から、乗りたいバスの通過順も確認できます。「停留所の一覧」では、路線の停留所を順番に並べ、バスがどこまで来ているかを表示します。",
     "usage_menu_favorites_desc": "☆で登録した区間の次のバスと、よく乗る路線を表示します。登録内容はこのブラウザに保存されます。"
   },
   "timetable": {
@@ -426,6 +426,23 @@
     "track": "追跡",
     "stop_tracking": "追跡をやめる",
     "approaching": "まもなく到着"
+  },
+  "stops": {
+    "title": "停留所の一覧",
+    "bound": "行き先",
+    "choose_route": "路線を選ぶと、停留所を順番に表示します。",
+    "not_today": "今日は運行しません",
+    "finished": "今日の運行は終わりました",
+    "show_map": "地図で見る",
+    "starts_at": "（{{name}} 発）",
+    "count": "{{count}}停留所",
+    "heading": "{{name}}へ走行中",
+    "stopped": "{{name}}に停車中",
+    "jump": "走行中のバスの位置へ移動",
+    "position_unknown": "走行中（位置を確認中）",
+    "choose_to": "のる: {{name}}。次に、降りる停留所を選んでください",
+    "choose_from": "おりる: {{name}}。次に、乗る停留所を選んでください",
+    "clear": "取り消す"
   },
   "favorites": {
     "only": "★ お気に入り",
