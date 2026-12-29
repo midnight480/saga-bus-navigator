@@ -16,11 +16,11 @@ Cloudflare のログで、`.env` や `phpinfo.php`、`.git/HEAD` などを探す
 | --- | --- | --- |
 | 高 | リポジトリのルートがそのまま公開されている | 設定ファイルや設計書を誰でも取得できる |
 | 高 | `/deploy-hook` が認証なしで POST を受け付ける | 本番の Cloudflare API トークンを使う処理を外部から起動できる |
-| 高 | `/api/translate` を誰でも呼べる | AWS Translate の利用料を第三者に使われうる |
+| 対応済み | `/api/translate` を誰でも呼べる | AWS Translate の利用料を第三者に使われうる |
 | 中 | 存在しないパスに 200 でトップページを返す | スキャナに「何かある」と思わせ、ログの判別も難しくなる |
 | 中 | デバッグ用 API が本番に残っている | KV の中身の一部とバージョンが外から見える |
 | 中 | ORS の API キーを `/runtime-env.js` で配っている | キーを抜かれて無料枠を使い切られうる |
-| 低 | Preview 環境が本番の KV を共有している | 現状は読み取りのみだが、将来書き込みが入ると事故になる |
+| 低 | Preview 環境が本番の KV を共有している | お知らせの英訳（`alert-translation:` で始まるキー）だけは書き込む。ほかの書き込みを足すと事故になりうる |
 
 以下、上から順に方針を書く。
 
@@ -78,32 +78,9 @@ Cloudflare のログで、`.env` や `phpinfo.php`、`.git/HEAD` などを探す
 - [ ] 本番で `/deploy-hook` が 404 になる
 - [ ] Pages の本番環境変数に Cloudflare の API トークンが残っていない
 
-### 3. `/api/translate` を自サイト専用にする（優先度: 高）
+### 3. `/api/translate` を自サイト専用にする（対応済み）
 
-#### 現状
-
-`functions/api/translate.ts` は `Access-Control-Allow-Origin: *` を返し、送信元を確認していない。翻訳元と翻訳先の言語も自由に指定でき、1 回あたり 5,000 文字まで受け付ける。誰でも curl で叩けば、こちらの AWS アカウントで翻訳を実行できる。
-
-フロントエンド（`js/translation-service.js`）が使うのは、運行情報の日本語から英語への翻訳だけである。
-
-#### 方針
-
-ブラウザ以外からの呼び出しを完全には防げないので、いくつかの対策を重ねる。
-
-1. CORS の許可元を `https://bus.saga-city.link` と `https://bus.saga-city.link` に絞る。`Access-Control-Allow-Origin` は値を 1 つしか返せないので、リクエストの `Origin` を許可リストと照合して一致した値をそのまま返し、`Vary: Origin` を付ける方式にする。なお `vehicle.ts`、`route.ts`、`alert.ts` は `bus.saga-city.link` だけを固定で返しており、`bus.saga-city.link` は入っていない。フロントは同一オリジンで呼ぶため実害はないが、揃えるかどうかは別途決める。
-2. `Origin` ヘッダーを確認し、許可リストにないオリジンからの POST は 403 で断る。`Origin` がない場合は `Sec-Fetch-Site` を見て `same-origin` 以外を断り、どちらのヘッダーも無いリクエスト（curl など）も 403 にする。ローカル開発のために `localhost` は許可する。OPTIONS のプリフライトも同じ許可リストで応答する。
-3. 言語の組み合わせを `ja` から `en` に固定する。リクエストで指定された値は使わない。
-4. 文字数の上限を、運行情報の実際の長さに合わせて下げる（目安は 1,000 文字）。
-5. 翻訳結果を、入力テキストのハッシュをキーにして Cache API に保存する。同じ運行情報の翻訳を繰り返さないようにするためで、コスト削減にもなる。
-6. Cloudflare の WAF で、`/api/translate` に IP 単位のレート制限をかける（コードの外の作業）。
-
-AWS 側では、IAM ユーザーの権限が `translate:TranslateText` だけになっているかと、AWS Budgets で月額の上限アラートを設定しているかを確認する。
-
-#### 確認方法
-
-- [ ] 自サイトの画面から運行情報の英訳が従来どおり表示される
-- [ ] `Origin` を付けない curl や、別オリジンからの POST が 403 になる
-- [ ] `targetLanguage` に `fr` などを指定しても英訳しか返らない
+`/api/translate` は廃止し、配信中のお知らせだけを訳す `/api/alert-translations` に置き換えた。文章を受け取らないため、第三者が翻訳に使うことはできない。翻訳も AWS Translate から Workers AI に替えた。詳しくは [お知らせの英訳](TRANSLATION_SETUP.md) を参照。
 
 ### 4. 存在しないパスには 404 を返す（優先度: 中）
 

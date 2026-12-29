@@ -42,21 +42,10 @@ class RealtimeVehicleController {
     // 翻訳マネージャー（後で設定される）
     this.translationManager = null;
     
-    // AlertEnhancer（お知らせ機能拡張）
-    this.alertEnhancer = null;
-    
-    // 処理済みお知らせのキャッシュ（alertId -> enhancedAlert）
-    this.enhancedAlertsCache = new Map();
+    // お知らせの英訳（AlertTranslator。後で設定される）
+    this.alertTranslator = null;
     
     console.log('[RealtimeVehicleController] コンストラクタが呼び出されました');
-  }
-  
-  /**
-   * AlertEnhancerを設定
-   * @param {AlertEnhancer} alertEnhancer - AlertEnhancerインスタンス
-   */
-  setAlertEnhancer(alertEnhancer) {
-    this.alertEnhancer = alertEnhancer;
   }
   
   /**
@@ -854,6 +843,11 @@ class RealtimeVehicleController {
     
     // displayAlerts()を呼び出して表示
     this.displayAlerts(cancellations, delays);
+
+    // 英語表示で訳のないお知らせは、まず原文を表示し、訳が届いたら表示し直す
+    this.alertTranslator?.load(activeAlerts).then(found => {
+      if (found) this.handleAlertsUpdate(this.realtimeDataLoader.alerts);
+    });
   }
   
   /**
@@ -867,6 +861,9 @@ class RealtimeVehicleController {
       return;
     }
     
+    // 作り直しても、読んでいる途中のお知らせが閉じないよう、開いているものを覚えておく
+    const opened = this._openedAlertParts();
+
     // コンテナをクリア
     while (this.alertsContainer.firstChild) {
       this.alertsContainer.removeChild(this.alertsContainer.firstChild);
@@ -879,7 +876,7 @@ class RealtimeVehicleController {
       
       const cancellationTitle = document.createElement('h3');
       cancellationTitle.className = 'alert-title';
-      cancellationTitle.textContent = '運休情報';
+      cancellationTitle.textContent = this._alertLabel('cancellation_title', '運休情報');
       cancellationSection.appendChild(cancellationTitle);
       
       cancellations.forEach(alert => {
@@ -897,9 +894,7 @@ class RealtimeVehicleController {
       
       const delayTitle = document.createElement('h3');
       delayTitle.className = 'alert-title';
-      delayTitle.textContent = (typeof window !== 'undefined' && window.translationManager) 
-        ? window.translationManager.translate('alert.delay_title')
-        : 'お知らせ';
+      delayTitle.textContent = this._alertLabel('delay_title', 'お知らせ');
       delaySection.appendChild(delayTitle);
       
       const displayDelays = delays.slice(0, 5);
@@ -915,13 +910,15 @@ class RealtimeVehicleController {
         moreLink.href = 'http://opendata.sagabus.info/';
         moreLink.target = '_blank';
         moreLink.rel = 'noopener noreferrer';
-        moreLink.textContent = `詳細はこちら（他${delays.length - 5}件）`;
+        moreLink.textContent = this._alertLabel('more', '詳細はこちら（他{{count}}件）').replace('{{count}}', delays.length - 5);
         delaySection.appendChild(moreLink);
       }
       
       this.alertsContainer.appendChild(delaySection);
     }
     
+    this._reopenAlertParts(opened);
+
     // コンテナを表示
     this.alertsContainer.style.display = 'block';
     
@@ -933,7 +930,7 @@ class RealtimeVehicleController {
   
   /**
    * 運行情報カードを作成（折りたたみ機能付き）
-   * AlertEnhancerを使用してURLハイパーリンク化と翻訳を適用
+   * 英語表示で訳があれば、訳と原文を表示する
    * @param {Object} alert - 運行情報
    * @param {string} color - 文字色 ('red' | 'yellow')
    * @returns {HTMLElement} 運行情報カード
@@ -946,6 +943,10 @@ class RealtimeVehicleController {
     const alertId = alert.id || this._generateAlertId(alert);
     card.setAttribute('data-alert-id', alertId);
     
+    const translation = this.alertTranslator?.get(alert) || null;
+    const headerText = translation ? translation.header : alert.headerText;
+    const descriptionText = translation ? translation.description : alert.descriptionText;
+
     // タイトル部分（クリック可能）
     const titleContainer = document.createElement('div');
     titleContainer.className = 'alert-title-container';
@@ -963,22 +964,9 @@ class RealtimeVehicleController {
     const header = document.createElement('span');
     header.className = 'alert-header';
     
-    if (alert.headerText) {
-      // AlertEnhancerが設定されている場合はURLハイパーリンク化を適用
-      if (this.alertEnhancer) {
-        header.replaceChildren(this._getProcessedNodes(alert, 'header'));
-      } else {
-        header.textContent = alert.headerText;
-      }
-      titleContainer.appendChild(toggleIcon);
-      titleContainer.appendChild(header);
-    } else if (alert.descriptionText) {
-      // headerTextがない場合はdescriptionTextをタイトルとして使用
-      if (this.alertEnhancer) {
-        header.replaceChildren(this._getProcessedNodes(alert, 'description'));
-      } else {
-        header.textContent = alert.descriptionText;
-      }
+    // headerTextがない場合はdescriptionTextをタイトルとして使用
+    if (headerText || descriptionText) {
+      header.replaceChildren(this._linkedText(headerText || descriptionText));
       titleContainer.appendChild(toggleIcon);
       titleContainer.appendChild(header);
     }
@@ -986,7 +974,7 @@ class RealtimeVehicleController {
     card.appendChild(titleContainer);
     
     // 本文部分（初期状態は非表示、headerTextとdescriptionTextの両方がある場合のみ）
-    if (alert.descriptionText && alert.headerText) {
+    if (descriptionText && headerText) {
       const descriptionContainer = document.createElement('div');
       descriptionContainer.className = 'alert-description-container';
       descriptionContainer.style.display = 'none';
@@ -994,12 +982,7 @@ class RealtimeVehicleController {
       const description = document.createElement('p');
       description.className = 'alert-description';
       
-      // AlertEnhancerが設定されている場合はURLハイパーリンク化を適用
-      if (this.alertEnhancer) {
-        description.replaceChildren(this._getProcessedNodes(alert, 'description'));
-      } else {
-        description.textContent = alert.descriptionText;
-      }
+      description.replaceChildren(this._linkedText(descriptionText));
       descriptionContainer.appendChild(description);
       
       card.appendChild(descriptionContainer);
@@ -1008,17 +991,13 @@ class RealtimeVehicleController {
     // お知らせに詳細ページのURLが付いている場合は、開閉に関係なくリンクを表示
     const url = (alert.url || '').trim();
     if (typeof window !== 'undefined' && window.URLParser && window.URLParser.isValidURL(url)) {
-      const label = window.translationManager
-        ? window.translationManager.translate('alert.open_link')
-        : '詳しく見る';
-      const link = window.URLParser.createLinkElement(url, label);
+      const link = window.URLParser.createLinkElement(url, this._alertLabel('open_link', '詳しく見る'));
       link.className = 'alert-link';
       card.appendChild(link);
     }
     
-    // AlertEnhancerが設定されている場合、非同期翻訳を開始
-    if (this.alertEnhancer && this.alertEnhancer.shouldTranslate()) {
-      this._startAsyncTranslation(alert, alertId, card);
+    if (translation) {
+      card.appendChild(this._createOriginalText(alert));
     }
     
     // クリックイベントで展開/折りたたみ
@@ -1057,108 +1036,55 @@ class RealtimeVehicleController {
     return `alert-${Math.abs(hash)}`;
   }
   
-  /**
-   * 処理済みノードを取得（URLハイパーリンク化済み）
-   * @private
-   * @param {Object} alert - お知らせデータ
-   * @param {string} field - フィールド名（'header' | 'description'）
-   * @returns {DocumentFragment|string} 処理済みノードまたはテキスト
-   */
-  _getProcessedNodes(alert, field) {
-    const alertId = alert.id || this._generateAlertId(alert);
-    
-    // キャッシュから取得
-    const cachedAlert = this.enhancedAlertsCache.get(alertId);
-    let text = '';
-    if (cachedAlert) {
-      text = this.alertEnhancer.getDisplayText(cachedAlert, field);
-    } else {
-      text = field === 'header' ? alert.headerText : alert.descriptionText;
-    }
-    
-    if (typeof window !== 'undefined' && window.URLParser && window.URLParser.parseURLsToNodes) {
-      return window.URLParser.parseURLsToNodes(text || '');
-    }
-    
-    const fragment = document.createDocumentFragment();
-    fragment.textContent = text || '';
-    return fragment;
+  /** 翻訳マネージャーの文言。使えなければ日本語 */
+  _alertLabel(key, fallback) {
+    return this.translationManager ? this.translationManager.translate(`alert.${key}`) : fallback;
+  }
+
+  /** 文章中のURLをリンクにする */
+  _linkedText(text) {
+    if (window.URLParser) return window.URLParser.parseURLsToNodes(text);
+    return document.createTextNode(text);
   }
   
   /**
-   * 非同期翻訳を開始
+   * 機械翻訳であることと、日本語の原文を示す欄を作成
    * @private
-   * @param {Object} alert - お知らせデータ
-   * @param {string} alertId - お知らせID
-   * @param {HTMLElement} card - カード要素
    */
-  async _startAsyncTranslation(alert, alertId, card) {
-    try {
-      // ローディング状態を表示
-      card.classList.add('alert-card-loading');
-      
-      // AlertEnhancerで処理
-      const enhancedAlert = await this.alertEnhancer.processAlert(alert, {
-        onTranslationComplete: (result) => {
-          // 翻訳完了時にUIを更新
-          this._updateAlertCardWithTranslation(alertId, result, card);
-        }
-      });
-      
-      // キャッシュに保存
-      this.enhancedAlertsCache.set(alertId, enhancedAlert);
-      
-    } catch (error) {
-      console.warn('[RealtimeVehicleController] 翻訳処理でエラーが発生しました:', error);
-      card.classList.remove('alert-card-loading');
-    }
+  _createOriginalText(alert) {
+    const details = document.createElement('details');
+    details.className = 'alert-original';
+    const summary = document.createElement('summary');
+    summary.textContent = this._alertLabel('machine_translated', '機械翻訳です・日本語の原文を見る');
+    const original = document.createElement('p');
+    original.className = 'alert-description';
+    original.lang = 'ja';
+    original.replaceChildren(this._linkedText([alert.headerText, alert.descriptionText].filter(Boolean).join('\n')));
+    details.append(summary, original);
+    return details;
   }
   
   /**
-   * 翻訳完了後にカードを更新
+   * 開いているお知らせと原文の、お知らせID
    * @private
-   * @param {string} alertId - お知らせID
-   * @param {Object} enhancedAlert - 処理済みお知らせ
-   * @param {HTMLElement} card - カード要素
    */
-  _updateAlertCardWithTranslation(alertId, enhancedAlert, card) {
-    // キャッシュを更新
-    this.enhancedAlertsCache.set(alertId, enhancedAlert);
-    
-    // ローディング状態を解除
-    card.classList.remove('alert-card-loading');
-    
-    // 翻訳がある場合のみUIを更新
-    if (enhancedAlert.hasTranslation) {
-      // ヘッダーを更新
-      const header = card.querySelector('.alert-header');
-      if (header) {
-        const headerText = this.alertEnhancer.getDisplayText(enhancedAlert, 'header');
-        if (headerText) {
-          if (typeof window !== 'undefined' && window.URLParser && window.URLParser.parseURLsToNodes) {
-            header.replaceChildren(window.URLParser.parseURLsToNodes(headerText));
-          } else {
-            header.textContent = headerText;
-          }
-        }
-      }
-      
-      // 説明を更新
-      const description = card.querySelector('.alert-description');
-      if (description) {
-        const descriptionText = this.alertEnhancer.getDisplayText(enhancedAlert, 'description');
-        if (descriptionText) {
-          if (typeof window !== 'undefined' && window.URLParser && window.URLParser.parseURLsToNodes) {
-            description.replaceChildren(window.URLParser.parseURLsToNodes(descriptionText));
-          } else {
-            description.textContent = descriptionText;
-          }
-        }
-      }
-      
-      // 翻訳済みマーカーを追加
-      card.classList.add('alert-card-translated');
-    }
+  _openedAlertParts() {
+    const ids = selector => new Set([...this.alertsContainer.querySelectorAll(selector)]
+      .map(element => element.closest('.alert-card').dataset.alertId));
+    return {
+      cards: ids('.alert-title-container[aria-expanded="true"]'),
+      originals: ids('.alert-original[open]')
+    };
+  }
+
+  /** @private */
+  _reopenAlertParts({ cards, originals }) {
+    this.alertsContainer.querySelectorAll('.alert-card').forEach(card => {
+      const title = card.querySelector('.alert-title-container');
+      if (cards.has(card.dataset.alertId)) this.toggleAlertCard(card, title, title.querySelector('.alert-toggle-icon'));
+      const original = card.querySelector('.alert-original');
+      if (original && originals.has(card.dataset.alertId)) original.open = true;
+    });
   }
   
   /**
@@ -1166,15 +1092,6 @@ class RealtimeVehicleController {
    * 要件3.5: 言語設定の変更を検出してお知らせ表示を更新する
    */
   onLanguageChange() {
-    // キャッシュをクリア
-    this.enhancedAlertsCache.clear();
-    
-    // AlertEnhancerに言語変更を通知
-    if (this.alertEnhancer) {
-      const currentLanguage = this.alertEnhancer.getCurrentLanguage();
-      this.alertEnhancer.onLanguageChange(currentLanguage);
-    }
-    
     // 現在表示中のお知らせを再取得して再表示
     if (this.realtimeDataLoader && this.realtimeDataLoader.alerts) {
       this.handleAlertsUpdate(this.realtimeDataLoader.alerts);

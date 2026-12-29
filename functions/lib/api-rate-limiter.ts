@@ -31,8 +31,8 @@ function createPolicy(name: string, limit: number): RateLimitPolicy {
 /** 公開REST API。全エンドポイントの合計で数える */
 export const PUBLIC_POLICY = createPolicy('public', 1);
 
-/** 翻訳。画面がお知らせ1件につき2回（見出しと本文）呼ぶため、10件分を許可する */
-export const TRANSLATE_POLICY = createPolicy('translate', 20);
+/** お知らせの英訳。英語表示の画面が、訳のないお知らせがあるときに呼ぶ */
+export const ALERT_TRANSLATION_POLICY = createPolicy('alert-translations', 20);
 
 /** お気に入りのバックアップの読み書き */
 export const FAVORITES_POLICY = createPolicy('favorites', 30);
@@ -55,7 +55,7 @@ export function getPolicy(request: Request): RateLimitPolicy | null {
   const path = new URL(request.url).pathname.replace(/\/+$/, '');
   if (EXEMPT_PATHS.has(path)) return null;
   if (path === '/api/favorites') return request.method === 'POST' ? FAVORITES_CREATE_POLICY : FAVORITES_POLICY;
-  return path === '/api/translate' ? TRANSLATE_POLICY : PUBLIC_POLICY;
+  return path === '/api/alert-translations' ? ALERT_TRANSLATION_POLICY : PUBLIC_POLICY;
 }
 
 /** 利用者の識別子。IPアドレスをそのまま残さないようハッシュ化する */

@@ -277,6 +277,9 @@
     "show_inbound_only": "復路のみを表示"
   },
   "alert": {
+    "more": "詳細はこちら（他{{count}}件）",
+    "cancellation_title": "運休情報",
+    "machine_translated": "機械翻訳です・日本語の原文を見る",
     "delay_title": "お知らせ",
     "open_link": "詳しく見る"
   },

@@ -277,6 +277,9 @@
     "show_inbound_only": "Show inbound only"
   },
   "alert": {
+    "more": "More details ({{count}} more)",
+    "cancellation_title": "Service suspensions",
+    "machine_translated": "Machine translation – show the Japanese original",
     "delay_title": "Information",
     "open_link": "View details"
   },

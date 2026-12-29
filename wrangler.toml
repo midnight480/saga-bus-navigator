@@ -8,6 +8,10 @@ compatibility_flags = ["nodejs_compat"]
 binding = "GTFS_DATA"
 id = "3ae3f515d413458d913a9be942fdf056"
 
+# お知らせの英訳（Workers AI）
+[ai]
+binding = "AI"
+
 # お気に入りのバックアップ
 [[d1_databases]]
 binding = "FAVORITES_DB"

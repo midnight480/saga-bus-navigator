@@ -447,5 +447,7 @@ html[lang="en"] .search-form > .form-group > .form-label { font-size: .625rem; p
 .alert-header, .alert-description { white-space: pre-line; overflow-wrap: anywhere; }
 .alert-card a { color: var(--color-accent); text-decoration: underline; }
 .alert-link { display: inline-block; padding: 10px 0 2px; font-size: .875rem; font-weight: 600; }
+.alert-original { margin-top: 4px; font-size: .8125rem; color: var(--color-text-secondary); }
+.alert-original summary { padding: 10px 0; cursor: pointer; }
 .alert-card { background: var(--color-bg-primary); box-shadow: none; }
 .alert-card .alert-header { color: var(--color-text-primary); }
