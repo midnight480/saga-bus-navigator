@@ -14,7 +14,8 @@ class FavoritesView {
     });
   }
 
-  async show() {
+  async show(params) {
+    if (params.has('restore')) window.favoritesBackupView.offerRestore(params.get('restore'));
     this.render();
     this.weekdayType = await window.timeUtils.getWeekdayType(new Date());
     this.render();

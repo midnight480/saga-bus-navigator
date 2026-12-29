@@ -19,6 +19,7 @@
   - 事前処理済みJSONファイル（画面側、高速）
   - JSZip（ブラウザ上でのZIP解凍、フォールバック）
   - Cloudflare KV（REST API・MCP）
+  - Cloudflare D1（お気に入りのバックアップ。テーブル定義は`migrations/`。変更は`npx wrangler d1 migrations apply saga-bus-navigator-favorites --remote`で反映）
 - **データ管理**: Cloudflare KVによるバージョン管理とロールバック機能
 - **時刻取得**: NTP over HTTP（ntp.nict.jp）
 - **ホスティング**: Cloudflare Pages
