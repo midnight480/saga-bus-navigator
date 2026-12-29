@@ -92,6 +92,7 @@ class FavoritesView {
           routeStar(route.route_id, route.route_long_name)),
         running !== null && h('p.empty-note', {}, running > 0 ? t('live.count', { count: running }) : t('live.none')),
         h('div.route-detail-actions', {},
+          h('button.secondary-button', { onclick: () => window.appShell.navigate('stops', { route: route.route_id }) }, t('stops.title')),
           h('button.secondary-button', { onclick: () => window.appShell.navigate('live', { route: route.route_id }) }, t('nav.live')),
           h('button.secondary-button', { onclick: () => window.appShell.navigate('routes', { route: route.route_id }) }, t('nav.routes'))));
     }));

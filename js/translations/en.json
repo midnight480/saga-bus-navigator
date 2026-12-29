@@ -241,7 +241,7 @@
     "ack_openstreetmap_desc": "A project that provides open source map data. This application uses OpenStreetMap map tiles.",
     "usage_menus": "Menus",
     "usage_menu_routes_desc": "Shows every route in its own color. Filter by operator, route name, stop name or favorites.",
-    "usage_menu_live_desc": "Shows running buses and service alerts. Use \"Track\" in the search results to follow your bus stop by stop.",
+    "usage_menu_live_desc": "Shows running buses and service alerts. Use \"Track\" in the search results to follow your bus stop by stop. The stop list shows a route's stops in order and how far each bus has come.",
     "usage_menu_favorites_desc": "Shows the next buses for trips and the routes you saved with ☆. Favorites are stored in this browser."
   },
   "timetable": {
@@ -429,6 +429,23 @@
     "track": "Track",
     "stop_tracking": "Stop tracking",
     "approaching": "Arriving soon"
+  },
+  "stops": {
+    "title": "Stop list",
+    "bound": "Destination",
+    "choose_route": "Choose a route to see its stops in order.",
+    "not_today": "Not running today",
+    "finished": "No more buses today",
+    "show_map": "Show on map",
+    "starts_at": "(from {{name}})",
+    "count": "{{count}} stops",
+    "heading": "Heading to {{name}}",
+    "stopped": "At {{name}}",
+    "jump": "Jump to a running bus",
+    "position_unknown": "Running (locating)",
+    "choose_to": "From {{name}}. Now choose where to get off",
+    "choose_from": "To {{name}}. Now choose where to get on",
+    "clear": "Clear"
   },
   "favorites": {
     "only": "★ Favorites",

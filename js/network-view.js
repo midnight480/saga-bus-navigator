@@ -208,6 +208,7 @@ class NetworkView {
         h('button.icon-button', { 'aria-label': t('network.close_detail'), onclick: () => this.select(null) }, '×')),
       h('p.route-detail-meta', {}, route.operator),
       h('div.route-detail-actions', {},
+        h('button.secondary-button', { onclick: () => window.appShell.navigate('stops', { route: route.id }) }, t('stops.title')),
         h('button.secondary-button', { onclick: () => window.appShell.navigate('live', { route: route.id }) }, t('network.show_live')),
         h('label.color-picker', {}, t('network.change_color'),
           h('input', {

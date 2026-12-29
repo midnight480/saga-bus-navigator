@@ -22,6 +22,8 @@ class LiveView {
     this.routeSelect = document.getElementById('live-route');
     this.favoritesToggle = document.getElementById('live-favorites');
     this.banner = document.getElementById('alert-banner');
+    this.stopsButton = document.getElementById('live-stops');
+    this.stopsButton.addEventListener('click', () => window.appShell.navigate('stops', { route: this.filter.routeId }));
 
     this.routeSelect.addEventListener('change', () =>
       window.appShell.navigate('live', this.routeSelect.value ? { route: this.routeSelect.value } : {}));
@@ -295,6 +297,7 @@ class LiveView {
     this.renderTrip();
     if (window.searchView) window.searchView.refreshStatuses();
     if (this.routeLine) this.routeLine.setStyle({ color: this.colors.get(this.filter.routeId) });
+    if (window.stopListView) window.stopListView.refresh();
     if (window.favoritesView && window.appShell.current === 'favorites') window.favoritesView.render();
   }
 
@@ -311,6 +314,7 @@ class LiveView {
     );
     this.routeSelect.value = this.filter.routeId;
     this.favoritesToggle.setAttribute('aria-pressed', String(this.filter.favoritesOnly));
+    this.stopsButton.hidden = !this.filter.routeId;
   }
 
   renderMarkers() {
