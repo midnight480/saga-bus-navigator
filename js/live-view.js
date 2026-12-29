@@ -37,6 +37,8 @@ class LiveView {
     ['favoritesChanged', 'routeColorsChanged', 'languageChanged'].forEach(name => {
       window.addEventListener(name, () => this.render());
     });
+    // 翻訳データより先に運行情報が届くことがあるため、翻訳の準備ができたら描き直す
+    window.addEventListener('languageChanged', () => this.renderAlertBanner());
     // 位置情報が更新されなくても、時刻表からの推定を進める
     setInterval(() => {
       if (this.tracking && window.appShell.current === 'live') this.renderTrip();
@@ -387,7 +389,9 @@ class LiveView {
   renderAlertBanner() {
     const count = document.querySelectorAll('#realtime-alerts-host .alert-card').length;
     this.banner.hidden = count === 0;
-    this.banner.textContent = ViewUtils.t('live.alerts', { count });
+    const text = ViewUtils.t('live.alerts', { count });
+    // 翻訳データがまだない（または読み込めなかった）ときは、キー名を見せずに日本語で表示する
+    this.banner.textContent = text === 'live.alerts' ? `運行情報が${count}件あります` : text;
   }
 }
 
