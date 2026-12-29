@@ -16,7 +16,7 @@ describe('運行情報バナー', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     document.body.innerHTML = `
-      <a id="alert-banner" hidden></a><select id="live-route"></select><button id="live-favorites"></button>
+      <a id="alert-banner" hidden></a><select id="live-route"></select><button id="live-favorites"></button><button id="live-stops"></button>
       <div id="realtime-alerts-host"><div class="alert-card"></div><div class="alert-card"></div></div>`;
     dictionary = null;
     window.uiController = {

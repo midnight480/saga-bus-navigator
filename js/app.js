@@ -2736,6 +2736,9 @@ async function initializeApp() {
         // バス位置画面に車両データを渡す
         window.liveView.attach(window.realtimeDataLoader, window.realtimeVehicleController);
         
+        // 運行状態の文言は受信時に作るため、翻訳データを待ってから受信を始める
+        await window.uiController?.translationManager?.ready;
+        
         // 初期化とポーリング開始
         await window.realtimeVehicleController.initialize();
         

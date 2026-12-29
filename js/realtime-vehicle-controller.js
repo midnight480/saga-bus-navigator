@@ -427,34 +427,27 @@ class RealtimeVehicleController {
    */
   calculateDelay(vehicleData, trip) {
     const tripId = vehicleData.tripId;
+    const update = this.latestStopUpdate(tripId);
     
     // route.pbからdelay値を取得（秒単位）
-    if (this.tripUpdates && this.tripUpdates.length > 0) {
-      const tripUpdate = this.tripUpdates.find(tu => tu.tripId === tripId);
+    if (update) {
+      // delayがなく到着時刻だけが配信される場合は、時刻表との差を遅れとする
+      if (!update.arrivalDelay && update.arrivalTime) {
+        const row = this.getStopTimesForTrip(tripId)
+          .find(st => parseInt(st.stop_sequence) === update.stopSequence);
+        if (row) {
+          const [hour, minute] = row.arrival_time.split(':').map(Number);
+          const arrival = new Date(update.arrivalTime * 1000);
+          const difference = arrival.getHours() * 60 + arrival.getMinutes() - (hour * 60 + minute);
+          // 24時台以降の時刻や日付をまたぐ場合も、近い方の差にそろえる
+          const delay = difference - Math.round(difference / 1440) * 1440;
+          return this.isPlausible(vehicleData, update, delay) ? delay : null;
+        }
+      }
       
-      if (tripUpdate && tripUpdate.stopTimeUpdates && tripUpdate.stopTimeUpdates.length > 0) {
-        // 最新のstop_time_updateからdelay値を取得（停車順に並んでいるとは限らない）
-        const latestUpdate = tripUpdate.stopTimeUpdates.reduce((latest, update) =>
-          (update.stopSequence >= latest.stopSequence ? update : latest));
-        
-        // delayがなく到着時刻だけが配信される場合は、時刻表との差を遅れとする
-        if (!latestUpdate.arrivalDelay && latestUpdate.arrivalTime) {
-          const row = this.getStopTimesForTrip(tripId)
-            .find(st => parseInt(st.stop_sequence) === latestUpdate.stopSequence);
-          if (row) {
-            const [hour, minute] = row.arrival_time.split(':').map(Number);
-            const arrival = new Date(latestUpdate.arrivalTime * 1000);
-            const difference = arrival.getHours() * 60 + arrival.getMinutes() - (hour * 60 + minute);
-            // 24時台以降の時刻や日付をまたぐ場合も、近い方の差にそろえる
-            return difference - Math.round(difference / 1440) * 1440;
-          }
-        }
-        
-        if (latestUpdate.arrivalDelay !== undefined && latestUpdate.arrivalDelay !== null) {
-          // delay値を分単位に変換
-          const delayMinutes = Math.round(latestUpdate.arrivalDelay / 60);
-          return delayMinutes;
-        }
+      if (update.arrivalDelay !== undefined && update.arrivalDelay !== null) {
+        // delay値を分単位に変換
+        return Math.round(update.arrivalDelay / 60);
       }
     }
     
@@ -475,8 +468,9 @@ class RealtimeVehicleController {
         
         // 遅延時間を計算（分単位）
         const delayMinutes = currentMinutes - scheduledMinutes;
+        const assumed = { stopSequence: vehicleData.currentStopSequence, arrivalTime: now.getTime() / 1000 };
         
-        return delayMinutes;
+        return this.isPlausible(vehicleData, assumed, delayMinutes) ? delayMinutes : null;
       }
     }
     
@@ -502,16 +496,82 @@ class RealtimeVehicleController {
   }
   
   /**
-   * 到着が記録された停留所のうち、最も先の停車順
+   * 最後に到着した停留所の記録。
+   * まだ着いていない先の停留所の記録が混ざることがあるため、停車順ではなく到着時刻で選ぶ
+   * @param {string} tripId - 便ID
+   * @returns {Object|null} stop_time_update。記録がない場合はnull
+   */
+  latestStopUpdate(tripId) {
+    const tripUpdate = (this.tripUpdates || []).find(tu => tu.tripId === tripId);
+    const updates = (tripUpdate && tripUpdate.stopTimeUpdates) || [];
+    const now = Date.now() / 1000;
+    const arrived = updates.filter(({ arrivalTime }) => arrivalTime && arrivalTime <= now);
+    if (arrived.length > 0) {
+      return arrived.reduce((latest, update) => (update.arrivalTime >= latest.arrivalTime ? update : latest));
+    }
+    return updates.reduce((latest, update) =>
+      (!latest || update.stopSequence >= latest.stopSequence ? update : latest), null);
+  }
+  
+  /**
+   * 到着の記録から求めた遅れが、バスの現在地と合っているか
+   * @param {Object} vehicleData - 車両位置情報
+   * @param {Object} update - 到着の記録 { stopSequence, arrivalTime }
+   * @param {number} delay - 記録から求めた遅れ（分）
+   * @returns {boolean} 記録を信用できる場合true
+   */
+  isPlausible({ tripId, latitude, longitude, timestamp }, update, delay) {
+    // 予定より大幅に早く走ることはない
+    if (delay < -15) return false;
+    if (!latitude || !longitude) return true;
+    
+    if (this._stopByIdSource !== this.stops) {
+      this._stopById = new Map((this.stops || []).map(stop => [stop.stop_id, stop]));
+      this._stopByIdSource = this.stops;
+    }
+    const distance = (a, b) => Math.hypot((a[0] - b[0]) * 111,
+      (a[1] - b[1]) * 111 * Math.cos(latitude * Math.PI / 180)); // km
+    const minutesOf = time => {
+      const [hour, minute] = time.split(':').map(Number);
+      return hour * 60 + minute;
+    };
+    const rows = this.getStopTimesForTrip(tripId);
+    const recorded = rows.find(row => parseInt(row.stop_sequence) === update.stopSequence);
+    if (!recorded) return true;
+    
+    // 停留所の間ごとに、そこを走っている場合の寄り道の長さと、時刻表での通過時刻を求める
+    const segments = [];
+    for (let i = 0; i + 1 < rows.length; i++) {
+      const stops = [rows[i], rows[i + 1]].map(row => this._stopById.get(row.stop_id));
+      if (!stops[0] || !stops[1]) continue;
+      const [from, to] = stops.map(stop => [Number(stop.stop_lat), Number(stop.stop_lon)]);
+      const before = distance(from, [latitude, longitude]);
+      const after = distance([latitude, longitude], to);
+      const start = minutesOf(rows[i].departure_time);
+      const end = minutesOf(rows[i + 1].arrival_time);
+      segments.push({
+        detour: before + after - distance(from, to),
+        time: start + (end - start) * (before / (before + after || 1))
+      });
+    }
+    if (segments.length === 0) return true;
+    
+    // 記録された停留所から現在地まで、時刻表よりはるかに速く（1.5倍＋10分を超えて）走ったことになる記録は信用しない。
+    // 往復や循環で同じ道を2回通る便は、合う方の区間があればよい
+    const elapsed = Math.max(0, ((timestamp || Date.now() / 1000) - update.arrivalTime) / 60);
+    const nearest = Math.min(...segments.map(({ detour }) => detour));
+    return segments.some(({ detour, time }) => detour <= nearest + 0.5
+      && Math.abs(time - minutesOf(recorded.arrival_time)) <= elapsed * 1.5 + 10);
+  }
+  
+  /**
+   * 最後に到着した停留所の停車順
    * @param {string} tripId - 便ID
    * @returns {number} 停車順。記録がない場合は0
    */
   lastArrivedSequence(tripId) {
-    const update = (this.tripUpdates || []).find(tu => tu.tripId === tripId);
-    const now = Date.now() / 1000;
-    return Math.max(0, ...(update ? update.stopTimeUpdates : [])
-      .filter(({ arrivalTime }) => arrivalTime && arrivalTime <= now)
-      .map(({ stopSequence }) => stopSequence || 0));
+    const update = this.latestStopUpdate(tripId);
+    return update && update.arrivalTime && update.arrivalTime <= Date.now() / 1000 ? update.stopSequence || 0 : 0;
   }
   
   /**

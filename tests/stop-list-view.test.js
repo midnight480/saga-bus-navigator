@@ -40,6 +40,12 @@ describe('StopListView.nextArrivals', () => {
     expect(StopListView.nextArrivals(trips, 3, 495, running)[1]).toEqual({ scheduled: 490, wait: 0 });
   });
 
+  it('遅れがわからないまま予定時刻を過ぎたら、待ち時間を出さない', () => {
+    const running = new Map([['a', { passed: 0, delay: null }]]);
+    expect(StopListView.nextArrivals(trips, 3, 495, running).slice(1))
+      .toEqual([{ scheduled: 490, wait: null }, { scheduled: 500, wait: 5 }]);
+  });
+
   it('今日の便が残っていなければnullにする', () => {
     expect(StopListView.nextArrivals(trips, 3, 600, new Map())).toEqual([null, null, null]);
   });

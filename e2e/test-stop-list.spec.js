@@ -5,6 +5,20 @@ const { test, expect } = require('@playwright/test');
 
 test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Tokyo', locale: 'ja-JP' });
 
+test('翻訳データが遅れて届いても、バスの位置の受信は翻訳を待って始める', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/js/translations/*.json', async route => { await held; await route.continue(); });
+  let requested = false;
+  await page.route('**/api/vehicle*', route => { requested = true; return route.abort(); });
+  await page.goto('http://localhost:8788/#/live');
+  await page.waitForFunction(() => window.realtimeVehicleController, null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+  expect(requested).toBe(false);
+  release();
+  await expect.poll(() => requested).toBe(true);
+});
+
 test('バスの位置を見ながら停留所を選んで検索できる', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-01-13T10:20:00+09:00')); // 水曜日
   await page.goto('http://localhost:8788/#/favorites');
