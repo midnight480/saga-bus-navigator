@@ -151,7 +151,9 @@ class LiveView {
     if (!position.currentStopSequence) return this.nearestSegment(position, rows);
     const index = rows.findIndex(st => parseInt(st.stop_sequence) === position.currentStopSequence);
     if (index < 0) return null;
-    return this.isStopped(vehicle) ? index : index - 1;
+    // 到着済みの停留所の停車順を送り続ける車両があるため、到着の記録も使う
+    const arrived = this.controller.lastArrivedSequence(trip.trip_id);
+    return this.isStopped(vehicle) || arrived >= position.currentStopSequence ? index : index - 1;
   }
 
   /** 停車順が配信されない車両は、緯度・経度に一番近い停留所間を走っているとみなす。1km以上離れていればnull */

@@ -370,6 +370,19 @@ describe('RealtimeVehicleController', () => {
       expect(delay).toBe(3);
     });
 
+    it('到着時刻だけが配信される場合は、時刻表との差を遅れとする', () => {
+      const trip = dataLoaderMock.trips[0];
+      const first = controller.getStopTimesForTrip('trip_123')[0]; // 8:00着
+      const at = time => new Date(`2025-11-16T${time}`).getTime() / 1000;
+      controller.tripUpdates = [{
+        tripId: 'trip_123',
+        stopTimeUpdates: [{ stopSequence: parseInt(first.stop_sequence), arrivalDelay: 0, arrivalTime: at('08:07:30') }]
+      }];
+      expect(controller.calculateDelay({ tripId: 'trip_123' }, trip)).toBe(7);
+      expect(controller.lastArrivedSequence('trip_123')).toBe(parseInt(first.stop_sequence));
+      expect(controller.lastArrivedSequence('other')).toBe(0);
+    });
+
     it('route.pbが利用できない場合はcurrent_stop_sequenceから推定する', () => {
       // 現在時刻を8:05に設定（予定到着時刻8:00より5分遅れ）
       vi.useFakeTimers();

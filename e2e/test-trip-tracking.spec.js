@@ -17,12 +17,22 @@ const feed = entity => Buffer.from(FeedMessage.encode(FeedMessage.fromObject({
 })).finish());
 
 /** 指定した時刻に、指定した車両が配信されている状態で追跡画面を開く */
-async function track(page, time, vehicle) {
+async function track(page, time, vehicle, arrivals = []) {
   await page.clock.setFixedTime(new Date(`2026-12-08T${time}:00+09:00`));
   await page.route('**/api/*', route => route.fulfill({
     contentType: 'application/x-protobuf',
-    body: feed(vehicle && route.request().url().endsWith('/vehicle')
-      ? [{ id: 'v1', vehicle: { trip: { tripId: TRIP }, ...vehicle } }] : [])
+    body: feed([
+      vehicle && route.request().url().endsWith('/vehicle') && { id: 'v1', vehicle: { trip: { tripId: TRIP }, ...vehicle } },
+      arrivals.length > 0 && route.request().url().endsWith('/route') && {
+        id: 't1',
+        tripUpdate: {
+          trip: { tripId: TRIP },
+          stopTimeUpdate: arrivals.map(([stopSequence, at]) => ({
+            stopSequence, arrival: { time: new Date(`2026-12-08T${at}+09:00`).getTime() / 1000 }
+          }))
+        }
+      }
+    ].filter(Boolean))
   }));
   const query = new URLSearchParams({ trip: TRIP, from: 'ゆめタウン佐賀', to: '佐賀駅バスセンター 1番のりば' });
   await page.goto(`http://localhost:8788/#/live?${query}`);
@@ -60,6 +70,13 @@ test('終点の予定時刻を過ぎても、遅れて走行中のバスは追�
   await track(page, '16:00', { position: { latitude: 33.255, longitude: 130.29 }, currentStopSequence: 7, currentStatus: 'IN_TRANSIT_TO' });
   await expect(page.locator('#live-trip .result-status')).toContainText('遅れ');
   await expect(page.locator('.trip-stops .is-passed')).toHaveCount(6);
+});
+
+test('到着の記録から、通過済みの停留所と遅れを判断する', async ({ page }) => {
+  await track(page, '15:47', { position: { latitude: 33.255, longitude: 130.29 }, currentStopSequence: 4, currentStatus: 'IN_TRANSIT_TO' },
+    [[1, '15:41:19'], [4, '15:46:38'], [3, '15:43:29']]);
+  await expect(page.locator('.trip-stops .is-passed')).toHaveCount(4);
+  await expect(page.locator('#live-trip .result-status')).toContainText('5分遅れ');
 });
 
 test('位置情報がない間は時刻表から推定し、推定であることを示す', async ({ page }) => {
