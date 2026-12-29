@@ -8,6 +8,12 @@ compatibility_flags = ["nodejs_compat"]
 binding = "GTFS_DATA"
 id = "3ae3f515d413458d913a9be942fdf056"
 
+# お気に入りのバックアップ
+[[d1_databases]]
+binding = "FAVORITES_DB"
+database_name = "saga-bus-navigator-favorites"
+database_id = "b008a571-fc58-4d57-bb29-30ca1ba993f1"
+
 # MCP Apps rate limiting (Optional - uncomment and set ID when needed)
 # [[kv_namespaces]]
 # binding = "RATE_LIMIT_KV"

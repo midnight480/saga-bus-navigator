@@ -134,6 +134,7 @@ functions/
 │   ├── health.ts     # /api/health
 │   ├── mcp.ts        # /api/mcp（MCP Apps）
 │   ├── translate.ts  # /api/translate
+│   ├── favorites.ts  # /api/favorites（お気に入りのバックアップ）
 │   ├── stops/        # /api/stops/search, /api/stops/first-last
 │   └── routes/       # /api/routes/search, /api/routes/first-last
 ├── lib/              # API・MCP 共通の処理

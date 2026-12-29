@@ -26,6 +26,7 @@ class AppShell {
     window.liveView = new LiveView(context);
     window.stopListView = new StopListView(context);
     window.favoritesView = new FavoritesView(context);
+    window.favoritesBackupView = new FavoritesBackupView(new FavoritesBackup(window.favorites));
     this.controllers = {
       search: window.searchView,
       routes: window.networkView,

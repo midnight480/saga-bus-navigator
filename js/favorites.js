@@ -1,6 +1,6 @@
 /**
  * FavoritesStore - お気に入り（よく乗る路線・よく使う区間）の保存
- * この端末のlocalStorageにのみ保存し、変更時に'favoritesChanged'イベントを発火する。
+ * この端末のlocalStorageに保存し（サーバーへの保存はFavoritesBackup）、変更時に'favoritesChanged'イベントを発火する。
  */
 class FavoritesStore {
   constructor(storage = null) {
@@ -60,6 +60,12 @@ class FavoritesStore {
 
   getTrips() {
     return this.data.trips.slice();
+  }
+
+  /** まとめて置き換える（バックアップからの復元用） */
+  replace({ routes, trips }) {
+    this.data = { routes: routes.slice(), trips: trips.slice() };
+    this.save();
   }
 
   hasRoute(routeId) {

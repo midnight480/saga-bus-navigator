@@ -398,6 +398,7 @@
 
     <!-- お気に入り -->
     <main class="view favorites-view" data-view="favorites" hidden>
+      <section id="favorite-restore" class="favorite-card backup-panel" hidden></section>
       <section>
         <h2 class="section-title" data-i18n="favorites.trips">よく使う区間</h2>
         <div id="favorite-trips" class="card-list"></div>
@@ -405,6 +406,10 @@
       <section>
         <h2 class="section-title" data-i18n="favorites.routes">よく乗る路線</h2>
         <div id="favorite-routes" class="card-list"></div>
+      </section>
+      <section class="backup-section">
+        <h2 class="section-title" data-i18n="backup.title">バックアップ</h2>
+        <div id="favorite-backup" class="backup-panel"></div>
       </section>
     </main>
 
@@ -492,7 +497,7 @@
 
             <div class="usage-item">
               <h4 class="usage-subheading" data-i18n="nav.favorites">お気に入り</h4>
-              <p class="usage-text" data-i18n="modal.usage_menu_favorites_desc">☆で登録した区間の次のバスと、よく乗る路線を表示します。登録内容はこのブラウザに保存されます。</p>
+              <p class="usage-text" data-i18n="modal.usage_menu_favorites_desc">☆で登録した区間の次のバスと、よく乗る路線を表示します。登録内容はこのブラウザに保存されます。「バックアップする」を押すとサーバーにも保存し、復元用リンクで元に戻せます。</p>
             </div>
           </section>
 
@@ -617,7 +622,7 @@
           
           <section class="terms-section">
             <h3 class="terms-heading" data-i18n="modal.terms_privacy">個人情報の取り扱い</h3>
-            <p class="terms-text" data-i18n="modal.terms_privacy_desc">本サービスは、個人を特定する情報を取得・保存しません。お問い合わせフォームから送信された情報は、お問い合わせ対応のためにのみ使用され、第三者に提供されることはありません。</p>
+            <p class="terms-text" data-i18n="modal.terms_privacy_desc">本サービスは、個人を特定する情報を取得・保存しません。お問い合わせフォームから送信された情報は、お問い合わせ対応のためにのみ使用され、第三者に提供されることはありません。お気に入りのバックアップを使う場合に限り、登録した区間と路線をサーバーに保存します。保存した内容はお気に入り画面からいつでも削除でき、約1年間使われないと自動で削除されます。</p>
           </section>
           
           <section class="terms-section">
@@ -1481,6 +1486,8 @@ fetch('https://bus.saga-city.link/api/stops/first-last?stop=佐賀駅バスセ�
   <script src="/js/route-network.js"></script>
   <script src="/js/route-colors.js"></script>
   <script src="/js/favorites.js"></script>
+  <script src="/js/favorites-backup.js"></script>
+  <script src="/js/favorites-backup-view.js"></script>
   <script src="/js/view-utils.js"></script>
   <script src="/js/stop-picker.js"></script>
   <script src="/js/search-view.js"></script>
