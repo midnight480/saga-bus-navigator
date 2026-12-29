@@ -75,6 +75,11 @@ class TranslationManager {
       LocaleStorageClass.setLanguage(locale);
     }
     
+    // イベントを受けた画面がすぐ描き直すので、先に停留所名と路線名の言語も切り替える
+    [this.busStopTranslator, this.routeNameTranslator].forEach(translator => {
+      if (translator && translator.setCurrentLanguage) translator.setCurrentLanguage(locale);
+    });
+
     // 言語変更イベントを発火
     this.notifyLanguageChange(locale);
   }
@@ -392,6 +397,26 @@ class TranslationManager {
 
     // その他の言語の場合は元の名前を返す（将来の拡張用）
     return japaneseRouteName;
+  }
+
+  /**
+   * 行き先（trip_headsign）を翻訳
+   * @param {string} headsign - 日本語の行き先
+   * @returns {string} 英語表示のときは英語の行き先
+   */
+  translateHeadsign(headsign) {
+    return this.currentLocale === 'en' && window.HeadsignTranslator
+      ? window.HeadsignTranslator.translate(headsign) : headsign;
+  }
+
+  /**
+   * 事業者名を翻訳
+   * @param {string} name - 日本語の事業者名
+   * @returns {string} 英語表示のときは英語の事業者名
+   */
+  translateOperator(name) {
+    return this.currentLocale === 'en' && window.HeadsignTranslator
+      ? window.HeadsignTranslator.operator(name) : name;
   }
 }
 

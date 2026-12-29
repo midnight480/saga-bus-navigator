@@ -975,7 +975,9 @@ class TimetableUI {
       
       const destCell = document.createElement('td');
       destCell.className = 'timetable-destination';
-      destCell.textContent = entry.tripHeadsign || '－';
+      const destination = this.translationManager && this.translationManager.translateHeadsign
+        ? this.translationManager.translateHeadsign(entry.tripHeadsign) : entry.tripHeadsign;
+      destCell.textContent = destination || '－';
 
       row.appendChild(timeCell);
       row.appendChild(directionCell);

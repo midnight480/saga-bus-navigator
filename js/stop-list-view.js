@@ -217,7 +217,7 @@ class StopListView {
   patternLabel(pattern, patterns) {
     const { t } = ViewUtils;
     const first = item => this.nameOf(item.stopIds[0]);
-    const name = item => item.headsign || t('results.bound_for', { name: this.nameOf(item.stopIds[item.stopIds.length - 1]) });
+    const name = item => ViewUtils.headsign(item.headsign) || t('results.bound_for', { name: this.nameOf(item.stopIds[item.stopIds.length - 1]) });
     const same = patterns.filter(item => name(item) === name(pattern));
     if (same.length === 1) return name(pattern);
     const from = t('stops.starts_at', { name: first(pattern) });
