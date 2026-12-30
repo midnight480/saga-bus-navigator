@@ -30,15 +30,11 @@ class PwaGuide {
     }
   }
 
-  /** 必要なら表示する。Safariの警告が出ているときは、閉じるのを待つ */
+  /** 必要なら表示する */
   static start() {
     const platform = PwaGuide.platform();
     if (!platform || PwaGuide.isInstalled() || PwaGuide.isDismissed()) return;
-    if (document.querySelector('.safari-warning-overlay')) {
-      window.addEventListener('safariWarningClosed', () => PwaGuide.show(platform), { once: true });
-    } else {
-      PwaGuide.show(platform);
-    }
+    PwaGuide.show(platform);
   }
 
   static show(platform) {

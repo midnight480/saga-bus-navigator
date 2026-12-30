@@ -80,12 +80,4 @@ describe('PwaGuide', () => {
     open(ANDROID);
     expect(guide()).not.toBeNull();
   });
-
-  it('Safariの警告が出ている間は待ち、閉じたら出す', () => {
-    document.body.innerHTML = '<div class="safari-warning-overlay"></div>';
-    open(IPHONE);
-    expect(guide()).toBeNull();
-    window.dispatchEvent(new Event('safariWarningClosed'));
-    expect(guide()).not.toBeNull();
-  });
 });

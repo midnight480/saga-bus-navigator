@@ -27,7 +27,6 @@ Android の Chrome は、バージョン108から Service Worker がなくても
 
 - **文面**: `js/translations/ja.json` と `en.json` の `pwa_guide`（案内）、`modal` の `install_` で始まる項目（ヘルプの手順）
 - **表示する条件**: iPhone か Android のブラウザで開いていて、「このメッセージは以降表示しない」を選んでいないとき。ホーム画面から起動したときは出さない。
-- **iPhone の Safari**: 地図の表示についての警告を閉じた後に出す。
 - **もう一度表示する**: ブラウザの localStorage から `hidePwaGuide` を消す。
 
 ## 確認する

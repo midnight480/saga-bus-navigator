@@ -77,7 +77,7 @@
 | 初期ローディング画面 | [要件](../.kiro/specs/initial-loading-screen/requirements.md) | [設計](../.kiro/specs/initial-loading-screen/design.md) | [タスク](../.kiro/specs/initial-loading-screen/tasks.md) |
 | 多言語対応 | [要件](../.kiro/specs/multilingual-support/requirements.md) | [設計](../.kiro/specs/multilingual-support/design.md) | [タスク](../.kiro/specs/multilingual-support/tasks.md) |
 | フッターページ | [要件](../.kiro/specs/footer-pages/requirements.md) | [設計](../.kiro/specs/footer-pages/design.md) | [タスク](../.kiro/specs/footer-pages/tasks.md) |
-| Safari警告ダイアログ | [要件](../.kiro/specs/safari-warning-dialog/requirements.md) | [設計](../.kiro/specs/safari-warning-dialog/design.md) | [タスク](../.kiro/specs/safari-warning-dialog/tasks.md) |
+| Safari警告ダイアログ（廃止） | [要件](../.kiro/specs/safari-warning-dialog/requirements.md) | [設計](../.kiro/specs/safari-warning-dialog/design.md) | [タスク](../.kiro/specs/safari-warning-dialog/tasks.md) |
 | 公開API | [要件](../.kiro/specs/public-api-endpoints/requirements.md) | [設計](../.kiro/specs/public-api-endpoints/design.md) | [タスク](../.kiro/specs/public-api-endpoints/tasks.md) |
 | MCPサーバー | [要件](../.kiro/specs/mcp-server/requirements.md) | [設計](../.kiro/specs/mcp-server/design.md) | [タスク](../.kiro/specs/mcp-server/tasks.md) |
 | MCP Apps | [要件](../.kiro/specs/mcp-apps/requirements.md) | [設計](../.kiro/specs/mcp-apps/design.md) | [タスク](../.kiro/specs/mcp-apps/tasks.md) |
