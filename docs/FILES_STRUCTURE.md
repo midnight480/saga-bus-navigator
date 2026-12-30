@@ -1,5 +1,7 @@
 # 佐賀市内バスナビゲーター ファイル構成
 
+> 開発初期（CSVデータを使っていた頃）の記録です。今は佐賀県のオープンデータ（GTFS）を使っており、内容が異なります。今の構成は[開発ガイド](DEVELOPMENT.md)を参照してください。
+
 ## 📁 ディレクトリ構成
 
 ```
@@ -67,7 +69,7 @@ saga-bus-navigator/
 ## 📊 データファイル
 
 ### data/master/ - マスタデータ
-- `bus_stop.csv` (5.1KB) - バス停マスタ（110件、緯度経度付き）
+- `bus_stop.csv` (5.1KB) - バス停マスタ（緯度経度付き）
 - `bus_route_saga-city.csv` (4.4KB) - 佐賀市営バス路線情報
 - `bus_route_yutoku.csv` (2.4KB) - 祐徳バス路線情報
 - `bus_route_nishitetsu.csv` (508B) - 西鉄バス路線情報
@@ -75,22 +77,22 @@ saga-bus-navigator/
 ### data/timetable/ - 時刻表データ
 
 **メイン**
-- `timetable_all_complete.csv` (84KB) - **統合時刻表（全1,064件）**
+- `timetable_all_complete.csv` (84KB) - **統合時刻表**
   - 佐賀市営バス、祐徳バス、西鉄バスすべて含む
   - ナビゲーションシステムのメインデータ
 
 **詳細**
-- `timetable_complete_with_stops.csv` (43KB) - 佐賀市営バス詳細（714件）
-- `timetable_yutoku_complete.csv` (18KB) - 祐徳バス詳細（246件）
-- `timetable_nishitetsu_complete.csv` (8.7KB) - 西鉄バス詳細（104件）
+- `timetable_complete_with_stops.csv` (43KB) - 佐賀市営バス詳細
+- `timetable_yutoku_complete.csv` (18KB) - 祐徳バス詳細
+- `timetable_nishitetsu_complete.csv` (8.7KB) - 西鉄バス詳細
 
 ### data/transfer/ - 乗り換えデータ
-- `transfer_info.csv` (436B) - 乗り換え情報（4箇所）
-- `walking_transfer.csv` (140B) - 徒歩乗り換え（2箇所）
+- `transfer_info.csv` (436B) - 乗り換え情報
+- `walking_transfer.csv` (140B) - 徒歩乗り換え
 
 ### data/fare/ - 運賃データ
 - `fare_info.csv` (563B) - 運賃表（距離帯別）
-- `fare_major_routes.csv` (569B) - 主要区間運賃（10件）
+- `fare_major_routes.csv` (569B) - 主要区間運賃
 
 ## 📄 ドキュメント
 
@@ -136,16 +138,6 @@ saga-bus-navigator/
 - `test-bus-stop-search.spec.js` - バス停検索のテスト
 - `test-data-loader.spec.js` - データローダーのテスト
 - `test-time-selection.spec.js` - 時刻選択のテスト
-
-## 📊 データ統計
-
-- **運行会社**: 3社
-- **路線数**: 16路線
-- **バス停数**: 110件（マスタ）/ 34件（時刻表あり）
-- **便数**: 296便
-- **時刻データ**: 1,064件
-- **乗り換え箇所**: 4箇所
-- **総データサイズ**: 約180KB（全CSVファイル）
 
 ## 📂 元データについて
 

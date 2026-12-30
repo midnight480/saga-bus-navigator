@@ -36,7 +36,7 @@ KV_NAMESPACE_ID=your-kv-namespace-id
 最新のGTFSデータを`./data/saga-current.zip`に配置します：
 
 ```bash
-# 佐賀市オープンデータポータルから最新のGTFSデータをダウンロード
+# 佐賀県のオープンデータ（http://opendata.sagabus.info/）から最新のGTFSデータをダウンロード
 # ダウンロードしたファイルを./dataディレクトリに配置
 cp ~/Downloads/saga-YYYYMMDD.zip ./data/saga-current.zip
 ```
