@@ -1,7 +1,7 @@
 {
   "name": "佐賀バスナビ",
   "short_name": "佐賀バス",
-  "description": "佐賀市内バス時刻表検索",
+  "description": "佐賀県のオープンデータを使った路線バスの時刻表検索",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f1f4f2",

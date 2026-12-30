@@ -526,7 +526,7 @@ curl -X POST https://bus.saga-city.link/api/mcp \
 
 - [MCP仕様](https://spec.modelcontextprotocol.io/)
 - [佐賀バスナビゲーター](https://bus.saga-city.link/)
-- [佐賀市オープンデータ](https://www.city.saga.lg.jp/main/3697.html)
+- [佐賀県のオープンデータ](http://opendata.sagabus.info/)
 
 ---
 
@@ -1052,4 +1052,4 @@ You can send multiple requests in a single HTTP request.
 
 - [MCP Specification](https://spec.modelcontextprotocol.io/)
 - [Saga Bus Navigator](https://bus.saga-city.link/)
-- [Saga City Open Data](https://www.city.saga.lg.jp/main/3697.html)
+- [Saga Prefecture Bus Open Data](http://opendata.sagabus.info/)

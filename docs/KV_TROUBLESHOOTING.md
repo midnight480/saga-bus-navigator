@@ -86,7 +86,7 @@ unzip -t ./data/saga-current.zip
 ```bash
 # 破損している場合は再ダウンロード
 rm ./data/saga-current.zip
-# 佐賀市オープンデータポータルから再ダウンロード
+# 佐賀県のオープンデータ（http://opendata.sagabus.info/）から再ダウンロード
 ```
 
 **ステップ3: GTFSファイルの内容確認**

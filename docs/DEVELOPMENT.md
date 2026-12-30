@@ -56,9 +56,9 @@ npm run dev
 
 ### GTFSデータの取得
 
-佐賀市のGTFSデータは以下から取得できます：
+GTFSデータは以下から取得できます：
 
-- [佐賀市オープンデータポータル](https://www.city.saga.lg.jp/main/1316.html)
+- [佐賀県のオープンデータ](http://opendata.sagabus.info/)
 - データ形式: GTFS標準形式（ZIP圧縮）
 - 更新頻度: ダイヤ改正時
 
