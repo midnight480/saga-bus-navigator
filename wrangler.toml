@@ -18,6 +18,11 @@ binding = "FAVORITES_DB"
 database_name = "saga-bus-navigator-favorites"
 database_id = "b008a571-fc58-4d57-bb29-30ca1ba993f1"
 
+# プッシュ通知の予約と送信（push-worker/ を先に配置しておく）
+[[services]]
+binding = "PUSH"
+service = "saga-bus-navigator-push"
+
 # MCP Apps rate limiting (Optional - uncomment and set ID when needed)
 # [[kv_namespaces]]
 # binding = "RATE_LIMIT_KV"

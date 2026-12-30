@@ -40,6 +40,9 @@ export const FAVORITES_POLICY = createPolicy('favorites', 30);
 /** バックアップの新規作成。大量に作られないよう、読み書きより厳しくする */
 export const FAVORITES_CREATE_POLICY = createPolicy('favorites-create', 5);
 
+/** プッシュ通知の予約と取り消し */
+export const PUSH_POLICY = createPolicy('push', 20);
+
 /** サイト自身が使うため、または独自の制限を持つため、対象から外すパス */
 const EXEMPT_PATHS = new Set([
   '/api/vehicle',
@@ -55,6 +58,7 @@ export function getPolicy(request: Request): RateLimitPolicy | null {
   const path = new URL(request.url).pathname.replace(/\/+$/, '');
   if (EXEMPT_PATHS.has(path)) return null;
   if (path === '/api/favorites') return request.method === 'POST' ? FAVORITES_CREATE_POLICY : FAVORITES_POLICY;
+  if (path === '/api/push') return PUSH_POLICY;
   return path === '/api/alert-translations' ? ALERT_TRANSLATION_POLICY : PUBLIC_POLICY;
 }
 

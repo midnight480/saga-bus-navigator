@@ -1,0 +1,13 @@
+{
+  // 通知を予約して送るWorker。Pagesの中にはDurable Objectsを置けないため、別に配置する。
+  // 公開URLは持たず、Pages Functions（functions/api/push.ts）から内部の接続だけで呼ぶ。
+  "name": "saga-bus-navigator-push",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": { "VAPID_SUBJECT": "https://bus.saga-city.link" },
+  "durable_objects": { "bindings": [{ "name": "REMINDERS", "class_name": "PushReminder" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PushReminder"] }]
+}
