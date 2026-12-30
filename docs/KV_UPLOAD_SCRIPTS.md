@@ -14,7 +14,7 @@ JSONファイルをCloudflare KVに保存するメインスクリプトです。
 - タイムスタンプベースのバージョン番号生成（YYYYMMDDHHmmss形式）
 - Cloudflare KV APIを使用したデータ保存
 - `gtfs:v{version}:{table_name}`形式のキー管理
-- `gtfs:current_version`キーの更新
+- `current_version`キーの更新
 - バージョンライフサイクル管理（最新2世代のみ保持）
 - エラーハンドリングとリトライ処理（指数バックオフ）
 
@@ -85,7 +85,7 @@ Cloudflare KVのGTFSデータを1世代前のバージョンにロールバッ�
 - 現在のバージョンの確認
 - 利用可能なバージョンのリストアップ
 - 1世代前のバージョンへのロールバック
-- `gtfs:current_version`キーの更新
+- `current_version`キーの更新
 
 **使用方法:**
 
@@ -180,11 +180,14 @@ gtfs:v{version}:{table_name}
 - `gtfs:v20250115143045:stop_times` - 時刻表データ（分割されていない場合）
 - `gtfs:v20250115143045:stop_times_0` - 時刻表データ（分割チャンク0）
 - `gtfs:v20250115143045:stop_times_1` - 時刻表データ（分割チャンク1）
+- `gtfs:v20250115143045:api_stops`、`api_routes`、`api_trips` - APIとMCPが読む検索用の表（`gtfs_to_json.js` が作成。形は `scripts/build-api-tables.js` を参照）
+
+APIとMCPは、停留所名の検索を除いて `api_` の表だけを読みます。Cloudflareの無料プランではCPU時間が1回10ミリ秒までなので、APIで `stop_times` を読まないでください。
 
 ### バージョンポインタ
 
 ```
-gtfs:current_version
+current_version
 ```
 
 **値:** 現在有効なバージョン番号（例: `20250115143045`）
@@ -210,7 +213,7 @@ gtfs:current_version
 ### ロールバック
 
 - **対象:** 1世代前のバージョンのみ
-- **方法:** `gtfs:current_version`キーを更新
+- **方法:** `current_version`キーを更新
 - **データ:** データ自体は削除されず、ポインタのみ変更
 
 ## エラーハンドリング

@@ -30,18 +30,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       );
     }
 
-    // データを取得
-    const stops = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:stops`, 'json');
-
-    // stop_timesを全チャンク読み込み
-    const stopTimesChunks: any[] = [];
-    let chunkIndex = 0;
-    while (chunkIndex < 10) {
-      const chunk = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:stop_times_${chunkIndex}`, 'json');
-      if (!chunk || !Array.isArray(chunk)) break;
-      stopTimesChunks.push(...chunk);
-      chunkIndex++;
-    }
+    // 始発・終バスは、データを更新するときに計算してある（scripts/build-api-tables.js）
+    const stops = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:api_stops`, 'json');
 
     if (!Array.isArray(stops)) {
       return new Response(
@@ -51,7 +41,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     }
 
     // バス停を検索
-    const matchedStops = stops.filter((s: any) => s.stop_name && s.stop_name.includes(stop));
+    const matchedStops = stops.filter(([, name]: any) => name && name.includes(stop));
 
     if (matchedStops.length === 0) {
       return new Response(
@@ -60,24 +50,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       );
     }
 
-    // 各バス停の始発・終電を検索
-    const results = matchedStops.map((matchedStop: any) => {
-      const stopTimes = stopTimesChunks
-        .filter((st: any) => st.stop_id === matchedStop.stop_id)
-        .map((st: any) => ({
-          time: st.departure_time,
-          tripId: st.trip_id
-        }))
-        .sort((a, b) => a.time.localeCompare(b.time));
-
-      return {
-        stopId: matchedStop.stop_id,
-        stopName: matchedStop.stop_name,
-        firstBus: stopTimes.length > 0 ? stopTimes[0].time : null,
-        lastBus: stopTimes.length > 0 ? stopTimes[stopTimes.length - 1].time : null,
-        totalDepartures: stopTimes.length
-      };
-    });
+    const results = matchedStops.map(([stopId, stopName, firstBus, lastBus, totalDepartures]: any) =>
+      ({ stopId, stopName, firstBus, lastBus, totalDepartures }));
 
     return new Response(
       JSON.stringify({

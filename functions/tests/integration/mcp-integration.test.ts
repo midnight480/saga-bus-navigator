@@ -344,28 +344,32 @@ describe('MCP統合テスト', () => {
   });
 
   describe('エラーハンドリング統合', () => {
-    it('初期化前のツール呼び出しはエラーを返す', async () => {
+    it('初期化、完了の通知、道具の呼び出しを別々のリクエストで送れる', async () => {
       const { onRequestPost } = await import('../../api/mcp');
+      const GTFS_DATA = {
+        get: async (key: string) => (key === 'current_version' ? '1'
+          : key === 'gtfs:v1:stops' ? [{ stop_id: 'a', stop_name: '佐賀駅', stop_lat: '33.2', stop_lon: '130.3' }] : null),
+      } as any;
+      const post = async (body: object) =>
+        onRequestPost({ request: await createMockRequest('POST', mcpUrl, body), env: { GTFS_DATA } });
 
-      // 初期化せずにツールを呼び出す
-      const request = await createMockRequest('POST', mcpUrl, {
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'tools/call',
-        params: {
-          name: 'search_bus_stops',
-          arguments: {
-            query: '佐賀駅',
-          },
-        },
+      const initialized = await post({
+        jsonrpc: '2.0', id: 1, method: 'initialize',
+        params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test', version: '1' } },
       });
+      expect(((await initialized.json()) as any).result.protocolVersion).toBe('2025-03-26');
 
-      const response = await onRequestPost({ request, env: {} });
+      const notified = await post({ jsonrpc: '2.0', method: 'notifications/initialized' });
+      expect(notified.status).toBe(202);
+      expect(await notified.text()).toBe('');
 
-      expect(response.status).toBe(200);
-      const result = await response.json();
-      expect(result.error.code).toBe(-32002);
-      expect(result.error.message).toContain('Server not initialized');
+      const called = await post({
+        jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'search_bus_stops', arguments: { query: '佐賀駅' } },
+      });
+      const { result } = (await called.json()) as any;
+      expect(result.isError).toBeFalsy();
+      expect(result.content[0].text).toContain('佐賀駅');
     });
 
     it('存在しないツールの呼び出しはエラーを返す', async () => {
@@ -449,7 +453,8 @@ describe('MCP統合テスト', () => {
 
       expect(response.status).toBe(200);
       const result = await response.json();
-      expect(result.error).toBeDefined();
+      expect(result.result.isError).toBe(true);
+      expect(result.result.content[0].text).toContain('query');
     });
   });
 

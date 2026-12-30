@@ -9,7 +9,7 @@
  * - タイムスタンプベースのバージョン番号生成（YYYYMMDDHHmmss形式）
  * - Cloudflare KV APIを使用したデータ保存
  * - gtfs:v{version}:{table_name}形式のキー管理
- * - gtfs:current_versionキーの更新
+ * - current_versionキーの更新
  * - バージョンライフサイクル管理（最新2世代のみ保持）
  * - エラーハンドリングとリトライ処理（指数バックオフ）
  * 
@@ -109,9 +109,10 @@ async function putKV(accountId, apiToken, namespaceId, key, value) {
       method: 'PUT',
       headers: {
         'Authorization': `Bearer ${apiToken}`,
-        'Content-Type': 'application/json'
+        'Content-Type': typeof value === 'string' ? 'text/plain' : 'application/json'
       },
-      body: JSON.stringify(value)
+      // バージョン番号は、引用符が付くとAPIが読めないため、文字列のまま保存する
+      body: typeof value === 'string' ? value : JSON.stringify(value)
     });
     
     if (!response.ok) {
@@ -307,7 +308,7 @@ async function uploadToKV(jsonDir, accountId, apiToken, namespaceId) {
         
         const key = generateKey(version, filename);
         console.log(`  キー: ${key}`);
-        console.log(`  データ件数: ${data.length}件`);
+        console.log(`  データ件数: ${(data.trips || data).length}件`);
         
         // KVに保存（リトライ付き）
         await retryWithBackoff(() => putKV(accountId, apiToken, namespaceId, key, data));
@@ -327,11 +328,16 @@ async function uploadToKV(jsonDir, accountId, apiToken, namespaceId) {
     
     // current_versionを更新
     console.log('current_versionを更新しています...');
-    await retryWithBackoff(() => putKV(accountId, apiToken, namespaceId, 'gtfs:current_version', version));
+    await retryWithBackoff(() => putKV(accountId, apiToken, namespaceId, 'current_version', version));
     console.log(`✓ current_versionを更新しました: ${version}\n`);
     
     // 古いバージョンをクリーンアップ
-    await cleanupOldVersions(accountId, apiToken, namespaceId, version);
+    // この時点で新しいデータは使われているため、失敗しても下のcatchで消さないようにする
+    try {
+      await cleanupOldVersions(accountId, apiToken, namespaceId, version);
+    } catch (error) {
+      console.warn(`古いバージョンを削除できませんでした（新しいデータは使用中です）: ${error.message}`);
+    }
     
     // 統計情報を表示
     console.log(`\n=== アップロード完了 ===`);

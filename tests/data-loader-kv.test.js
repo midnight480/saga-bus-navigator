@@ -176,7 +176,7 @@ describe('DataLoader KV統合', () => {
       const version = '20250115120000';
       
       // 現在のバージョンを設定
-      await mockKV.put('gtfs:current_version', version);
+      await mockKV.put('current_version', version);
       
       // 全てのテーブルをKVに保存
       await mockKV.put(`gtfs:v${version}:stops`, mockGTFSData.stops);
