@@ -66,7 +66,7 @@ node scripts/upload_to_kv.js
 このスクリプトは以下を実行します：
 - タイムスタンプベースのバージョン番号を生成（YYYYMMDDHHmmss形式）
 - 各GTFSテーブルを`gtfs:v{version}:{table_name}`キーでKVに保存
-- `gtfs:current_version`キーに現在のバージョン番号を保存
+- `current_version`キーに現在のバージョン番号を保存
 - 古いバージョンを削除（最新2世代のみ保持）
 
 ### 4. デプロイ確認

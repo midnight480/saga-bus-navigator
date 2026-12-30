@@ -2,7 +2,7 @@
 /**
  * Cloudflare KVのGTFSデータを1世代前のバージョンにロールバックするスクリプト
  * 
- * このスクリプトは、gtfs:current_versionキーを1世代前のバージョン番号に更新します。
+ * このスクリプトは、current_versionキーを1世代前のバージョン番号に更新します。
  * データ自体は削除されず、current_versionポインタのみが変更されます。
  * 
  * 使用方法:
@@ -29,7 +29,7 @@ const errorHandler = new ErrorHandler(logger);
  * @returns {Promise<string|null>} 現在のバージョン番号、存在しない場合はnull
  */
 async function getCurrentVersion(accountId, apiToken, namespaceId) {
-  const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/storage/kv/namespaces/${namespaceId}/values/gtfs:current_version`;
+  const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/storage/kv/namespaces/${namespaceId}/values/current_version`;
   
   const response = await fetch(url, {
     headers: {
@@ -111,7 +111,7 @@ async function rollback(accountId, apiToken, namespaceId) {
     
     // current_versionを更新
     logger.info('current_versionを更新しています...');
-    await putKV(accountId, apiToken, namespaceId, 'gtfs:current_version', previousVersion);
+    await putKV(accountId, apiToken, namespaceId, 'current_version', previousVersion);
     logger.info(`✓ current_versionを更新しました: ${previousVersion}`);
     
     logger.info('=== ロールバック完了 ===');

@@ -342,7 +342,7 @@ describe('DataLoader - GTFS ZIP統合テスト', () => {
       const version = '20250115120000';
       
       // KVにテストデータを保存
-      await mockKV.put('gtfs:current_version', version);
+      await mockKV.put('current_version', version);
       await mockKV.put(`gtfs:v${version}:stops`, [
         { stop_id: '1', stop_name: 'テストバス停', stop_lat: '33.2634', stop_lon: '130.3000', location_type: '0' }
       ]);

@@ -24,7 +24,7 @@ describe('ロールバック機能', () => {
       expect(version).toBe('20250115143045');
       expect(mockFetch).toHaveBeenCalledTimes(1);
       expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining('gtfs:current_version'),
+        expect.stringContaining('current_version'),
         expect.objectContaining({
           headers: expect.objectContaining({
             'Authorization': 'Bearer test_token'
@@ -122,9 +122,9 @@ describe('ロールバック機能', () => {
       
       // 3回目の呼び出しがcurrent_versionの更新
       const lastCall = mockFetch.mock.calls[2];
-      expect(lastCall[0]).toContain('gtfs%3Acurrent_version');
+      expect(lastCall[0]).toMatch(/\/values\/current_version$/);
       expect(lastCall[1].method).toBe('PUT');
-      expect(lastCall[1].body).toBe(JSON.stringify('20250115120000'));
+      expect(lastCall[1].body).toBe('20250115120000');
     });
     
     it('現在のバージョンが存在しない場合はエラーで終了する', async () => {

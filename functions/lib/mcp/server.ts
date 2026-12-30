@@ -73,6 +73,7 @@ interface ToolResult {
  * MCPサーバークラス
  */
 export class MCPServer {
+  // リクエストごとに作り直されるため、処理の条件には使わない
   private initialized = false;
   private clientInfo?: { name: string; version: string };
   private tools: Map<string, Tool> = new Map();
@@ -121,6 +122,9 @@ export class MCPServer {
         case 'initialize':
           return this.handleInitialize(params, id);
         
+        case 'ping':
+          return { jsonrpc: '2.0', id: id ?? null, result: {} };
+
         case 'tools/list':
           return this.handleToolsList(id);
         
@@ -177,20 +181,11 @@ export class MCPServer {
       );
     }
 
-    // プロトコルバージョンチェック
-    if (params.protocolVersion !== '2025-03-26') {
-      return this.createErrorResponse(
-        id ?? null,
-        -32602,
-        `Unsupported protocol version: ${params.protocolVersion}. Expected: 2025-03-26`
-      );
-    }
-
     // 初期化
     this.initialized = true;
     this.clientInfo = params.clientInfo;
 
-    // 初期化レスポンス
+    // 対応していない版を求められたときも、対応している版を返して相手に判断を任せる（仕様の版の決め方）
     return {
       jsonrpc: '2.0',
       id: id ?? null,
@@ -212,15 +207,6 @@ export class MCPServer {
    * tools/listメソッドの処理
    */
   private handleToolsList(id: string | number | undefined): JSONRPCResponse {
-    // 初期化チェック
-    if (!this.initialized) {
-      return this.createErrorResponse(
-        id ?? null,
-        -32002,
-        'Server not initialized. Call initialize first.'
-      );
-    }
-
     // ツールリストを返す
     const tools = Array.from(this.tools.values());
 
@@ -240,15 +226,6 @@ export class MCPServer {
     params: { name: string; arguments?: any },
     id: string | number | undefined
   ): Promise<JSONRPCResponse> {
-    // 初期化チェック
-    if (!this.initialized) {
-      return this.createErrorResponse(
-        id ?? null,
-        -32002,
-        'Server not initialized. Call initialize first.'
-      );
-    }
-
     // パラメータ検証
     if (!params || typeof params !== 'object') {
       return this.createErrorResponse(

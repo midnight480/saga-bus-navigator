@@ -14,7 +14,7 @@ JSONファイルをCloudflare KVに保存するメインスクリプトです。
 - タイムスタンプベースのバージョン番号生成（YYYYMMDDHHmmss形式）
 - Cloudflare KV APIを使用したデータ保存
 - `gtfs:v{version}:{table_name}`形式のキー管理
-- `gtfs:current_version`キーの更新
+- `current_version`キーの更新
 - バージョンライフサイクル管理（最新2世代のみ保持）
 - エラーハンドリングとリトライ処理（指数バックオフ）
 
@@ -85,7 +85,7 @@ Cloudflare KVのGTFSデータを1世代前のバージョンにロールバッ�
 - 現在のバージョンの確認
 - 利用可能なバージョンのリストアップ
 - 1世代前のバージョンへのロールバック
-- `gtfs:current_version`キーの更新
+- `current_version`キーの更新
 
 **使用方法:**
 
@@ -184,7 +184,7 @@ gtfs:v{version}:{table_name}
 ### バージョンポインタ
 
 ```
-gtfs:current_version
+current_version
 ```
 
 **値:** 現在有効なバージョン番号（例: `20250115143045`）
@@ -210,7 +210,7 @@ gtfs:current_version
 ### ロールバック
 
 - **対象:** 1世代前のバージョンのみ
-- **方法:** `gtfs:current_version`キーを更新
+- **方法:** `current_version`キーを更新
 - **データ:** データ自体は削除されず、ポインタのみ変更
 
 ## エラーハンドリング

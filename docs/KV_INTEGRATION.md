@@ -45,7 +45,7 @@ export async function onRequest(context) {
 KVから全てのGTFSデータを読み込みます。
 
 **処理フロー：**
-1. `gtfs:current_version`から現在のバージョン番号を取得
+1. `current_version`から現在のバージョン番号を取得
 2. 各GTFSテーブルを並列に読み込み
 3. 分割されたstop_timesデータを読み込んで結合
 4. 変換済みデータを返す
@@ -167,7 +167,7 @@ const busStops = loader.busStops;
 ### キー形式
 
 ```
-gtfs:current_version
+current_version
   → 値: "20250115120000" (現在有効なバージョン番号)
 
 gtfs:v20250115120000:stops
@@ -256,7 +256,7 @@ KVからの読み込みに失敗しました。ZIPファイルにフォールバ
 
 **対処法：**
 1. KV Namespaceが正しく設定されているか確認
-2. `gtfs:current_version`キーが存在するか確認
+2. `current_version`キーが存在するか確認
 3. ログを確認してエラーの詳細を特定
 
 ### タイムアウトが発生する

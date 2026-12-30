@@ -79,7 +79,7 @@ describe('MCP Server', () => {
       expect(response.error?.code).toBe(-32602);
     });
 
-    it('サポートされていないプロトコルバージョンを拒否', async () => {
+    it('対応していない版を求められたら、対応している版を返す', async () => {
       const request = {
         jsonrpc: '2.0' as const,
         id: 1,
@@ -96,9 +96,8 @@ describe('MCP Server', () => {
 
       const response = await server.handleRequest(request);
 
-      expect(response.error).toBeDefined();
-      expect(response.error?.code).toBe(-32602);
-      expect(response.error?.message).toContain('Unsupported protocol version');
+      expect(response.error).toBeUndefined();
+      expect(response.result.protocolVersion).toBe('2025-03-26');
     });
 
     it('初期化後、サーバーが初期化済み状態になる', async () => {
@@ -159,16 +158,19 @@ describe('MCP Server', () => {
       expect(Array.isArray(response.result.tools)).toBe(true);
     });
 
-    it('初期化前はエラーを返す', async () => {
+    it('初期化の状態を持たないサーバーでも返す', async () => {
       const response = await server.handleRequest({
         jsonrpc: '2.0' as const,
         id: 1,
         method: 'tools/list',
       });
 
-      expect(response.error).toBeDefined();
-      expect(response.error?.code).toBe(-32002);
-      expect(response.error?.message).toContain('not initialized');
+      expect(response.result.tools).toHaveLength(3);
+    });
+
+    it('pingに空の結果を返す', async () => {
+      expect(await server.handleRequest({ jsonrpc: '2.0' as const, id: 9, method: 'ping' }))
+        .toEqual({ jsonrpc: '2.0', id: 9, result: {} });
     });
 
     it('ツールを登録できる', async () => {
@@ -236,21 +238,6 @@ describe('MCP Server', () => {
   });
 
   describe('tools/call method', () => {
-    it('初期化前はエラーを返す', async () => {
-      const response = await server.handleRequest({
-        jsonrpc: '2.0' as const,
-        id: 1,
-        method: 'tools/call',
-        params: {
-          name: 'test_tool',
-          arguments: {},
-        },
-      });
-
-      expect(response.error).toBeDefined();
-      expect(response.error?.code).toBe(-32002);
-    });
-
     it('存在しないツールはエラーを返す', async () => {
       // 初期化
       await server.handleRequest({
