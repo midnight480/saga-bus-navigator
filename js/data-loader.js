@@ -364,7 +364,7 @@ class DataLoader {
 
     try {
       // 現在のバージョンを取得（要件4.1）
-      const version = await this.kvNamespace.get('gtfs:current_version', 'text');
+      const version = await this.kvNamespace.get('current_version', 'text');
       
       if (!version) {
         throw new Error('KVに現在のバージョンが見つかりません');

@@ -17,7 +17,7 @@ describe('ロールバック機能 - プロパティベーステスト', () => {
      * **検証: 要件 5.4, 5.5, 5.6**
      * 
      * 任意のロールバックコマンド実行に対して、1世代前のバージョンが存在する場合、
-     * gtfs:current_versionが1世代前のバージョン番号に更新され、
+     * current_versionが1世代前のバージョン番号に更新され、
      * 次回のDataLoader初期化時から1世代前のバージョンのデータが使用される
      */
     it('ロールバック後、current_versionは常に1世代前のバージョンに更新される', async () => {
@@ -76,7 +76,7 @@ describe('ロールバック機能 - プロパティベーステスト', () => {
               // putKVのモック（current_version更新）
               .mockImplementationOnce(async (url, options) => {
                 // 更新されたバージョンを記録
-                updatedVersion = JSON.parse(options.body);
+                updatedVersion = options.body;
                 return {
                   ok: true,
                   status: 200,
@@ -102,9 +102,9 @@ describe('ロールバック機能 - プロパティベーステスト', () => {
               // putKVが呼び出されたことを確認（3回目の呼び出し）
               expect(mockFetch).toHaveBeenCalledTimes(3);
               const lastCall = mockFetch.mock.calls[2];
-              expect(lastCall[0]).toContain('gtfs%3Acurrent_version');
+              expect(lastCall[0]).toContain('current_version');
               expect(lastCall[1].method).toBe('PUT');
-              expect(lastCall[1].body).toBe(JSON.stringify(previousVersion));
+              expect(lastCall[1].body).toBe(previousVersion);
             } finally {
               mockConsoleLog.mockRestore();
               mockConsoleError.mockRestore();

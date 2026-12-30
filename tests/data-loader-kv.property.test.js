@@ -195,7 +195,7 @@ describe('DataLoader KV読み込み - プロパティベーステスト', () => 
     /**
      * **検証: 要件 4.1, 4.2**
      * 
-     * 任意のDataLoader初期化に対して、KVから`gtfs:current_version`を取得し、
+     * 任意のDataLoader初期化に対して、KVから`current_version`を取得し、
      * そのバージョンの全てのGTFSテーブルを読み込んだ場合、
      * 読み込まれたデータは元のGTFSデータと等価である
      */
@@ -211,7 +211,7 @@ describe('DataLoader KV読み込み - プロパティベーステスト', () => 
             const version = '20250115143045';
             
             // 現在のバージョンを設定
-            await mockKV.put('gtfs:current_version', version);
+            await mockKV.put('current_version', version);
             
             // 全てのテーブルをKVに保存
             await mockKV.put(`gtfs:v${version}:stops`, gtfsData.stops);
@@ -287,7 +287,7 @@ describe('DataLoader KV読み込み - プロパティベーステスト', () => 
             const mockKV = new MockKVNamespace();
             const version = '20250115143045';
             
-            await mockKV.put('gtfs:current_version', version);
+            await mockKV.put('current_version', version);
             
             // 指定されたテーブル以外を保存
             if (missingTable !== 'stops') {
@@ -335,7 +335,7 @@ describe('DataLoader KV読み込み - プロパティベーステスト', () => 
             const mockKV = new MockKVNamespace();
             const version = '20250115143045';
             
-            await mockKV.put('gtfs:current_version', version);
+            await mockKV.put('current_version', version);
             
             // 他のテーブルを保存
             await mockKV.put(`gtfs:v${version}:stops`, gtfsData.stops);
@@ -399,7 +399,7 @@ describe('DataLoader KV読み込み - プロパティベーステスト', () => 
               const mockKV = new MockKVNamespace();
               const version = `2025011514304${datasets.indexOf(gtfsData)}`;
               
-              await mockKV.put('gtfs:current_version', version);
+              await mockKV.put('current_version', version);
               
               // 全てのテーブルを並列に保存
               await Promise.all([
@@ -446,7 +446,7 @@ describe('DataLoader KV読み込み - プロパティベーステスト', () => 
             const mockKV = new MockKVNamespace();
             const version = '20250115143045';
             
-            await mockKV.put('gtfs:current_version', version);
+            await mockKV.put('current_version', version);
             
             await mockKV.put(`gtfs:v${version}:stops`, gtfsData.stops);
             await mockKV.put(`gtfs:v${version}:routes`, gtfsData.routes);

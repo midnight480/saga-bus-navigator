@@ -6,7 +6,6 @@
  */
 
 import { MCPServer } from '../lib/mcp/server';
-import { SessionManager } from '../lib/mcp/session-manager';
 import { RateLimiter } from '../lib/mcp/rate-limiter';
 import { ErrorHandler, MCPErrorCode } from '../lib/mcp/error-handler';
 import { SecurityLayer } from '../lib/mcp/security';
@@ -18,7 +17,6 @@ interface Env {
 }
 
 // グローバルインスタンス（Cloudflare Workersの起動時に1回だけ初期化）
-const sessionManager = new SessionManager();
 const rateLimiter = new RateLimiter();
 const securityLayer = new SecurityLayer();
 
@@ -234,9 +232,16 @@ export const onRequestPost = async (context: {
         continue;
       }
 
+      // 通知（idがないもの）と、サーバーからの要求への応答には、返事をしない
+      if (message.id === undefined) continue;
+
       // MCPサーバーでリクエストを処理
       const response = await mcpServer.handleRequest(message);
       responses.push(response);
+    }
+
+    if (responses.length === 0) {
+      return new Response(null, { status: 202, headers: getResponseHeaders() });
     }
 
     // レスポンスを返す
@@ -268,8 +273,8 @@ export const onRequestPost = async (context: {
 };
 
 /**
- * GETリクエストハンドラー（SSEストリーム - オプション）
- * 現時点では未実装
+ * GETリクエストハンドラー
+ * SSEストリームは提供しないため、仕様に従って405を返す
  */
 export const onRequestGet = async (): Promise<Response> => {
   const errorResponse = ErrorHandler.createMethodNotFoundError(
@@ -277,8 +282,9 @@ export const onRequestGet = async (): Promise<Response> => {
     'GET (SSE streaming is not yet implemented)'
   );
   return new Response(JSON.stringify(errorResponse), {
-    status: 501,
+    status: 405,
     headers: {
+      Allow: 'POST, OPTIONS',
       'Content-Type': 'application/json',
       ...getResponseHeaders(),
     },

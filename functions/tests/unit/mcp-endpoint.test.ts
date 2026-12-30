@@ -162,11 +162,11 @@ describe('MCP Endpoint', () => {
   });
 
   describe('GET request (SSE stream)', () => {
-    it('SSEストリームは未実装エラーを返す', async () => {
+    it('SSEストリームは提供しないため、405を返す', async () => {
       const response = await onRequestGet();
       const data = await response.json();
 
-      expect(response.status).toBe(501);
+      expect(response.status).toBe(405);
       expect(data.error).toBeDefined();
       expect(data.error.code).toBe(-32601);
     });

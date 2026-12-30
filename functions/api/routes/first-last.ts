@@ -67,38 +67,32 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       );
     }
 
-    // stop_timesを全チャンク読み込み
-    const stopTimesChunks: any[] = [];
-    let chunkIndex = 0;
-    while (chunkIndex < 10) {
+    // 便ごとに、最初と最後に停車する時刻を記録する。
+    // 便のたびに全時刻を探したり、全時刻をまとめて持ったりすると、処理の上限を超える
+    const ends = new Map<string, { first?: any; last?: any }>(routeTrips.map((t: any) => [t.trip_id, {}]));
+    for (let chunkIndex = 0; chunkIndex < 10; chunkIndex++) {
       const chunk = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:stop_times_${chunkIndex}`, 'json');
       if (!chunk || !Array.isArray(chunk)) break;
-      stopTimesChunks.push(...chunk);
-      chunkIndex++;
+      for (const stopTime of chunk) {
+        const end = ends.get(stopTime.trip_id);
+        if (!end) continue;
+        const sequence = parseInt(stopTime.stop_sequence);
+        if (!end.first || sequence < parseInt(end.first.stop_sequence)) end.first = stopTime;
+        if (!end.last || sequence > parseInt(end.last.stop_sequence)) end.last = stopTime;
+      }
     }
 
-    // 各トリップの始発・終バス時刻を取得
-    const tripTimes = routeTrips.map((trip: any) => {
-      const tripStopTimes = stopTimesChunks
-        .filter((st: any) => st.trip_id === trip.trip_id)
-        .sort((a, b) => parseInt(a.stop_sequence) - parseInt(b.stop_sequence));
-
-      if (tripStopTimes.length === 0) {
-        return null;
-      }
-
-      const firstStop = tripStopTimes[0];
-      const lastStop = tripStopTimes[tripStopTimes.length - 1];
-
-      return {
+    const tripTimes = routeTrips.flatMap((trip: any) => {
+      const { first, last } = ends.get(trip.trip_id)!;
+      return first ? [{
         trip_id: trip.trip_id,
         trip_headsign: trip.trip_headsign || '',
-        departure_time: firstStop.departure_time,
-        arrival_time: lastStop.arrival_time,
-        departure_stop_id: firstStop.stop_id,
-        arrival_stop_id: lastStop.stop_id,
-      };
-    }).filter((t: any) => t !== null);
+        departure_time: first.departure_time,
+        arrival_time: last.arrival_time,
+        departure_stop_id: first.stop_id,
+        arrival_stop_id: last.stop_id,
+      }] : [];
+    });
 
     if (tripTimes.length === 0) {
       return new Response(
