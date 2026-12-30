@@ -161,6 +161,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 一位原,Ichiibaru,Mapped
 一位原(1),Ichiibaru (1),Mapped
 一位原(2),Ichiibaru (2),Mapped
+一位平,Ichiidaira,Mapped
 一本松,Ipponmatsu,Mapped
 一本松(1),Ipponmatsu (1),Mapped
 一本松(2),Ipponmatsu (2),Mapped
@@ -219,6 +220,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 上の小路(1),Kaminoshoji (1),Mapped
 上の小路(2),Kaminoshoji (2),Mapped
 上一番ヶ瀬,Kamiichibagase,Mapped
+上七ツ川内,Kami Nanatsugawachi,Mapped
 上下角,Jogekado,Mapped
 上中尾,Kaminakao,Mapped
 上伊万里,Kamiimari,Mapped
@@ -246,6 +248,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 上早,Kamihaya,Mapped
 上早(1),Kamihaya (1),Mapped
 上早(2),Kamihaya (2),Mapped
+上春日,Kami Kasuga,Mapped
 上末永,Kamisuenaga,Mapped
 上柳瀬,Kamiyanagise,Mapped
 上柳瀬(1),Kamiyanagise (1),Mapped
@@ -296,6 +299,8 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 下山入口,Shitayama Entrance,Mapped
 下山入口(1),Shitayama Entrance (1),Mapped
 下山入口(2),Shitayama Entrance (2),Mapped
+下岩屋一区,Shimo Iwaya Ikku,Mapped
+下岩屋公民館,Shimo Iwaya Community Center,Mapped
 下村河畔,Shimomurakahan,Mapped
 下村河畔(1),Shimomurakahan (1),Mapped
 下村河畔(2),Shimomurakahan (2),Mapped
@@ -330,6 +335,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 両の原,Ryonoharu,Mapped
 両の原(1),Ryonoharu (1),Mapped
 両の原(2),Ryonoharu (2),Mapped
+両岩,Moroiwa,Mapped
 中の原,Nakanohara,Mapped
 中の原下,Nakanoharushimo,Mapped
 中の原下(1),Nakanoharushimo (1),Mapped
@@ -343,6 +349,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 中の館,Nakanotate,Mapped
 中の館(1),Nakanotate (1),Mapped
 中の館(2),Nakanotate (2),Mapped
+中不動,Nakafudo,Mapped
 中副,Nakasoe,Mapped
 中副(1),Nakasoe (1),Mapped
 中副(2),Nakasoe (2),Mapped
@@ -380,6 +387,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 中牟田(1),Nakamuta (1),Mapped
 中牟田(2),Nakamuta (2),Mapped
 中町,Nakamachi (Maebaru),Mapped
+中通り,Nakadori,Mapped
 中郷,Nakago,Mapped
 中郷(1),Nakago (1),Mapped
 中郷(2),Nakago (2),Mapped
@@ -404,6 +412,8 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 丸目,Marume,Mapped
 丸目(1),Marume (1),Mapped
 丸目(2),Marume (2),Mapped
+丹生川,Tanjogawa,Mapped
+丹生川公民館,Tanjogawa Community Center,Mapped
 久保,Kubo,Mapped
 久保(1),Kubo (1),Mapped
 久保(2),Kubo (2),Mapped
@@ -530,6 +540,8 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 井手川内,Idegawachi,Mapped
 井手川内(1),Idegawachi (1),Mapped
 井手川内(2),Idegawachi (2),Mapped
+井手川内（乗合タクシー）,Idegawachi (shared taxi),Mapped
+井手橋,Idebashi,Mapped
 井手野公民館,Ideno Community Center,Mapped
 井田,Ita,Mapped
 井田原,Idawara,Mapped
@@ -801,6 +813,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 冬野入口,Fuyuno Entrance,Mapped
 冬野入口(1),Fuyuno Entrance (1),Mapped
 冬野入口(2),Fuyuno Entrance (2),Mapped
+分校前,Bunko Mae,Mapped
 切木,Kirigo,Mapped
 切木小学校前,Kirigo Elementary School,Mapped
 切木郵便局前,Kirigo Post Office,Mapped
@@ -842,6 +855,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 加布里（芥屋線）,Kafuri (Keya Line),Mapped
 加布里（芥屋線）(1),Kafuri (Keya Line) (1),Mapped
 加布里（芥屋線）(2),Kafuri (Keya Line) (2),Mapped
+加杭,Kakui,Mapped
 加部島中部,Kabeshima Chubu,Mapped
 加部島杉村,Kabeshima Sugimura,Mapped
 勝宿神社,Kashuku Shrine,Mapped
@@ -996,6 +1010,9 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 吉原橋(1),Yoshiharabashi (1),Mapped
 吉原橋(2),Yoshiharabashi (2),Mapped
 吉田,Yoshida,Mapped
+吉田公民館前,Yoshida Community Center,Mapped
+吉田公民館前(1),Yoshida Community Center (1),Mapped
+吉田公民館前(2),Yoshida Community Center (2),Mapped
 名場越,Nabakoshi,Mapped
 名護屋城博物館入口,Nagoya Castle Museum Entrance,Mapped
 名護屋城博物館入口(1),Nagoya Castle Museum Entrance (1),Mapped
@@ -1152,6 +1169,8 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 堂地,Dochi,Mapped
 堂地(1),Dochi (1),Mapped
 堂地(2),Dochi (2),Mapped
+堤の上,Tsutsumi no Ue,Mapped
+堤の下,Tsutsumi no Shita,Mapped
 堤下,Tsutsumishita,Mapped
 塩吹,Shiofuki,Mapped
 塩吹(1),Shiofuki (1),Mapped
@@ -1335,9 +1354,11 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 大町駅前(2),Omachi Station (2),Mapped
 大石,Oishi,Mapped
 大石前,Oishi Mae,Mapped
+大舟,Obune,Mapped
 大良小学校前,Daira Elementary School,Mapped
 大良支所前,Daira Branch Office,Mapped
 大良橋,Dairabashi,Mapped
+大茶樹入口,Daichaju Entrance,Mapped
 大薗,Ozono,Mapped
 大薗北,Ozono Kita,Mapped
 大詫間,Odakuma,Mapped
@@ -1357,6 +1378,10 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 大野中,Ononaka,Mapped
 大野中(1),Ononaka (1),Mapped
 大野中(2),Ononaka (2),Mapped
+大野原,Onohara,Mapped
+大野原口,Onoharaguchi,Mapped
+大野原口(1),Onoharaguchi (1),Mapped
+大野原口(2),Onoharaguchi (2),Mapped
 大野東,Ono Higashi,Mapped
 大野東(1),Ono Higashi (1),Mapped
 大野東(2),Ono Higashi (2),Mapped
@@ -1426,11 +1451,13 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 宇の木(2),Unoki (2),Mapped
 宇土谷,Utodani,Mapped
 宇宙科学館,Space Science Museum,Mapped
+宇漬橋,Utsukebashi,Mapped
 宇田川原,Udakawara,Mapped
 安住団地入口,Anju Danchi Entrance,Mapped
 安住団地入口(1),Anju Danchi Entrance (1),Mapped
 安住団地入口(2),Anju Danchi Entrance (2),Mapped
 宝当桟橋,Hoto Pier,Mapped
+宮の上,Miyanoue,Mapped
 宮の元,Miyanomoto,Mapped
 宮の元(1),Miyanomoto (1),Mapped
 宮の元(2),Miyanomoto (2),Mapped
@@ -1568,6 +1595,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 岐志,Kishi,Mapped
 岐志(1),Kishi (1),Mapped
 岐志(2),Kishi (2),Mapped
+岩の下,Iwanoshita,Mapped
 岩井手,Iwaide,Mapped
 岩井手(1),Iwaide (1),Mapped
 岩井手(2),Iwaide (2),Mapped
@@ -1681,6 +1709,12 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 平田分(1),Heidabun (1),Mapped
 平田分(2),Heidabun (2),Mapped
 平畑,Hirahata,Mapped
+平重,Hirashige,Mapped
+平野橋,Hiranobashi,Mapped
+平野橋(3),Hiranobashi (3),Mapped
+平野道,Hiranomichi,Mapped
+平野道(1),Hiranomichi (1),Mapped
+平野道(2),Hiranomichi (2),Mapped
 幸姫酒造前,Sachihime Shuzo Mae,Mapped
 幸姫酒造前(1),Sachihime Shuzo Mae (1),Mapped
 幸姫酒造前(2),Sachihime Shuzo Mae (2),Mapped
@@ -1858,6 +1892,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 新篭入口,Shingomori Entrance,Mapped
 新篭入口(1),Shingomori Entrance (1),Mapped
 新篭入口(2),Shingomori Entrance (2),Mapped
+新道赤瀬,Shindo Akaze,Mapped
 日の出町,Hinodemachi,Mapped
 日出城,Hinodashiro,Mapped
 日出城(1),Hinodashiro (1),Mapped
@@ -1893,6 +1928,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 普門寺,Fumonji,Mapped
 普門寺(1),Fumonji (1),Mapped
 普門寺(2),Fumonji (2),Mapped
+曙橋,Akebonobashi,Mapped
 曽根,Sone,Mapped
 曽根グラウンド,Sone Ground,Mapped
 曽根公民館,Sone Community Center,Mapped
@@ -2063,6 +2099,9 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 柚の木（玄海町）(1),Yunoki (Genkai) (1),Mapped
 柚の木（玄海町）(2),Yunoki (Genkai) (2),Mapped
 柚木,Yunoki,Mapped
+柱松,Hashiramatsu,Mapped
+柱松(1),Hashiramatsu (1),Mapped
+柱松(2),Hashiramatsu (2),Mapped
 柳橋,Yanagibashi,Mapped
 柳橋(1),Yanagibashi (1),Mapped
 柳橋(2),Yanagibashi (2),Mapped
@@ -2102,6 +2141,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 楢崎(1),Narazaki (1),Mapped
 楢崎(2),Narazaki (2),Mapped
 構造改善センター前,Kozo Kaizen Center,Mapped
+樋口病院前,Higuchi Hospital,Mapped
 横小路,Yokokoji,Mapped
 横小路(1),Yokokoji (1),Mapped
 横小路(2),Yokokoji (2),Mapped
@@ -2122,6 +2162,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 横竹,Yokotake (Karatsu),Mapped
 横竹(1),Yokotake (Karatsu) (1),Mapped
 横竹(2),Yokotake (Karatsu) (2),Mapped
+横竹ダム,Yokotake Dam,Mapped
 樽門,Tarukado,Mapped
 橋山入口,Hashiyama Entrance,Mapped
 橋山入口(1),Hashiyama Entrance (1),Mapped
@@ -2240,6 +2281,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 泉,Izumi,Mapped
 泉(1),Izumi (1),Mapped
 泉(2),Izumi (2),Mapped
+泉水橋,Sensuibashi,Mapped
 泉通り,Izumi-dori,Mapped
 泉通り(1),Izumi-dori (1),Mapped
 泉通り(2),Izumi-dori (2),Mapped
@@ -2267,6 +2309,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 波戸岬少年自然の家,Hadomisaki Youth Nature Center,Mapped
 波戸港入口,Hado Port Entrance,Mapped
 波瀬の浦,Hazenoura,Mapped
+洗切,Arakiri,Mapped
 津留,Tsuru (Saga),Mapped
 津留(1),Tsuru (Saga) (1),Mapped
 津留(2),Tsuru (Saga) (2),Mapped
@@ -2323,6 +2366,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 清和医院前,Seiwa Clinic,Mapped
 清和医院前(1),Seiwa Clinic (1),Mapped
 清和医院前(2),Seiwa Clinic (2),Mapped
+清水,Shimizu,Mapped
 清水入口,Shimizu Entrance,Mapped
 渋木,Shibuki,Mapped
 渋木(1),Shibuki (1),Mapped
@@ -2344,6 +2388,8 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 湊公民館前(2),Minato Community Center (2),Mapped
 湊駐在所前,Minato Police Box,Mapped
 湯の田,Yunota,Mapped
+湯野田,Yunota (shared taxi),Mapped
+湯野田(2),Yunota (shared taxi) (2),Mapped
 満穴,Mitsuana,Mapped
 満越,Mitsukoshi,Mapped
 潤,Uru,Mapped
@@ -2368,6 +2414,8 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 片田江(3)[片田江東],Katatae (3) [Katatae Higashi],Mapped
 片田江(5)[片田江西],Katatae (5) [Katatae Nishi],Mapped
 片田江(6)[片田江西],Katatae (6) [Katatae Nishi],Mapped
+牛の岳,Ushinotake,Mapped
+牛坂,Ushizaka,Mapped
 牛島下,Ushijimashimo,Mapped
 牛島下(1),Ushijimashimo (1),Mapped
 牛島下(2),Ushijimashimo (2),Mapped
@@ -2720,6 +2768,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 経済連センター前,Keizairen Center,Mapped
 経済連センター前(1),Keizairen Center (1),Mapped
 経済連センター前(2),Keizairen Center (2),Mapped
+給食センター前,School Lunch Center,Mapped
 緑町（福岡市西区）,"Midorimachi (Nishi-ku, Fukuoka)",Mapped
 緑町（福岡市西区）(1),"Midorimachi (Nishi-ku, Fukuoka) (1)",Mapped
 緑町（福岡市西区）(2),"Midorimachi (Nishi-ku, Fukuoka) (2)",Mapped
@@ -2746,6 +2795,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 肥前大浦駅前,Hizen-Oura Station,Mapped
 肥前大浦駅前(1),Hizen-Oura Station (1),Mapped
 肥前大浦駅前(2),Hizen-Oura Station (2),Mapped
+肥前平野,Hizen Hirano,Mapped
 肥前浜宿前,Hizen-Hamashuku Mae,Mapped
 肥前浜宿前(1),Hizen-Hamashuku Mae (1),Mapped
 肥前浜宿前(2),Hizen-Hamashuku Mae (2),Mapped
@@ -2978,6 +3028,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 踊瀬(2),Odorise (2),Mapped
 踊瀬ダム前,Odorise Dam,Mapped
 踊瀬入口,Odorise Entrance,Mapped
+轟小学校前,Todoroki Elementary School,Mapped
 辰ヶ橋,Tatsugabashi,Mapped
 辰ヶ橋入口,Tatsugabashi Entrance,Mapped
 農協倉庫前,JA Warehouse,Mapped
@@ -3024,6 +3075,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 野上,Noage,Mapped
 野上(1),Noage (1),Mapped
 野上(2),Noage (2),Mapped
+野仁田入口,Nonita Entrance,Mapped
 野元,Nomoto,Mapped
 野北,Nogita,Mapped
 野北(1),Nogita (1),Mapped
@@ -3034,6 +3086,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 野町(2),Nomachi (2),Mapped
 金の手（まいづる９玄海店）,Kanenote (Maizuru 9 Genkai),Mapped
 金の手（まいづる９玄海店）(1),Kanenote (Maizuru 9 Genkai) (1),Mapped
+金松入口,Kanamatsu Entrance,Mapped
 金立,Kinryu,Mapped
 金立(1),Kinryu (1),Mapped
 金立(2),Kinryu (2),Mapped
@@ -3132,6 +3185,8 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 開成三丁目(2),Kaisei 3-chome (2),Mapped
 開拓入口,Kaitaku Entrance,Mapped
 間少路,Mashoji,Mapped
+関所跡,Sekishoato,Mapped
+関所跡(1),Sekishoato (1),Mapped
 陣内,Jinnouchi,Mapped
 雨溜,Amedamari,Mapped
 雷山の森,Raizan no Mori,Mapped
@@ -3150,6 +3205,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 風配登山口(2),Kazahaya Trailhead (2),Mapped
 飛龍窯,Hiryugama,Mapped
 飯原口,Iibaruguchi,Mapped
+飯森,Iimori (shared taxi),Mapped
 飯氏北,Iiji Kita,Mapped
 飯町,Iimachi,Mapped
 飯町(1),Iimachi (1),Mapped
@@ -3162,6 +3218,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 香力台団地,Korikidai Danchi,Mapped
 香月,Katsuki,Mapped
 馬場,Baba,Mapped
+馬場入口,Baba Entrance,Mapped
 馬渡公民館前,Mawatari Community Center,Mapped
 馬神,Magami,Mapped
 馬神峠,Magami Pass,Mapped
@@ -3297,6 +3354,7 @@ WILLERバスターミナル大阪梅田,WILLER Bus Terminal Osaka Umeda,Mapped
 鹿江団地東,Kanoe Danchi Higashi,Mapped
 鹿江団地東(1),Kanoe Danchi Higashi (1),Mapped
 鹿江団地東(2),Kanoe Danchi Higashi (2),Mapped
+鹿谷,Kaya,Mapped
 黒川,Kurogo,Mapped
 黒川(1),Kurogo (1),Mapped
 黒川(2),Kurogo (2),Mapped
