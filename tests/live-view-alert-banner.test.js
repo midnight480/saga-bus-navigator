@@ -23,6 +23,7 @@ describe('運行情報バナー', () => {
       translationManager: { translate: key => (dictionary ? dictionary.live[key.split('.')[1]] : key) }
     };
     load('view-utils.js');
+    load('trip-reminder.js');
     load('live-view.js');
     // windowのリスナーはテスト後も残るため、描画は元に戻さず無効にしておく（クラスは毎回読み込み直す）
     window.LiveView.prototype.render = () => {};
