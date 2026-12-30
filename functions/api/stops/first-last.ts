@@ -33,16 +33,6 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     // データを取得
     const stops = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:stops`, 'json');
 
-    // stop_timesを全チャンク読み込み
-    const stopTimesChunks: any[] = [];
-    let chunkIndex = 0;
-    while (chunkIndex < 10) {
-      const chunk = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:stop_times_${chunkIndex}`, 'json');
-      if (!chunk || !Array.isArray(chunk)) break;
-      stopTimesChunks.push(...chunk);
-      chunkIndex++;
-    }
-
     if (!Array.isArray(stops)) {
       return new Response(
         JSON.stringify({ error: 'データ形式が不正です' }),
@@ -60,24 +50,26 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       );
     }
 
-    // 各バス停の始発・終電を検索
-    const results = matchedStops.map((matchedStop: any) => {
-      const stopTimes = stopTimesChunks
-        .filter((st: any) => st.stop_id === matchedStop.stop_id)
-        .map((st: any) => ({
-          time: st.departure_time,
-          tripId: st.trip_id
-        }))
-        .sort((a, b) => a.time.localeCompare(b.time));
-
-      return {
-        stopId: matchedStop.stop_id,
-        stopName: matchedStop.stop_name,
-        firstBus: stopTimes.length > 0 ? stopTimes[0].time : null,
-        lastBus: stopTimes.length > 0 ? stopTimes[stopTimes.length - 1].time : null,
-        totalDepartures: stopTimes.length
-      };
-    });
+    // 停留所ごとの始発・終バスを、時刻データを1回だけ走査して求める（全時刻をまとめて持つと、処理の上限を超える）
+    const results = matchedStops.map((s: any) => ({
+      stopId: s.stop_id,
+      stopName: s.stop_name,
+      firstBus: null as string | null,
+      lastBus: null as string | null,
+      totalDepartures: 0
+    }));
+    const byStopId = new Map(results.map((result) => [result.stopId, result]));
+    for (let chunkIndex = 0; chunkIndex < 10; chunkIndex++) {
+      const chunk = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:stop_times_${chunkIndex}`, 'json');
+      if (!chunk || !Array.isArray(chunk)) break;
+      for (const { stop_id, departure_time } of chunk) {
+        const result = byStopId.get(stop_id);
+        if (!result) continue;
+        if (result.firstBus === null || departure_time < result.firstBus) result.firstBus = departure_time;
+        if (result.lastBus === null || departure_time > result.lastBus) result.lastBus = departure_time;
+        result.totalDepartures++;
+      }
+    }
 
     return new Response(
       JSON.stringify({
