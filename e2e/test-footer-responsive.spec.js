@@ -68,8 +68,7 @@ test.describe('フッターページ - レスポンシブデザイン', () => {
       
       // タブボタンが横並びで表示されることを確認
       const tabButtons = modal.locator('.footer-tab-button');
-      const tabCount = await tabButtons.count();
-      expect(tabCount).toBe(3); // 使い方、謝辞、利用規約
+      await expect(tabButtons).toHaveText(['使い方', '動作環境', '利用規約', '謝辞']);
       
       // 各タブボタンの flex プロパティを確認
       const firstTabFlex = await tabButtons.first().evaluate((el) => {

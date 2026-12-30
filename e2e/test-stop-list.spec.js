@@ -19,6 +19,14 @@ test('翻訳データが遅れて届いても、バスの位置の受信は翻�
   await expect.poll(() => requested).toBe(true);
 });
 
+test('翻訳データを待っている間も、便の停留所を表示できる', async ({ page }) => {
+  await page.route('**/js/translations/*.json', () => {}); // 応答を返さない
+  await page.goto('http://localhost:8788/#/live');
+  await page.waitForFunction(() => window.realtimeVehicleController, null, { timeout: 30000 });
+  await page.evaluate(() => window.appShell.navigate('live', { trip: window.stopListView.dataLoader.trips[0].trip_id }));
+  await expect(page.locator('.trip-stops li').first()).toBeVisible();
+});
+
 test('バスの位置を見ながら停留所を選んで検索できる', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-01-13T10:20:00+09:00')); // 水曜日
   await page.goto('http://localhost:8788/#/favorites');
