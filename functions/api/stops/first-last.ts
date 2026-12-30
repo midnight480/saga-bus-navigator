@@ -30,8 +30,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       );
     }
 
-    // データを取得
-    const stops = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:stops`, 'json');
+    // 始発・終バスは、データを更新するときに計算してある（scripts/build-api-tables.js）
+    const stops = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:api_stops`, 'json');
 
     if (!Array.isArray(stops)) {
       return new Response(
@@ -41,7 +41,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     }
 
     // バス停を検索
-    const matchedStops = stops.filter((s: any) => s.stop_name && s.stop_name.includes(stop));
+    const matchedStops = stops.filter(([, name]: any) => name && name.includes(stop));
 
     if (matchedStops.length === 0) {
       return new Response(
@@ -50,26 +50,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       );
     }
 
-    // 停留所ごとの始発・終バスを、時刻データを1回だけ走査して求める（全時刻をまとめて持つと、処理の上限を超える）
-    const results = matchedStops.map((s: any) => ({
-      stopId: s.stop_id,
-      stopName: s.stop_name,
-      firstBus: null as string | null,
-      lastBus: null as string | null,
-      totalDepartures: 0
-    }));
-    const byStopId = new Map(results.map((result) => [result.stopId, result]));
-    for (let chunkIndex = 0; chunkIndex < 10; chunkIndex++) {
-      const chunk = await context.env.GTFS_DATA.get(`gtfs:v${currentVersion}:stop_times_${chunkIndex}`, 'json');
-      if (!chunk || !Array.isArray(chunk)) break;
-      for (const { stop_id, departure_time } of chunk) {
-        const result = byStopId.get(stop_id);
-        if (!result) continue;
-        if (result.firstBus === null || departure_time < result.firstBus) result.firstBus = departure_time;
-        if (result.lastBus === null || departure_time > result.lastBus) result.lastBus = departure_time;
-        result.totalDepartures++;
-      }
-    }
+    const results = matchedStops.map(([stopId, stopName, firstBus, lastBus, totalDepartures]: any) =>
+      ({ stopId, stopName, firstBus, lastBus, totalDepartures }));
 
     return new Response(
       JSON.stringify({

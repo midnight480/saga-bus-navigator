@@ -180,6 +180,9 @@ gtfs:v{version}:{table_name}
 - `gtfs:v20250115143045:stop_times` - 時刻表データ（分割されていない場合）
 - `gtfs:v20250115143045:stop_times_0` - 時刻表データ（分割チャンク0）
 - `gtfs:v20250115143045:stop_times_1` - 時刻表データ（分割チャンク1）
+- `gtfs:v20250115143045:api_stops`、`api_routes`、`api_trips` - APIとMCPが読む検索用の表（`gtfs_to_json.js` が作成。形は `scripts/build-api-tables.js` を参照）
+
+APIとMCPは、停留所名の検索を除いて `api_` の表だけを読みます。Cloudflareの無料プランではCPU時間が1回10ミリ秒までなので、APIで `stop_times` を読まないでください。
 
 ### バージョンポインタ
 
