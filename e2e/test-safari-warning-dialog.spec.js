@@ -313,8 +313,8 @@ test.describe('Safari警告ダイアログ', () => {
       // ダイアログが非表示になることを確認
       await expect(dialog).not.toBeVisible();
 
-      // データが読み込まれるまで待機
-      await page.waitForTimeout(2000);
+      // データの読み込み後に出る「ホーム画面に追加」の案内も閉じる
+      await page.locator('.pwa-guide .primary-button').click({ timeout: 20000 });
 
       // 検索フォームが有効になることを確認
       const departureInput = page.locator('#departure-stop');

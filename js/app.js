@@ -567,7 +567,7 @@ class UIController {
     this.setupDirectionSelector();
     
     // 多言語対応の初期化
-    this.initializeI18n();
+    this.i18nReady = this.initializeI18n();
   }
 
   /**
@@ -2786,6 +2786,9 @@ async function initializeApp() {
     // UIを有効化
     enableUI();
     
+    // ホーム画面への追加を案内（文面の翻訳を読み込んでから）
+    if (window.PwaGuide) window.uiController.i18nReady.then(() => window.PwaGuide.start());
+
     // プレースホルダーを表示
     const placeholder = document.querySelector('.results-placeholder');
     if (placeholder) {

@@ -451,3 +451,15 @@ html[lang="en"] .search-form > .form-group > .form-label { font-size: .625rem; p
 .alert-original summary { padding: 10px 0; cursor: pointer; }
 .alert-card { background: var(--color-bg-primary); box-shadow: none; }
 .alert-card .alert-header { color: var(--color-text-primary); }
+
+/* ---- ホーム画面への追加の案内 ---- */
+.pwa-guide {
+  width: min(calc(100% - 32px), 420px); margin: auto; padding: 20px; border: 0; border-radius: 12px;
+  background: var(--color-bg-secondary); color: var(--color-text-primary);
+}
+.pwa-guide::backdrop { background: rgba(0, 0, 0, .6); }
+.pwa-guide p { margin: 12px 0 0; }
+.pwa-guide a { color: var(--color-accent); }
+.pwa-guide label { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 0; cursor: pointer; }
+.pwa-guide input { flex: none; width: 20px; height: 20px; }
+.pwa-guide .primary-button { width: 100%; }

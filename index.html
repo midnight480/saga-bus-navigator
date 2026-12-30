@@ -501,6 +501,32 @@
             </div>
           </section>
 
+          <section class="usage-section" id="install-help">
+            <h3 class="usage-heading" data-i18n="modal.install_title">ホーム画面に追加する</h3>
+            <p class="usage-text" data-i18n="modal.install_intro">スマートフォンのホーム画面に追加すると、アプリのようにすぐに起動できます。アプリストアからのインストールは必要ありません。</p>
+
+            <div class="usage-item">
+              <h4 class="usage-subheading" data-i18n="modal.install_ios_title">iPhone</h4>
+              <ol class="usage-steps">
+                <li data-i18n="modal.install_ios_1">Safariでこのサイトを開き、共有ボタン（□に↑）を押します。見当たらないときは「…」を押し、「共有」を選びます。Chromeでは、アドレスバーの右にあります。</li>
+                <li data-i18n="modal.install_ios_2">一覧を下に動かし、「ホーム画面に追加」を選びます。</li>
+                <li data-i18n="modal.install_ios_3">「ウェブアプリとして開く」が表示されたら、オンにします。</li>
+                <li data-i18n="modal.install_ios_4">「追加」を押します。</li>
+              </ol>
+            </div>
+
+            <div class="usage-item">
+              <h4 class="usage-subheading" data-i18n="modal.install_android_title">Android</h4>
+              <ol class="usage-steps">
+                <li data-i18n="modal.install_android_1">Chromeでこのサイトを開き、アドレスバーの右の「︙」を押します。</li>
+                <li data-i18n="modal.install_android_2">「ホーム画面に追加」または「インストールしてショートカットを作成」を選びます。</li>
+                <li data-i18n="modal.install_android_3">「インストール」を押し、画面の案内に沿って進めます。</li>
+              </ol>
+            </div>
+
+            <p class="usage-text" data-i18n="modal.install_note">項目の名前や場所は、端末やブラウザのバージョンで変わることがあります。LINEなどのアプリの中で開いているときは、先にSafariやChromeで開き直してください。</p>
+          </section>
+
           <section class="usage-section">
             <h3 class="usage-heading" data-i18n="modal.usage_bus_stop_search">バス停の検索</h3>
             
@@ -1488,6 +1514,7 @@ fetch('https://bus.saga-city.link/api/stops/first-last?stop=佐賀駅バスセ�
   <script src="/js/favorites-backup.js"></script>
   <script src="/js/favorites-backup-view.js"></script>
   <script src="/js/view-utils.js"></script>
+  <script src="/js/pwa-guide.js"></script>
   <script src="/js/stop-picker.js"></script>
   <script src="/js/search-view.js"></script>
   <script src="/js/network-view.js"></script>
