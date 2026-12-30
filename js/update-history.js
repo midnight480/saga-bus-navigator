@@ -8,6 +8,9 @@ const UPDATE_HISTORY = [
   {
     date: '2026-12-30',
     items: [
+      { ja: 'バスの追跡で、乗車の10分前に通知を受け取れるようにしました。', en: 'When tracking a bus, you can now get a notification 10 minutes before boarding.' },
+      { ja: '時刻表を2026年12月11日版に更新し、年末年始の特別ダイヤを反映しました。', en: 'Updated the timetable to the December 11, 2026 edition, including the New Year holiday schedules.' },
+      { ja: '運行情報を最初に取得できなかったとき、そのことを表示しない不具合を直しました。', en: 'Fixed an issue where no message appeared when live bus information could not be loaded at first.' },
       { ja: 'ヘルプに「更新履歴」を追加しました。', en: 'Added What\'s New to Help.' },
       { ja: 'iPhoneとAndroidで、ホーム画面に追加する方法を案内するようにしました。', en: 'Added a guide to adding the app to the home screen on iPhone and Android.' },
       { ja: '停留所名の英語の誤りを直しました。', en: 'Corrected mistakes in the English stop names.' },
