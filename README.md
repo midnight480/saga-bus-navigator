@@ -68,7 +68,7 @@ npm test       # 単体テスト
 | 環境構築、テスト、時刻表データの更新 | [開発ガイド](docs/DEVELOPMENT.md) |
 | データの読み込みや方向判定の仕組み | [アーキテクチャ](docs/ARCHITECTURE.md) |
 | デプロイの手順 | [デプロイ手順](docs/deployment/DEPLOYMENT.md) |
-| 変更の記録 | [更新履歴](CHANGELOG.md) |
+| 変更の記録 | [アプリの更新履歴](https://bus.saga-city.link/#/help)（ヘルプの「更新履歴」） |
 | そのほかの文書と機能ごとの設計書 | [ドキュメント一覧](docs/README.md) |
 
 ## 不具合の報告・変更の提案

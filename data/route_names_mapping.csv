@@ -97,3 +97,6 @@ route_id,Japanese,English,Source
 1SAGAサンライズパーク線 [自動運転],SAGAサンライズパーク線 [自動運転],SAGA Sunrise Park Line [Autonomous],Mapped
 1ひなまつり周遊バス [臨時],ひなまつり周遊バス [臨時],Hinamatsuri Loop Bus [Temporary],Mapped
 3北波多線,北波多線,Kitahata Line,Mapped
+89乗合タクシー牛の岳線,乗合タクシー牛の岳線,Shared Taxi Ushinotake Line,Mapped
+89乗合タクシー下吉田線,乗合タクシー下吉田線,Shared Taxi Shimoyoshida Line,Mapped
+89乗合タクシー関所跡線,乗合タクシー関所跡線,Shared Taxi Sekishoato Line,Mapped
