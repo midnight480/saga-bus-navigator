@@ -9,7 +9,7 @@
 - [PWA対応の手順書](PWA.md)
 - [アーキテクチャ](ARCHITECTURE.md)
 - [E2Eテスト実行ガイド](../e2e/README.md)
-- [更新履歴](../CHANGELOG.md)
+- [更新履歴の書き方](DEVELOPMENT.md#更新履歴の書き方)
 
 ## 時刻表データ（GTFS・Cloudflare KV）
 

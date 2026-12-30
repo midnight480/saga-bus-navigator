@@ -420,6 +420,7 @@
         <li><a href="#usage" data-i18n="footer.usage">使い方</a></li>
         <li><a href="#api" data-i18n="footer.api">API</a></li>
         <li><a href="#mcp" data-i18n="footer.mcp">MCP</a></li>
+        <li><a href="#updates" data-i18n="footer.updates">更新履歴</a></li>
         <li><a href="#contact" data-i18n="footer.contact">お問い合わせ</a></li>
       </ul>
       <div class="help-credits">
@@ -452,6 +453,18 @@
           読み込んでいます…
         </iframe>
       </div>
+    </div>
+  </div>
+
+  <!-- Update History Modal（内容は js/update-history.js） -->
+  <div id="updates-modal" class="footer-modal" role="dialog" aria-labelledby="updates-modal-title" aria-modal="true" hidden>
+    <div class="footer-modal-overlay"></div>
+    <div class="footer-modal-content">
+      <div class="footer-modal-header">
+        <h2 id="updates-modal-title" class="footer-modal-title" data-i18n="footer.updates">更新履歴</h2>
+        <button type="button" class="footer-modal-close" data-i18n-aria-label="modal.close_aria" data-i18n="modal.close">×</button>
+      </div>
+      <div class="footer-modal-body" id="updates-list" tabindex="0" role="region" aria-labelledby="updates-modal-title"></div>
     </div>
   </div>
 
@@ -1516,6 +1529,7 @@ fetch('https://bus.saga-city.link/api/stops/first-last?stop=佐賀駅バスセ�
   <script src="/js/favorites-view.js"></script>
   <script src="/js/app-shell.js"></script>
   <script src="/js/app.js"></script>
+  <script src="/js/update-history.js"></script>
   <script src="/js/footer-pages.js"></script>
 </body>
 </html>

@@ -71,6 +71,10 @@ class FooterPagesController {
     if (this.mcpModal && !this.mcpModal.hasAttribute('hidden')) {
       this.translationManager.updateDOMTranslations();
     }
+    if (this.updatesModal && !this.updatesModal.hasAttribute('hidden')) {
+      this.translationManager.updateDOMTranslations();
+      this.renderUpdates();
+    }
   }
 
   /**
@@ -90,12 +94,14 @@ class FooterPagesController {
     this.contactModal = document.getElementById('contact-modal');
     this.apiModal = document.getElementById('api-modal');
     this.mcpModal = document.getElementById('mcp-modal');
+    this.updatesModal = document.getElementById('updates-modal');
     
     // リンク要素
     this.usageLink = document.querySelector('a[href="#usage"]');
     this.contactLink = document.querySelector('a[href="#contact"]');
     this.apiLink = document.querySelector('a[href="#api"]');
     this.mcpLink = document.querySelector('a[href="#mcp"]');
+    this.updatesLink = document.querySelector('a[href="#updates"]');
     
     if (!this.usageModal || !this.contactModal || !this.apiModal || !this.mcpModal) {
       console.warn('モーダル要素が見つかりません');
@@ -137,6 +143,42 @@ class FooterPagesController {
    */
   openMcpModal() {
     this.openModal(this.mcpModal);
+  }
+
+  /**
+   * 更新履歴モーダルを開く
+   */
+  openUpdatesModal() {
+    this.renderUpdates();
+    this.openModal(this.updatesModal);
+  }
+
+  /**
+   * 更新履歴（js/update-history.js）を、表示中の言語で描く
+   */
+  renderUpdates() {
+    const language = this.translationManager && this.translationManager.getLanguage() === 'en' ? 'en' : 'ja';
+    const format = new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'ja-JP', { dateStyle: 'long', timeZone: 'UTC' });
+    const sections = window.UPDATE_HISTORY.map(({ date, items }) => {
+      const section = document.createElement('section');
+      section.className = 'usage-section';
+      const heading = document.createElement('h3');
+      heading.className = 'usage-heading';
+      const time = document.createElement('time');
+      time.dateTime = date;
+      time.textContent = format.format(new Date(date));
+      heading.append(time);
+      const list = document.createElement('ul');
+      list.className = 'usage-steps';
+      list.append(...items.map(item => {
+        const row = document.createElement('li');
+        row.textContent = item[language];
+        return row;
+      }));
+      section.append(heading, list);
+      return section;
+    });
+    document.getElementById('updates-list').replaceChildren(...sections);
   }
 
   /**
@@ -301,11 +343,19 @@ class FooterPagesController {
       });
     }
     
+    if (this.updatesLink) {
+      this.updatesLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.openUpdatesModal();
+      });
+    }
+    
     // モーダル閉じる処理
     this.attachCloseListeners(this.usageModal);
     this.attachCloseListeners(this.contactModal);
     this.attachCloseListeners(this.apiModal);
     this.attachCloseListeners(this.mcpModal);
+    this.attachCloseListeners(this.updatesModal);
     
     // タブ切り替え
     this.attachTabListeners();
