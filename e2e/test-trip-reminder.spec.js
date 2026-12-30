@@ -1,5 +1,5 @@
 /**
- * 追跡画面の「乗車10分前に通知する」
+ * 追跡画面の「乗車10分前に通知する」「降車の1つ前で通知する」
  */
 const { test, expect } = require('@playwright/test');
 
@@ -9,7 +9,7 @@ const QUERY = new URLSearchParams({ trip: TRIP, from: 'ゆめタウン佐賀', t
 test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Tokyo', locale: 'ja-JP' });
 
 /** 通知サービスには接続せず、購読と許可の結果だけを置き換えて開く */
-async function open(page, time, { permission = 'granted', supported = true, date = '2026-12-08' } = {}) {
+async function open(page, time, { permission = 'granted', supported = true, date = '2026-12-08', to } = {}) {
   const requests = [];
   await page.clock.setFixedTime(new Date(`${date}T${time}:00+09:00`));
   await page.route('**/api/*', route => {
@@ -27,12 +27,15 @@ async function open(page, time, { permission = 'granted', supported = true, date
     window.Notification = { permission: 'default', requestPermission: async () => (window.Notification.permission = permission) };
     if (!supported) delete window.PushManager;
   }, { permission, supported });
-  await page.goto(`http://localhost:8788/#/live?${QUERY}`);
+  await page.goto(`http://localhost:8788/#/live?${to ? new URLSearchParams({ trip: TRIP, from: 'ゆめタウン佐賀', to }) : QUERY}`);
   await expect(page.locator('.trip-stops li')).toHaveCount(8, { timeout: 30000 });
   return requests;
 }
 const checkbox = page => page.getByRole('checkbox', { name: '乗車10分前に通知する' });
-const note = page => page.locator('.trip-reminder p');
+const note = page => page.locator('#trip-reminder-board');
+const alight = page => page.getByRole('checkbox', { name: '降車の1つ前で通知する' });
+const alightNote = page => page.locator('#trip-reminder-alight');
+const problem = page => page.locator('#trip-reminder-problem');
 
 test('オンにすると予約し、開き直しても表示が残り、オフにすると取り消す', async ({ page }) => {
   const requests = await open(page, '15:00');
@@ -55,7 +58,8 @@ test('オンにすると予約し、開き直しても表示が残り、オフ�
 test('許可されなかったときは、理由を表示してオフのままにする', async ({ page }) => {
   const requests = await open(page, '15:00', { permission: 'denied' });
   await checkbox(page).click();
-  await expect(note(page)).toContainText('通知が許可されていません');
+  await expect(problem(page)).toContainText('通知が許可されていません');
+  await expect(page.locator('.trip-reminder')).toHaveText(/^乗車10分前に通知する降車の1つ前で通知する通知が許可/);
   await expect(checkbox(page)).not.toBeChecked();
   expect(requests).toHaveLength(0);
 });
@@ -66,8 +70,49 @@ test('出発まで10分を切った便は、通知できないと伝える', asy
   await expect(checkbox(page)).toBeDisabled();
 });
 
-test('出発した便には表示せず、今日運行しない便ではその旨を伝える', async ({ page }) => {
+test('降車の通知を予約し、乗車の通知とは別々にオン・オフできる', async ({ page }) => {
+  const requests = await open(page, '15:00');
+  await alight(page).check();
+  await expect(alightNote(page)).toContainText('推定');
+  await checkbox(page).check();
+  await expect(note(page)).toContainText('目安');
+  const [first, second] = requests.filter(([method]) => method === 'POST').map(([, body]) => body.reminder);
+  expect(first).toMatchObject({ alightIndex: 7, to: '佐賀駅バスセンター 1番のりば' });
+  expect(first.before).not.toBe('');
+  await expect(alightNote(page)).toContainText(first.before);
+  expect(second.alightIndex).toBeNull();
+  await alight(page).uncheck();
+  await expect(alightNote(page)).not.toContainText('推定');
+  expect(requests.at(-1)).toEqual(['DELETE', expect.objectContaining({ id: first.id })]);
+  await expect(checkbox(page)).toBeChecked();
+});
+
+test('乗った後も降車の通知を設定でき、1つ前を過ぎたら設定できない', async ({ page }) => {
   await open(page, '15:41');
+  await expect(checkbox(page)).toHaveCount(0);
+  await expect(alight(page)).toBeEnabled();
+  await page.goto('about:blank');
+  await open(page, '15:54');
+  await expect(alightNote(page)).toContainText('1つ前の停留所を過ぎた');
+  await expect(alight(page)).toBeDisabled();
+});
+
+test('乗った次の停留所で降りるときは、降車の通知を使えないと伝える', async ({ page }) => {
+  await open(page, '15:00');
+  const next = await page.evaluate(trip => {
+    const { dataLoader } = window.liveView;
+    const row = dataLoader.stopTimes.find(item => item.trip_id === trip && Number(item.stop_sequence) === 2);
+    return dataLoader.gtfsStops.find(stop => stop.stop_id === row.stop_id).stop_name;
+  }, TRIP);
+  await page.goto('about:blank');
+  await open(page, '15:00', { to: next });
+  await expect(alightNote(page)).toContainText('乗った次の停留所で降りる');
+  await expect(alight(page)).toBeDisabled();
+  await expect(checkbox(page)).toBeEnabled();
+});
+
+test('降りた便には表示せず、今日運行しない便ではその旨を伝える', async ({ page }) => {
+  await open(page, '15:56');
   await expect(page.locator('.trip-reminder')).toHaveCount(0);
   await page.goto('about:blank');
   await open(page, '15:00', { date: '2026-12-06' });
@@ -80,7 +125,8 @@ test.describe('iPhoneのSafari', () => {
   test('ホーム画面への追加を案内する', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('hidePwaGuide', 'true'));
     await open(page, '15:00', { supported: false });
-    await expect(note(page)).toContainText('ホーム画面に追加');
+    await expect(problem(page)).toContainText('ホーム画面に追加');
     await expect(checkbox(page)).toBeDisabled();
+    await expect(alight(page)).toBeDisabled();
   });
 });

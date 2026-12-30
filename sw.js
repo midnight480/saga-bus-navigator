@@ -11,7 +11,10 @@ const TEXTS = {
     late: minutes => `約${minutes}分遅れて運行しています。`,
     early: minutes => `約${minutes}分早く運行しています。`,
     onTime: 'ほぼ時刻表どおりに運行しています。',
-    unknown: '遅れの情報はまだありません。'
+    unknown: '遅れの情報はまだありません。',
+    alightTitle: to => `もうすぐ降車です: ${to}`,
+    alight: before => `まもなく${before}です。その次で降ります。`,
+    estimated: 'バスの位置が分からないため、時刻表と遅れの情報から推定しています。'
   },
   en: {
     title: (time, from) => `${time} from ${from}`,
@@ -19,7 +22,10 @@ const TEXTS = {
     late: minutes => `Running about ${minutes} min late.`,
     early: minutes => `Running about ${minutes} min early.`,
     onTime: 'Running about on time.',
-    unknown: 'No delay information yet.'
+    unknown: 'No delay information yet.',
+    alightTitle: to => `Your stop is coming up: ${to}`,
+    alight: before => `Next is ${before}. Get off at the stop after that.`,
+    estimated: 'The bus location is unknown, so this is estimated from the timetable and delays.'
   }
 };
 
@@ -34,9 +40,15 @@ function boardMessage({ lang, departAt, delay, route, from, to }) {
   return { title: text.title(time, from), body: `${text.trip(route, to)}\n${status}` };
 }
 
+/** 降りる停留所の1つ前の通知の文章。1つ前で降りてしまわないよう、その停留所の名前も伝える */
+function alightMessage({ lang, route, to, before, estimated }) {
+  const text = TEXTS[lang] || TEXTS.ja;
+  return { title: text.alightTitle(to), body: [route, text.alight(before), estimated && text.estimated].filter(Boolean).join('\n') };
+}
+
 self.addEventListener('push', event => {
   const data = event.data.json();
-  const { title, body } = boardMessage(data);
+  const { title, body } = data.type === 'alight' ? alightMessage(data) : boardMessage(data);
   // iPhoneでは、受け取ったら必ず通知を表示しないと、購読が取り消される。
   // tagが同じ通知は置き換わるため、再送で2回届いても1件だけになる
   event.waitUntil(self.registration.showNotification(title, {

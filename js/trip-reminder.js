@@ -1,54 +1,68 @@
 /**
- * TripReminder - 追跡画面の「乗車10分前に通知する」
+ * TripReminder - 追跡画面の「乗車10分前に通知する」「降車の1つ前で通知する」
  * 予約はサーバー（/api/push）に預け、この端末にはオン・オフの表示に使う控えだけを残す。
  */
 class TripReminder {
   /** @param {function(): void} onChange 状態が変わり、描き直しが必要なときに呼ぶ */
   constructor(onChange) {
     this.onChange = onChange;
-    this.saving = false;
+    this.saving = null; // 設定している途中の通知のid
     this.error = null; // { id, key }
   }
 
-  /** @returns {Element|null} 設定欄。乗る停留所が決まっていない便や、出発した後はnull */
+  /** @returns {Element|null} 設定欄。乗る停留所が決まっていない便や、降りた後はnull */
   render(context) {
     if (context.fromIndex < 0) return null;
     const { h, t } = ViewUtils;
-    const plan = TripReminder.plan(context);
-    if (!plan) return null;
+    const plans = TripReminder.plans(context);
+    if (!plans) return null;
     const box = (...children) => h('div.trip-reminder', {}, children);
-    if (plan.notToday) return box(h('p', {}, t('reminder.not_today')));
+    if (plans.notToday) return box(h('p', {}, t('reminder.not_today')));
 
+    const rows = [];
+    // 使えない理由は2つの通知で同じため、まとめて1回だけ表示する
+    const problem = plans.some(({ closed, id }) => !closed && !TripReminder.isSaved(id)) ? TripReminder.problem() : null;
+    plans.forEach(plan => rows.push(...this.renderPlan(plan, context, problem)));
+    if (problem) {
+      rows.push(h('p', { id: 'trip-reminder-problem', role: 'status', class: problem === 'denied' ? 'is-error' : null }, t(`reminder.${problem}`)));
+    }
+    return box(...rows);
+  }
+
+  renderPlan(plan, context, problem) {
+    const { h, t } = ViewUtils;
+    const { type, id, closed } = plan;
+    const noteId = `trip-reminder-${type}`;
     const time = window.timeUtils.formatTime(plan.sendAt.getHours(), plan.sendAt.getMinutes());
-    const enabled = TripReminder.saved().some(({ id }) => id === plan.id);
-    const problem = enabled ? null : TripReminder.problem();
-    const late = plan.sendAt <= new Date();
-    const failed = this.error && this.error.id === plan.id ? this.error.key : null;
-    let message = t(enabled ? 'reminder.scheduled' : 'reminder.hint', { time });
-    if (this.saving) message = t('reminder.saving');
-    else if (late) message = t(enabled ? 'reminder.done' : 'reminder.too_late', { time });
-    else if (problem || failed) message = t(`reminder.${problem || failed}`);
+    const enabled = TripReminder.isSaved(id);
+    const saving = this.saving === id;
+    const failed = this.error && this.error.id === id && this.error.key !== problem ? this.error.key : null;
+    let message = t(`reminder.${type}_${enabled ? 'scheduled' : 'hint'}`, { time, stop: plan.before });
+    if (saving) message = t('reminder.saving');
+    else if (closed) message = t(enabled ? 'reminder.done' : `reminder.${closed}`);
+    else if (failed) message = t(`reminder.${failed}`);
+    else if (problem && !enabled) message = null;
 
     const checkbox = h('input', {
       type: 'checkbox',
-      'aria-describedby': 'trip-reminder-note',
+      'aria-describedby': message ? noteId : 'trip-reminder-problem',
       onchange: () => this.toggle(checkbox.checked, plan, context)
     });
-    checkbox.checked = this.saving ? this.target : enabled;
+    checkbox.checked = saving ? this.target : enabled;
     // 許可されていない場合は、設定を変えた後に押し直せるようにしておく
-    checkbox.disabled = this.saving || late || (Boolean(problem) && problem !== 'denied');
-    return box(
-      h('label', {}, checkbox, t('reminder.board')),
-      h('p', { id: 'trip-reminder-note', role: 'status', class: !this.saving && !late && (problem === 'denied' || failed) ? 'is-error' : null }, message));
+    checkbox.disabled = Boolean(this.saving || closed || (problem && problem !== 'denied' && !enabled));
+    return [
+      h('label', {}, checkbox, t(`reminder.${type}`)),
+      message && h('p', { id: noteId, role: 'status', class: !saving && !closed && failed ? 'is-error' : null }, message)
+    ];
   }
 
   /**
-   * 次に乗る停留所を出発する日時を求める
-   * @returns {{id: string, sendAt: Date, departAt: Date, dayStart: Date}|{notToday: true}|null}
+   * 次に乗る便の、乗車と降車の通知の予定を求める。closedは、もう設定できない理由
+   * @returns {{type: string, id: string, sendAt: Date, until: Date, departAt: Date, dayStart: Date, closed: string|null}[]|{notToday: true}|null}
    */
-  static plan({ trip, rows, fromIndex }, now = new Date()) {
+  static plans({ trip, rows, fromIndex, toIndex, names, passed = null, tracked = false }, now = new Date()) {
     if (!window.serviceCalendar) return null;
-    const minutes = TripReminder.minutesOf(rows[fromIndex].departure_time);
     let runsToday = false;
     // 24時台以降の便は、前日のダイヤとして扱われる
     for (const offset of [-1, 0]) {
@@ -56,14 +70,33 @@ class TripReminder {
       const services = window.serviceCalendar.activeServices(dayStart);
       if (!services || !services.has(trip.service_id)) continue;
       if (offset === 0) runsToday = true;
-      const departAt = new Date(dayStart.getTime() + minutes * 60000);
-      if (departAt <= now) continue;
-      return {
-        id: `board:${trip.trip_id}:${fromIndex}:${dayStart.getTime()}`,
-        sendAt: new Date(departAt.getTime() - 10 * 60000),
-        departAt,
-        dayStart
-      };
+      const at = time => new Date(dayStart.getTime() + TripReminder.minutesOf(time) * 60000);
+      const departAt = at(rows[fromIndex].departure_time);
+      const plans = [];
+      if (departAt > now) {
+        const sendAt = new Date(departAt.getTime() - 10 * 60000);
+        plans.push({
+          type: 'board', id: `board:${trip.trip_id}:${fromIndex}:${dayStart.getTime()}`,
+          sendAt, until: departAt, departAt, dayStart, closed: sendAt <= now ? 'board_late' : null
+        });
+      }
+      if (toIndex > fromIndex) {
+        const sendAt = at(rows[toIndex - 1].arrival_time);
+        const alightAt = at(rows[toIndex].arrival_time);
+        // 遅れて走っている便は、時刻表の時刻を過ぎても、まだ着いていない
+        const riding = tracked && passed !== null && passed < toIndex;
+        if (alightAt > now || (riding && now - alightAt < TripReminder.MAX_DELAY)) {
+          let closed = null;
+          if (toIndex - fromIndex === 1) closed = 'alight_next';
+          else if (departAt <= now && (passed === null ? sendAt <= now : passed >= toIndex - 1)) closed = 'alight_late';
+          plans.push({
+            type: 'alight', id: `alight:${trip.trip_id}:${toIndex}:${dayStart.getTime()}`,
+            sendAt, until: new Date(alightAt.getTime() + TripReminder.MAX_DELAY), departAt, dayStart, closed,
+            before: ViewUtils.stopName(names[toIndex - 1])
+          });
+        }
+      }
+      if (plans.length > 0) return plans;
     }
     return runsToday ? null : { notToday: true };
   }
@@ -82,7 +115,7 @@ class TripReminder {
   }
 
   async toggle(on, plan, context) {
-    this.saving = true;
+    this.saving = plan.id;
     this.target = on;
     this.error = null;
     try {
@@ -96,7 +129,7 @@ class TripReminder {
       console.warn('[TripReminder] 通知を設定できませんでした:', error);
       this.error = { id: plan.id, key: error.key || 'failed' };
     }
-    this.saving = false;
+    this.saving = null;
     this.onChange();
   }
 
@@ -109,6 +142,7 @@ class TripReminder {
       subscription,
       reminder: {
         id: plan.id,
+        alightIndex: plan.type === 'alight' ? toIndex : null,
         tripId: trip.trip_id,
         departAt: plan.departAt.getTime(),
         dayStart: plan.dayStart.getTime(),
@@ -121,10 +155,11 @@ class TripReminder {
         route: routeName(route.route_long_name),
         from: stopName(names[fromIndex]),
         to: toIndex >= 0 ? stopName(names[toIndex]) : '',
+        before: plan.before || '',
         url: `/#/live?${query}`
       }
     });
-    TripReminder.save([...TripReminder.saved().filter(({ id }) => id !== plan.id), { id: plan.id, until: plan.departAt.getTime() }]);
+    TripReminder.save([...TripReminder.saved().filter(({ id }) => id !== plan.id), { id: plan.id, until: plan.until.getTime() }]);
   }
 
   static async cancel(plan) {
@@ -161,7 +196,11 @@ class TripReminder {
     return response.json();
   }
 
-  /** 予約の控え。出発した便の分は除く */
+  static isSaved(id) {
+    return TripReminder.saved().some(item => item.id === id);
+  }
+
+  /** 予約の控え。終わった便の分は除く */
   static saved() {
     try {
       const list = JSON.parse(localStorage.getItem(TripReminder.STORAGE_KEY)) || [];
@@ -177,6 +216,8 @@ class TripReminder {
 }
 
 TripReminder.STORAGE_KEY = 'tripReminders';
+/** 降りる予定の時刻をこれだけ過ぎたら、通知は終わったとみなす（push-worker/src/reminder.tsのMAX_DELAY_MSと同じ） */
+TripReminder.MAX_DELAY = 2 * 60 * 60 * 1000;
 
 if (typeof window !== 'undefined') window.TripReminder = TripReminder;
 if (typeof module !== 'undefined' && module.exports) module.exports = TripReminder;

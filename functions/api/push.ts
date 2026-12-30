@@ -1,7 +1,7 @@
 /**
  * プッシュ通知の予約（送信はpush-worker/のWorkerが行う）
  * GET     購読に使う公開鍵を返す
- * POST    { subscription, reminder } 乗車10分前の通知を予約する（reminderはpush-worker/src/reminder.ts）
+ * POST    { subscription, reminder } 乗車10分前、または降車の1つ前の通知を予約する（reminderはpush-worker/src/reminder.ts）
  * DELETE  { subscription, id } 予約を取り消す
  *
  * 他のサイトからは使わせないため、CORSヘッダーは付けない。
