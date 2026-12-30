@@ -220,7 +220,7 @@ const HeadsignTranslator = (() => {
     '宝当桟橋': 'Hoto Pier',
     '富士大和温泉病院': 'Fuji Yamato Onsen Hospital',
     '富士小学校前': 'Fuji Elementary School',
-    '小々森北': 'Kogomori North',
+    '小々森北': 'Kogomori Kita',
     '小切': 'Kogiri',
     '小加倉': 'Kogakura',
     '小城': 'Ogi',

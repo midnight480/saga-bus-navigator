@@ -57,6 +57,23 @@ describe('時刻表データの英語表示', () => {
   it('停留所名', () => {
     const names = mapping('bus_stops_mapping');
     expect(Array.from(new Set(gtfs.stops.map(s => s.stop_name))).filter(name => !names.get(name))).toEqual([]);
+    expect(Array.from(names.values()).filter(name => JAPANESE.test(name) || name.includes('々'))).toEqual([]);
+  });
+
+  it('別の停留所が同じ英語名にならない', () => {
+    const byEnglish = new Map();
+    mapping('bus_stops_mapping').forEach((english, japanese) =>
+      byEnglish.set(english, [...(byEnglish.get(english) || []), japanese.replace(/前?(\(\d+\))?$/, '')]));
+    // 「高木瀬公民館」と「高木瀬公民館前」のような「前」の有無だけの違いは同じ場所として扱う
+    expect(Array.from(byEnglish).filter(([, names]) => new Set(names).size > 1)).toEqual([]);
+  });
+
+  it('行き先の地名と停留所名のつづりがそろっている', () => {
+    const differs = Array.from(mapping('bus_stops_mapping')).filter(([japanese, english]) => {
+      const destination = HeadsignTranslator.translate(japanese);
+      return !/[（(・]/.test(japanese) && !JAPANESE.test(destination) && destination !== english;
+    });
+    expect(differs).toEqual([]);
   });
 });
 

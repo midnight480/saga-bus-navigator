@@ -1,5 +1,5 @@
 route_id,Japanese,English,Source
-1ゆめタウン線,ゆめタウン線,Yume Town Line,Mapped
+1ゆめタウン線,ゆめタウン線,Youme Town Line,Mapped
 1中折線,中折線,"Nakaore, Creo Park Nabeshima Line",Mapped
 1二俣線,二俣線,"Futamata, Kinryu Line",Mapped
 1今宿・道崎線,今宿・道崎線,"Imashuku, Michisaki Line",Mapped
@@ -42,37 +42,37 @@ route_id,Japanese,English,Source
 3前原北原線,前原北原線,Maebaru - Kitabaru Line,Auto-translated
 3古湯線,古湯線,Furuyu Line,Mapped
 3呼子線,呼子線,Yobuko Line,Auto-translated
-3呼子～加部島線,呼子～加部島線,Yobuko - Kabe Shima Line,Auto-translated
+3呼子～加部島線,呼子～加部島線,Yobuko - Kabeshima Line,Auto-translated
 3呼子～台場・浜線,呼子～台場・浜線,"Yobuko - Daiba, Hama Line",Auto-translated
-3呼子～青翔線,呼子～青翔線,Yobuko - Seishou Line,Auto-translated
+3呼子～青翔線,呼子～青翔線,Yobuko - Seisho Line,Auto-translated
 3唐津-伊万里線,唐津-伊万里線,Karatsu - Imari Line,Auto-translated
 3唐津-佐賀線,唐津-佐賀線,Karatsu - Saga Line,Auto-translated
-3大島・小加倉線,大島・小加倉線,"Ooshima, Kokagura Line",Auto-translated
+3大島・小加倉線,大島・小加倉線,"Oshima, Kogakura Line",Auto-translated
 3大良線,大良線,Daira Line,Auto-translated
 3川原線,川原線,Kawara Line,Auto-translated
 3曽根線（有田経由）,曽根線（有田経由）,Sone Line (via Arita),Auto-translated
 3曽根線（波多江経由）,曽根線（波多江経由）,Sone Line (via Hatae),Auto-translated
 3有浦線,有浦線,Ariura Line,Auto-translated
 3東唐津線,東唐津線,Higashi Karatsu Line,Auto-translated
-3東山田線,東山田線,Higashiyama Ta Line,Auto-translated
+3東山田線,東山田線,Higashiyamada Line,Auto-translated
 3武雄-多久線,武雄-多久線,Takeo - Taku Line,Auto-translated
 3深江線,深江線,Fukae Line,Auto-translated
 3湊・波戸岬線,湊・波戸岬線,"Minato, Hado Cape Line",Auto-translated
-3産業団地線,産業団地線,Sangyou Danchi Line,Auto-translated
-3白糸線,白糸線,Shiroito Line,Auto-translated
-3篠原線,篠原線,Shinohara Line,Auto-translated
+3産業団地線,産業団地線,Industrial Park Line,Auto-translated
+3白糸線,白糸線,Shiraito Line,Auto-translated
+3篠原線,篠原線,Shinowara Line,Auto-translated
 3糸島サンセットライン,糸島サンセットライン,Itoshima Sunset Line,Auto-translated
 3船越線,船越線,Funakoshi Line,Auto-translated
 3芥屋線,芥屋線,Keya Line,Auto-translated
-3西の浦線,西の浦線,Nishi-no-Ura Line,Auto-translated
+3西の浦線,西の浦線,Nishinoura Line,Auto-translated
 3野元・名護屋浜線,野元・名護屋浜線,"Nomoto, Nagoyahama Line",Auto-translated
-3野北・二見ヶ浦線,野北・二見ヶ浦線,"Nokita, Futamigaura Line",Auto-translated
+3野北・二見ヶ浦線,野北・二見ヶ浦線,"Nogita, Futamigaura Line",Auto-translated
 3雷山線,雷山線,Raizan Line,Auto-translated
 4モラージュ佐賀線,モラージュ佐賀線,Mallage Saga Line,Auto-translated
 4下吉田線,下吉田線,Shimoyoshida Line,Auto-translated
 4佐賀線,佐賀線,Saga Line,Auto-translated
 4吉田線,吉田線,Yoshida Line,Auto-translated
-4大野線,大野線,Oono Line,Auto-translated
+4大野線,大野線,Ono Line,Auto-translated
 4大阪線（乗合高速バス）,大阪線（乗合高速バス）,Osaka Line (Highway Bus),Auto-translated
 4太良線,太良線,Tara Line,Auto-translated
 4奥山線,奥山線,Okuyama Line,Auto-translated
@@ -93,7 +93,7 @@ route_id,Japanese,English,Source
 81三瀬神埼線,三瀬神埼線,Mitsuse Kanzaki Line,Mapped
 89乗合タクシー上久間線,乗合タクシー上久間線,Shared Taxi Kamikuma Line,Auto-translated
 89乗合タクシー春日線,乗合タクシー春日線,Shared Taxi Kasuga Line,Auto-translated
-89乗合タクシー大野原線,乗合タクシー大野原線,Shared Taxi Oonohara Line,Auto-translated
+89乗合タクシー大野原線,乗合タクシー大野原線,Shared Taxi Onohara Line,Auto-translated
 1SAGAサンライズパーク線 [自動運転],SAGAサンライズパーク線 [自動運転],SAGA Sunrise Park Line [Autonomous],Mapped
 1ひなまつり周遊バス [臨時],ひなまつり周遊バス [臨時],Hinamatsuri Loop Bus [Temporary],Mapped
 3北波多線,北波多線,Kitahata Line,Mapped
