@@ -29,14 +29,10 @@ test('Androidで案内を出し、チェックを付けて閉じると次から�
   await page.context().close();
 });
 
-test('iPhoneのSafariでは、警告を閉じたあとに案内を出す', async ({ browser }) => {
+test('iPhoneのSafariで案内を出し、くわしい手順を開ける', async ({ browser }) => {
   const page = await openAs(browser, IPHONE);
   const guide = page.locator('.pwa-guide');
-  await expect(page.locator('.safari-warning-overlay')).toBeVisible();
-  await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30000 });
-  await expect(guide).toBeHidden();
-  await page.locator('.safari-warning-ok-button').click();
-  await expect(guide).toContainText('共有ボタン');
+  await expect(guide).toContainText('共有ボタン', { timeout: 20000 });
   await guide.getByRole('button', { name: 'くわしい手順を見る' }).click();
   await expect(guide).toBeHidden();
   await expect(page.locator('#install-help h3')).toBeInViewport();

@@ -27,7 +27,7 @@
 
 ## 対応ブラウザ
 
-Chrome と Edge の最新版で開発・テストしています。Firefox と Safari（iOS を含む）は動作保証の対象外です。
+Chrome と Edge の最新版で開発・テストしています。iPhone の Safari でも動作を確認しています。Firefox と Mac の Safari は動作保証の対象外です。
 
 ## REST API・MCPサーバー
 
