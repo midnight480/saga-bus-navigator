@@ -202,6 +202,9 @@ class SafariWarningDialog {
       this.dialogElement = null;
       this.checkboxElement = null;
       this.okButtonElement = null;
+
+      // ホーム画面への追加の案内（pwa-guide.js）が、閉じるのを待っている
+      window.dispatchEvent(new Event('safariWarningClosed'));
     } catch (error) {
       console.error('警告ダイアログの非表示に失敗しました:', error);
     }

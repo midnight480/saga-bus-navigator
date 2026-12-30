@@ -110,6 +110,15 @@ class FooterPagesController {
   }
 
   /**
+   * 使い方の「ホーム画面に追加する」を開く
+   */
+  openInstallHelp() {
+    this.switchTab('usage');
+    this.openUsageModal();
+    document.getElementById('install-help').scrollIntoView();
+  }
+
+  /**
    * お問い合わせモーダルを開く
    */
   openContactModal() {
@@ -371,5 +380,5 @@ class FooterPagesController {
 
 // 初期化
 document.addEventListener('DOMContentLoaded', () => {
-  new FooterPagesController();
+  window.footerPages = new FooterPagesController();
 });

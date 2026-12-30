@@ -6,6 +6,7 @@
 
 - [使い方ガイド](USER_GUIDE.md)
 - [開発ガイド](DEVELOPMENT.md)
+- [PWA対応の手順書](PWA.md)
 - [アーキテクチャ](ARCHITECTURE.md)
 - [E2Eテスト実行ガイド](../e2e/README.md)
 - [更新履歴](../CHANGELOG.md)
