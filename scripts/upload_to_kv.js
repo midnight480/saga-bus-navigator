@@ -308,7 +308,7 @@ async function uploadToKV(jsonDir, accountId, apiToken, namespaceId) {
         
         const key = generateKey(version, filename);
         console.log(`  キー: ${key}`);
-        console.log(`  データ件数: ${data.length}件`);
+        console.log(`  データ件数: ${(data.trips || data).length}件`);
         
         // KVに保存（リトライ付き）
         await retryWithBackoff(() => putKV(accountId, apiToken, namespaceId, key, data));

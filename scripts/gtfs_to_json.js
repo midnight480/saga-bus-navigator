@@ -22,6 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const { promisify } = require('util');
 const JSZip = require('jszip');
+const { buildApiTables } = require('./build-api-tables');
 const { Logger, ErrorHandler, GTFSError, ErrorCategory } = require('./error-handler');
 
 const readFile = promisify(fs.readFile);
@@ -180,7 +181,7 @@ async function saveJson(outputPath, data) {
   const jsonString = JSON.stringify(data, null, 0);
   await writeFile(outputPath, jsonString, 'utf8');
   const sizeMB = Buffer.byteLength(jsonString, 'utf8') / 1024 / 1024;
-  console.log(`  ✓ ${path.basename(outputPath)} に保存 (${data.length}件, ${sizeMB.toFixed(2)}MB)`);
+  console.log(`  ✓ ${path.basename(outputPath)} に保存 (${(data.trips || data).length}件, ${sizeMB.toFixed(2)}MB)`);
 }
 
 /**
@@ -241,6 +242,7 @@ async function processGTFSZip(zipPath, outputDir) {
     };
 
     // 各GTFSファイルを処理
+    const tables = {};
     for (const filename of GTFS_FILES) {
       try {
         const file = zip.file(filename);
@@ -262,6 +264,7 @@ async function processGTFSZip(zipPath, outputDir) {
         
         // テーブル名を決定（拡張子を除去）
         const tableName = filename.replace('.txt', '');
+        tables[tableName] = data;
         
         // データサイズをチェック
         const dataSize = getDataSize(data);
@@ -288,6 +291,18 @@ async function processGTFSZip(zipPath, outputDir) {
           error: error.message
         });
         // エラーが発生しても他のファイルの処理を続行
+      }
+    }
+
+    // APIとMCPが読む表を生成
+    if (['stops', 'routes', 'trips', 'stop_times'].every(name => tables[name])) {
+      try {
+        for (const [name, data] of Object.entries(buildApiTables(tables))) {
+          await saveJson(path.join(outputDir, `${name}.json`), data);
+        }
+      } catch (error) {
+        logger.error('API用の表を作れませんでした', error);
+        stats.errors.push({ file: 'api_*.json', error: error.message });
       }
     }
 
