@@ -218,7 +218,8 @@ describe('DataLoader - 方向別時刻表インデックス プロパティテ�
     it('should not duplicate entries in the index', () => {
       fc.assert(
         fc.property(
-          fc.array(
+          // 同じ便の同じ停車順は1回しかないので、データも重複させない
+          fc.uniqueArray(
             fc.record({
               routeNumber: nonEmptyString(1, 10),
               tripId: nonEmptyString(1, 20),
@@ -231,7 +232,7 @@ describe('DataLoader - 方向別時刻表インデックス プロパティテ�
               operator: nonEmptyString(1, 20),
               direction: fc.oneof(fc.constant('0'), fc.constant('1'), fc.constant('unknown'))
             }),
-            { minLength: 1, maxLength: 50 }
+            { minLength: 1, maxLength: 50, selector: entry => `${entry.tripId}-${entry.stopSequence}` }
           ),
           (timetableData) => {
             const loader = new DataLoader();

@@ -395,15 +395,17 @@ class RealtimeVehicleController {
    * @returns {Array<Object>} stop_times.txtの行
    */
   getStopTimesForTrip(tripId) {
-    if (this._stopTimesIndexSource !== this.stopTimes) {
+    // initialize()は翻訳データを待ってから動くため、それより先に画面から呼ばれることがある
+    const stopTimes = this.stopTimes || this.dataLoader.stopTimes;
+    if (this._stopTimesIndexSource !== stopTimes) {
       this._stopTimesIndex = new Map();
-      this.stopTimes.forEach(st => {
+      stopTimes.forEach(st => {
         if (!this._stopTimesIndex.has(st.trip_id)) this._stopTimesIndex.set(st.trip_id, []);
         this._stopTimesIndex.get(st.trip_id).push(st);
       });
       this._stopTimesIndex.forEach(list =>
         list.sort((a, b) => parseInt(a.stop_sequence) - parseInt(b.stop_sequence)));
-      this._stopTimesIndexSource = this.stopTimes;
+      this._stopTimesIndexSource = stopTimes;
     }
     return this._stopTimesIndex.get(tripId) || [];
   }
