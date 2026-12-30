@@ -16,6 +16,7 @@ class LiveView {
     this.stopById = new Map(this.dataLoader.gtfsStops.map(stop => [stop.stop_id, stop]));
 
     this.tracking = null; // 追跡中の便 {tripId, from, to}
+    this.reminder = new TripReminder(() => this.renderTrip());
     this.tripPanel = document.getElementById('live-trip');
     this.list = document.getElementById('live-list');
     this.status = document.getElementById('live-status');
@@ -263,6 +264,7 @@ class LiveView {
         live && live.position ? ` ${live.position}` : null,
         live && time ? `（${t('live.updated', { time })}）` : null,
         estimated && passed !== null && h('small', {}, t('live.estimated'))),
+      this.reminder.render({ trip, rows, fromIndex, toIndex, names, route, stopById: this.stopById }),
       h('ol.stop-line.trip-stops', { color: this.colors.get(trip.route_id) }, rows.map((row, index) => {
         const classes = [
           passed !== null && index <= passed ? 'is-passed' : '',

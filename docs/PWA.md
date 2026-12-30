@@ -11,10 +11,30 @@
 | Android 用のアイコン（192px、512px、マスク可能） | 対応済み | `manifest.json`、`icons/` |
 | iPhone 用のアイコン | 対応済み | `index.html` の `apple-touch-icon` |
 | 初めて開いた人への案内 | 対応済み | `js/pwa-guide.js` |
-| オフラインでの表示 | 未対応 | Service Worker がないため |
-| プッシュ通知 | 未対応 | |
+| オフラインでの表示 | 未対応 | Service Worker は通知の受け取りだけに使い、画面やデータを保存しないため |
+| プッシュ通知 | 対応済み（乗車10分前） | `sw.js`、`js/trip-reminder.js`、`functions/api/push.ts`、`push-worker/` |
 
-Android の Chrome は、バージョン108から Service Worker がなくてもインストールできます。オフラインで使えるようにする場合は、Service Worker が必要です。
+Android の Chrome は、バージョン108から Service Worker がなくてもインストールできます。オフラインで使えるようにする場合は、`sw.js` に保存の処理を加える必要があります。
+
+## プッシュ通知の仕組み
+
+1. 追跡画面で「乗車10分前に通知する」をオンにすると、`js/trip-reminder.js` が通知の許可を求め、購読の情報と便の時刻を `/api/push` に送ります。
+2. `functions/api/push.ts` は、内部の接続（`wrangler.toml` の `PUSH`）で `push-worker/` の Worker に渡します。Pages の中には Durable Objects を置けないため、Worker を分けています。
+3. Worker は端末ごとに予約を保存し、時刻になると運行情報から遅れを調べて送ります。すべて送り終えるか取り消すと、購読の情報を消します。
+4. `sw.js` が受け取り、通知の文章を作って表示します。
+
+iPhone では iOS 16.4 以降で、ホーム画面に追加したアプリから開いたときだけ使えます。
+
+### Worker の配置
+
+Worker は自動では配置されません。`push-worker/` を変えたときは、Pages に反映する前に次を実行します。
+
+```bash
+cd push-worker
+npx wrangler deploy
+```
+
+通知用の鍵は、Worker の `VAPID_PRIVATE_JWK` に P-256 の秘密鍵（JWK 形式の JSON）として登録してあります。鍵を変えると、登録済みの端末には予約し直すまで届かなくなります。
 
 ## 名前やアイコンを変えるとき
 

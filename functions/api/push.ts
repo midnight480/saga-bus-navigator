@@ -1,23 +1,23 @@
 /**
  * プッシュ通知の予約（送信はpush-worker/のWorkerが行う）
  * GET     購読に使う公開鍵を返す
- * POST    { subscription, delaySeconds } 指定した秒数の後に、テストの通知を送る
- * DELETE  { subscription } 予約を取り消し、購読の情報を消す
+ * POST    { subscription, reminder } 乗車10分前の通知を予約する（reminderはpush-worker/src/reminder.ts）
+ * DELETE  { subscription, id } 予約を取り消す
  *
  * 他のサイトからは使わせないため、CORSヘッダーは付けない。
  */
 
 interface PushService {
   publicKey(): Promise<string>;
-  scheduleTest(subscription: unknown, delaySeconds: unknown): Promise<number | null>;
-  cancel(subscription: unknown): Promise<boolean>;
+  schedule(subscription: unknown, reminder: unknown): Promise<boolean>;
+  cancel(subscription: unknown, id: unknown): Promise<boolean>;
 }
 
 interface Env {
   PUSH: PushService;
 }
 
-const MAX_BODY_LENGTH = 4096;
+const MAX_BODY_LENGTH = 32768;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -44,10 +44,9 @@ export async function handle(request: Request, push: PushService): Promise<Respo
     }
     const body = await readBody(request);
     if (request.method === 'DELETE') {
-      if (await push.cancel(body?.subscription)) return json({ canceled: true });
-    } else {
-      const sendAt = await push.scheduleTest(body?.subscription, body?.delaySeconds);
-      if (sendAt !== null) return json({ sendAt }, 201);
+      if (await push.cancel(body?.subscription, body?.id)) return json({ canceled: true });
+    } else if (await push.schedule(body?.subscription, body?.reminder)) {
+      return json({ scheduled: true }, 201);
     }
     return fail(400, 'INVALID_PUSH', '通知の指定が正しくありません');
   } catch (error) {

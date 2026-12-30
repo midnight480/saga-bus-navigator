@@ -299,6 +299,11 @@ html[lang="en"] .search-form > .form-group > .form-label { font-size: .625rem; p
 .stop-line li:first-child::before { top: 50%; }
 .stop-line li:last-child::before { bottom: 50%; }
 .stop-line li::after { content: ''; position: absolute; left: 5px; top: calc(50% - 6px); width: 12px; height: 12px; border: 3px solid var(--route-color); border-radius: 50%; background: var(--color-bg-secondary); box-sizing: border-box; }
+.trip-reminder { margin: 12px 0; font-size: .875rem; }
+.trip-reminder label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1rem; font-weight: 600; }
+.trip-reminder input { flex: none; width: 22px; height: 22px; accent-color: var(--color-accent); }
+.trip-reminder p { margin: 0; color: var(--color-text-secondary); }
+.trip-reminder .is-error { color: var(--color-error-text); }
 .trip-stops { max-height: none; overflow: visible; }
 .trip-stops li { display: flex; justify-content: space-between; gap: 12px; padding-block: 10px; }
 .trip-stops time { font-variant-numeric: tabular-nums; }

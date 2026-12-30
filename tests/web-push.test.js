@@ -52,22 +52,22 @@ describe('Web Pushの送信', () => {
 });
 
 describe('/api/push', () => {
-  const request = (method, body) => new Request('https://example.com/api/push', { method, body });
-  const service = () => ({ publicKey: vi.fn(async () => 'KEY'), scheduleTest: vi.fn(async () => 123), cancel: vi.fn(async () => true) });
+  const request = (method, body) => new Request('https://example.com/api/push', { method, body: body && JSON.stringify(body) });
+  const service = accepted => ({ publicKey: vi.fn(async () => 'KEY'), schedule: vi.fn(async () => accepted), cancel: vi.fn(async () => accepted) });
 
   it('公開鍵の取得、予約、取り消しができる', async () => {
-    const push = service();
+    const push = service(true);
     expect(await (await handle(request('GET'), push)).json()).toEqual({ publicKey: 'KEY' });
-    const created = await handle(request('POST', JSON.stringify({ subscription, delaySeconds: 10 })), push);
-    expect([created.status, await created.json()]).toEqual([201, { sendAt: 123 }]);
-    expect(push.scheduleTest).toHaveBeenCalledWith(subscription, 10);
-    expect((await handle(request('DELETE', JSON.stringify({ subscription })), push)).status).toBe(200);
+    expect((await handle(request('POST', { subscription, reminder: { id: 'a' } }), push)).status).toBe(201);
+    expect(push.schedule).toHaveBeenCalledWith(subscription, { id: 'a' });
+    expect((await handle(request('DELETE', { subscription, id: 'a' }), push)).status).toBe(200);
+    expect(push.cancel).toHaveBeenCalledWith(subscription, 'a');
   });
 
   it('正しくない内容は400、対応しないメソッドは405、送信側の失敗は500にする', async () => {
-    const push = { ...service(), scheduleTest: async () => null };
-    expect((await handle(request('POST', '{'), push)).status).toBe(400);
-    expect((await handle(request('PUT', '{}'), push)).status).toBe(405);
+    expect((await handle(request('POST', {}), service(false))).status).toBe(400);
+    expect((await handle(new Request('https://example.com/api/push', { method: 'POST', body: '{' }), service(false))).status).toBe(400);
+    expect((await handle(request('PUT', {}), service(true))).status).toBe(405);
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect((await handle(request('GET'), { publicKey: async () => { throw new Error('x'); } })).status).toBe(500);
   });
