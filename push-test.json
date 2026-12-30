@@ -1,8 +1,8 @@
 {
   "name": "通知の確認",
   "short_name": "通知の確認",
-  "id": "/push-test.html",
-  "start_url": "/push-test.html",
+  "id": "/push-test",
+  "start_url": "/push-test",
   "display": "standalone",
   "background_color": "#f1f4f2",
   "theme_color": "#0b6e5f",

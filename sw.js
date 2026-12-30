@@ -12,7 +12,7 @@ self.addEventListener('push', event => {
     body: `テストの通知です。予定 ${time(data.sendAt)}、送信 ${time(data.sentAt)}、受信 ${time(Date.now())}`,
     icon: '/icons/icon-192.png',
     tag: `test-${data.sendAt}`,
-    data: { url: '/push-test.html' }
+    data: { url: '/push-test' }
   }));
 });
 
