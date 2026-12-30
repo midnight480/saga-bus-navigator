@@ -34,14 +34,14 @@ export const arrivesAt = ({ dayStart, stops }: Pick<Reminder, 'dayStart' | 'stop
 /** 最初に起きる時刻。乗車は通知する時刻、降車は位置を調べ始める時刻 */
 export function firstWakeAt(reminder: Reminder): number {
   const { alightIndex, departAt } = reminder;
-  if (alightIndex === null) return departAt - BOARD_LEAD_MS;
+  if (alightIndex == null) return departAt - BOARD_LEAD_MS;
   return Math.max(departAt, arrivesAt(reminder, alightIndex - 1) - WATCH_LEAD_MS);
 }
 
 /** 通知しても役に立たなくなる時刻 */
 export function expiresAt(reminder: Reminder): number {
   const { alightIndex, departAt } = reminder;
-  return alightIndex === null ? departAt : arrivesAt(reminder, alightIndex) + MAX_DELAY_MS;
+  return alightIndex == null ? departAt : arrivesAt(reminder, alightIndex) + MAX_DELAY_MS;
 }
 
 const isText = (value: unknown, max = 200): value is string => typeof value === 'string' && value.length > 0 && value.length <= max;

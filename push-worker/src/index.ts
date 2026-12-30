@@ -86,7 +86,7 @@ export class PushReminder extends DurableObject<Env> {
 
   async alarm(): Promise<void> {
     for (const reminder of this.reminders().filter((item) => wakeAt(item) <= Date.now())) {
-      const result = await (reminder.alightIndex === null ? this.board(reminder) : this.alight(reminder, reminder.alightIndex));
+      const result = await (reminder.alightIndex == null ? this.board(reminder) : this.alight(reminder, reminder.alightIndex));
       if (result === 'gone') return this.ctx.storage.deleteAll();
       if (result === 'done') this.ctx.storage.kv.delete(PREFIX + reminder.id);
       else this.update({ ...reminder, nextAt: result.nextAt });

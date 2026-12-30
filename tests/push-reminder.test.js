@@ -172,6 +172,14 @@ describe('PushReminder', () => {
     expect(pushed).toBe(1);
   });
 
+  it('降車の通知ができる前に保存された予約も、乗車の通知として送る', async () => {
+    const { alightIndex, before, ...old } = reminder;
+    await object.schedule(subscription, old);
+    expect(alarm).toBe(at('15:30:00'));
+    await fire();
+    expect([pushed, data.size]).toEqual([1, 0]);
+  });
+
   it('複数の予約を順に送り、取り消した予約は送らない', async () => {
     await object.schedule(subscription, { ...reminder, id: 'b', departAt: at('16:40:00') });
     await object.schedule(subscription, reminder);
