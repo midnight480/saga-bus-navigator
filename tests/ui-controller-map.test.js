@@ -120,6 +120,20 @@ describe('UIController - 地図機能拡張', () => {
     });
   });
 
+  describe('handleMapStopSelection', () => {
+    it('同じ停留所を選んだ場合はエラーを表示したままにし、選び直すと消す', () => {
+      const error = document.getElementById('error-message');
+      uiController.handleMapStopSelection('departure', '県庁前');
+      uiController.handleMapStopSelection('arrival', '県庁前');
+      expect(error.textContent).toContain('異なる停留所');
+      expect(error.style.display).toBe('block');
+
+      uiController.handleMapStopSelection('arrival', '佐賀大学');
+      expect(error.textContent).toBe('');
+      expect(error.style.display).toBe('none');
+    });
+  });
+
   describe('stopMapSelection', () => {
     beforeEach(() => {
       uiController.startMapSelection('departure');

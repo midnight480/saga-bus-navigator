@@ -58,3 +58,46 @@ test('地図から選ぶ画面で現在地へ移動できる', async ({ page, co
   await expect(page.locator('.current-location-marker')).toBeInViewport();
   await expect(page.locator('#map-select-title')).toHaveText('のる停留所をえらぶ');
 });
+
+test('同じ停留所を選ぶとエラーを表示し、選び直すと消える', async ({ page }) => {
+  const choose = async (field, stop) => {
+    await page.locator(field).click();
+    await page.getByRole('button', { name: new RegExp(`${stop}$`) }).first().click();
+  };
+  const error = page.locator('#error-message');
+  await expect(error).toBeHidden();
+
+  await choose('#departure-stop', '佐賀駅バスセンター');
+  await choose('#arrival-stop', '佐賀駅バスセンター');
+  await expect(error).toHaveText('乗車バス停と降車バス停は異なる停留所を選択してください');
+  await expect(error).toBeInViewport();
+  await expect(page.locator('#search-button')).toBeDisabled();
+
+  await page.locator('#arrival-stop').click();
+  await page.locator('#arrival-stop').fill('さがけんちょうまえ');
+  await page.locator('#arrival-suggestions .suggestion-item').first().click();
+  await expect(error).toBeHidden();
+  await expect(page.locator('#search-button')).toBeEnabled();
+
+  // 地図から選んだ場合も表示する
+  await page.evaluate(() => window.uiController.handleMapStopSelection('arrival', '佐賀駅バスセンター'));
+  await expect(error).toBeVisible();
+});
+
+test('運行情報を取得できない知らせは、表示中のエラーを上書きしない', async ({ page }) => {
+  const error = page.locator('#error-message');
+  const fail = count => page.evaluate(n => window.realtimeDataLoader.fireEvent('fetchError', {
+    dataType: 'vehicle', error: new Error('test'), consecutiveErrorCount: n
+  }), count);
+  await page.evaluate(() => window.uiController.clearError());
+
+  await fail(2);
+  await expect(error).toBeHidden();
+  await fail(1);
+  await expect(error).toHaveText('リアルタイム情報が一時的に利用できません');
+  await expect(error).toBeHidden({ timeout: 8000 });
+
+  await page.evaluate(() => window.uiController.displayError('error.same_stops', true));
+  await fail(1);
+  await expect(error).toHaveText('乗車バス停と降車バス停は異なる停留所を選択してください');
+});

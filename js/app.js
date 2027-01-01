@@ -802,7 +802,8 @@ class UIController {
       this.hideSuggestions(this.arrivalSuggestions);
     }
 
-    // 同一バス停チェック
+    // 前のエラーを消してから、同一バス停チェック
+    this.clearError();
     this.validateStops();
     
     // 検索ボタンの状態を更新
@@ -2050,7 +2051,8 @@ class UIController {
       this.arrivalInput.value = translatedName; // 表示は翻訳名
     }
     
-    // 同一バス停チェック
+    // 前のエラーを消してから、同一バス停チェック
+    this.clearError();
     this.validateStops();
     
     // 検索ボタンの状態を更新
@@ -2059,9 +2061,6 @@ class UIController {
     // 選択モードを終了
     this.stopMapSelection();
     if (window.searchView) window.searchView.closeMapAfterSelection();
-    
-    // エラーメッセージをクリア
-    this.clearError();
   }
 
   /**
@@ -2171,7 +2170,7 @@ class UIController {
     
     // 同一バス停チェック
     if (this.selectedDepartureStop === this.selectedArrivalStop) {
-      this.displayError('乗車バス停と降車バス停は異なる停留所を選択してください');
+      this.displayError('error.same_stops', true);
       return;
     }
     
@@ -2734,7 +2733,9 @@ async function initializeApp() {
           console.error(`[App] リアルタイムデータ取得エラー (${dataType}):`, error);
           
           // UIにエラーメッセージを表示（一時的に表示して自動的に消す）
+          // 失敗が続く間に何度も出さず、表示中のほかのエラーも上書きしない
           const errorMessage = document.getElementById('error-message');
+          if (data.consecutiveErrorCount > 1 || (errorMessage && errorMessage.textContent)) return;
           if (errorMessage && window.uiController && window.uiController.translationManager) {
             const errorText = window.uiController.translationManager.translate('error.realtime_unavailable');
             errorMessage.textContent = errorText;
