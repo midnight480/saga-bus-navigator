@@ -9,7 +9,8 @@ const UPDATE_HISTORY = [
     date: '2027-01-01',
     items: [
       { ja: '時刻表を2027年1月1日版に更新しました。', en: 'Updated the timetable to the January 1, 2027 version.' },
-      { ja: '運行を終えた便を追跡すると、まだ走っているように表示される不具合を直しました。', en: 'Fixed an issue where tracking a bus that had finished its trip showed it as still running.' }
+      { ja: '運行を終えた便を追跡すると、まだ走っているように表示される不具合を直しました。', en: 'Fixed an issue where tracking a bus that had finished its trip showed it as still running.' },
+      { ja: '乗る停留所と降りる停留所に同じ場所を選んだときなどに、エラーが表示されない不具合を直しました。', en: 'Fixed an issue where error messages did not appear, for example when the same stop was chosen for departure and arrival.' }
     ]
   },
   {
