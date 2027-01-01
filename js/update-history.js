@@ -6,6 +6,12 @@
  */
 const UPDATE_HISTORY = [
   {
+    date: '2027-01-01',
+    items: [
+      { ja: '運行を終えた便を追跡すると、まだ走っているように表示される不具合を直しました。', en: 'Fixed an issue where tracking a bus that had finished its trip showed it as still running.' }
+    ]
+  },
+  {
     date: '2026-12-30',
     items: [
       { ja: 'バスの追跡で、乗車の10分前と、降車する停留所の1つ前で通知を受け取れるようにしました。', en: 'When tracking a bus, you can now get notifications 10 minutes before boarding and one stop before yours.' },
