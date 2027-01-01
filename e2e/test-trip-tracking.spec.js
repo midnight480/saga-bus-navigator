@@ -86,6 +86,21 @@ test('位置情報がない間は時刻表から推定し、推定であるこ�
   await expect(page.locator('.trip-stops li').nth(6).locator('.trip-bus.is-estimated')).toBeVisible();
 });
 
+test('運行を終えた便は、配信が残っていても運行終了と表示する', async ({ page }) => {
+  // 終点の1つ手前の記録が、2時間遅れの到着として残っている
+  await track(page, '18:10', { position: { latitude: 33.255, longitude: 130.29 }, currentStopSequence: 8, currentStatus: 'IN_TRANSIT_TO' },
+    [[7, '17:53:00']]);
+  await expect(page.locator('#live-trip .result-status')).toHaveText('運行終了しました');
+  await expect(page.locator('.trip-stops .is-passed')).toHaveCount(8);
+  await expect(page.locator('.trip-bus')).toHaveCount(0);
+});
+
+test('位置情報がなくても、終点の予定から1時間を過ぎたら運行終了と表示する', async ({ page }) => {
+  await track(page, '17:00', null);
+  await expect(page.locator('#live-trip .result-status')).toHaveText('運行終了しました');
+  await expect(page.locator('.trip-bus')).toHaveCount(0);
+});
+
 test('発車前で位置情報もない場合は、通過済みにしない', async ({ page }) => {
   await track(page, '15:30', null);
   await expect(page.locator('#live-trip .result-status')).toHaveText('このバスの位置情報はまだありません');

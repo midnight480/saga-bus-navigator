@@ -8,6 +8,7 @@ class LiveView {
     Object.assign(this, context);
     this.controller = null;
     this.vehicles = [];
+    this.endedTrips = new Set(); // 配信は続いているが、運行を終えた便
     this.updatedAt = null;
     this.unavailable = false;
     this.filter = { routeId: '', favoritesOnly: false };
@@ -83,11 +84,15 @@ class LiveView {
 
   setVehicles(positions) {
     const first = this.updatedAt === null;
+    this.endedTrips = new Set();
     this.vehicles = (positions || []).map(position => {
       const trip = this.tripById.get(position.tripId);
       if (!trip) return null;
       const status = this.controller.determineVehicleStatus(position, trip);
-      if (status.state === 'after_end') return null;
+      if (status.state === 'after_end') {
+        this.endedTrips.add(trip.trip_id);
+        return null;
+      }
       return { position, trip, status, route: this.routeById.get(trip.route_id) };
     }).filter(vehicle => vehicle && vehicle.route);
     this.updatedAt = new Date();
@@ -192,15 +197,32 @@ class LiveView {
     return nearest;
   }
 
-  /** 位置情報がない便の通過済みの停留所を、時刻表と遅れの情報から推定する。今日運行しない便や発車前はnull */
-  estimatedPassedIndex(trip, now = new Date()) {
+  /** 今日のダイヤでの現在時刻（0時からの分）。今日運行しない便はnull */
+  serviceMinutes(trip, now = new Date()) {
     // 深夜0時以降の便は、前日のダイヤの24時台以降として扱われる
     const lateNight = now.getHours() < 4;
     const serviceDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (lateNight ? 1 : 0));
     const services = window.serviceCalendar && window.serviceCalendar.activeServices(serviceDate);
     if (!services || !services.has(trip.service_id)) return null;
+    return (now.getHours() + (lateNight ? 24 : 0)) * 60 + now.getMinutes();
+  }
+
+  /** 運行を終えた便か。終点の予定から60分を過ぎたら終わったとみなす（RealtimeVehicleControllerのisRunningLateと同じ） */
+  hasEnded(trip) {
+    if (this.endedTrips.has(trip.trip_id)) return true;
+    const current = this.serviceMinutes(trip);
+    const last = this.stopTimesOf(trip.trip_id).at(-1);
+    if (current === null || !last) return false;
+    const [hour, minute] = last.arrival_time.split(':').map(Number);
+    return current - (hour * 60 + minute) > 60;
+  }
+
+  /** 位置情報がない便の通過済みの停留所を、時刻表と遅れの情報から推定する。今日運行しない便や発車前はnull */
+  estimatedPassedIndex(trip) {
+    const minutes = this.serviceMinutes(trip);
+    if (minutes === null) return null;
     const delay = (this.controller && this.controller.calculateDelay({ tripId: trip.trip_id }, trip)) || 0;
-    const current = (now.getHours() + (lateNight ? 24 : 0)) * 60 + now.getMinutes() - delay;
+    const current = minutes - delay;
     const passed = this.stopTimesOf(trip.trip_id).filter(row => {
       const [hour, minute] = row.departure_time.split(':').map(Number);
       return hour * 60 + minute <= current;
@@ -243,12 +265,14 @@ class LiveView {
     const vehicle = this.vehicles.find(item => item.trip.trip_id === tripId);
     const live = this.describeTrip(tripId, from);
     const rows = this.stopTimesOf(tripId);
+    const ended = !vehicle && this.hasEnded(trip);
     let passed = vehicle ? this.passedIndex(vehicle) : null;
+    if (ended) passed = rows.length - 1;
     const estimated = passed === null;
     if (estimated) passed = this.estimatedPassedIndex(trip);
     // バスのアイコンは、停車中なら停留所の上、走行中なら次の停留所との間に置く
     const atStop = passed !== null && (passed < 0 || passed === rows.length - 1 || (!estimated && this.isStopped(vehicle)));
-    const busIndex = passed === null ? -1 : Math.max(0, atStop ? passed : passed + 1);
+    const busIndex = passed === null || ended ? -1 : Math.max(0, atStop ? passed : passed + 1);
     const names = rows.map(row => (this.stopById.get(row.stop_id) || {}).stop_name || '');
     const fromIndex = names.indexOf(from);
     const toIndex = names.indexOf(to, fromIndex + 1);
@@ -260,7 +284,7 @@ class LiveView {
         h('h3', {}, routeName(route.route_long_name)),
         h('button.text-button', { onclick: () => window.appShell.navigate('live') }, t('live.stop_tracking'))),
       h(`p.result-status${live ? `.is-${live.state}` : ''}`, { role: 'status' },
-        live ? h('strong', {}, live.message) : t('live.no_position'),
+        live ? h('strong', {}, live.message) : t(ended ? 'vehicle.status_after_end' : 'live.no_position'),
         live && live.position ? ` ${live.position}` : null,
         live && time ? `（${t('live.updated', { time })}）` : null,
         estimated && passed !== null && h('small', {}, t('live.estimated'))),
@@ -269,7 +293,7 @@ class LiveView {
         const classes = [
           passed !== null && index <= passed ? 'is-passed' : '',
           passed !== null && index === passed + 1 ? 'is-next' : '',
-          atStop && index === passed ? 'is-stopped' : '',
+          atStop && !ended && index === passed ? 'is-stopped' : '',
           index === fromIndex || index === toIndex ? 'is-mine' : ''
         ].filter(Boolean).join(' ');
         return h('li', { class: classes || null },
