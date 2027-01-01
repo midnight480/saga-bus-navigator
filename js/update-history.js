@@ -64,6 +64,108 @@ const UPDATE_HISTORY = [
   {
     date: '2026-03-23',
     items: [{ ja: 'ページの読み込みを速くしました。', en: 'Made the page load faster.' }]
+  },
+  {
+    date: '2026-02-04',
+    items: [
+      { ja: '生成AIのアプリからバスの時刻を調べられる「MCP」に対応しました。', en: 'Added MCP support, so AI apps can look up bus times.' }
+    ]
+  },
+  {
+    date: '2026-02-01',
+    items: [
+      { ja: 'バス停、経路、始発・終バスを検索できるAPIを公開しました。', en: 'Released an API for searching stops, routes, and first and last buses.' }
+    ]
+  },
+  {
+    date: '2026-01-18',
+    items: [
+      { ja: '読み込み中の画面を見やすくしました。', en: 'Improved the loading screen.' }
+    ]
+  },
+  {
+    date: '2026-01-17',
+    items: [
+      { ja: '地図の経路を、直線ではなく道路に沿って表示するようにしました。', en: 'Routes on the map now follow the roads instead of straight lines.' },
+      { ja: '地図のバス停に、そこから乗れるバスの行き先を表示するようにしました。', en: 'Stops on the map now show where their buses go.' },
+      { ja: '読み込みを速くしました。', en: 'Made loading faster.' }
+    ]
+  },
+  {
+    date: '2025-12-29',
+    items: [
+      { ja: '運行情報のお知らせを英語でも読めるようにし、お知らせの中のURLを開けるようにしました。', en: 'Service alerts can now be read in English, and links in them can be opened.' }
+    ]
+  },
+  {
+    date: '2025-12-22',
+    items: [
+      { ja: '時刻表を2025年12月1日版に更新しました。', en: 'Updated the timetable to the December 1, 2025 version.' },
+      { ja: '走行中のバスの情報を英語でも表示するようにしました。', en: 'Information about running buses is now shown in English too.' },
+      { ja: '読み込みを速くしました。', en: 'Made loading faster.' }
+    ]
+  },
+  {
+    date: '2025-12-13',
+    items: [
+      { ja: '日本語と英語を切り替えられるようにしました。', en: 'Added switching between Japanese and English.' },
+      { ja: '地図の現在地のマークを、バス停と見分けやすくしました。', en: 'Made the current location marker easier to tell apart from stops.' }
+    ]
+  },
+  {
+    date: '2025-11-28',
+    items: [
+      { ja: '検索結果と時刻表に往路・復路を表示し、時刻表を絞り込めるようにしました。', en: 'Search results and timetables now show outbound and inbound, and timetables can be filtered by direction.' }
+    ]
+  },
+  {
+    date: '2025-11-26',
+    items: [
+      { ja: '往路と復路の両方のバスを検索できるようにし、検索結果に行き先を表示しました。', en: 'Buses in both directions can now be searched, and results show the destination.' }
+    ]
+  },
+  {
+    date: '2025-11-24',
+    items: [
+      { ja: '時刻表や検索結果に同じ便が重複して表示される不具合と、運行を終えたバスが地図に残る不具合を直しました。', en: 'Fixed duplicate trips in timetables and search results, and finished buses staying on the map.' }
+    ]
+  },
+  {
+    date: '2025-11-22',
+    items: [
+      { ja: 'お問い合わせフォームが表示されない不具合を直しました。', en: 'Fixed the contact form not appearing.' }
+    ]
+  },
+  {
+    date: '2025-11-20',
+    items: [
+      { ja: 'iPhoneのChromeで地図が正しく表示されないことがある不具合を直しました。', en: 'Fixed an issue where the map sometimes did not display correctly in Chrome on iPhone.' }
+    ]
+  },
+  {
+    date: '2025-11-19',
+    items: [
+      { ja: '走行中のバスを押すと、その便の時刻表を表示するようにしました。', en: 'Tapping a running bus now shows the timetable of its trip.' },
+      { ja: '運行情報のお知らせを表示するようにしました。', en: 'Added service alerts.' },
+      { ja: '地図のバス停から、乗る停留所と降りる停留所を選べるようにしました。', en: 'Boarding and alighting stops can now be chosen from stops on the map.' },
+      { ja: '読み込み中の画面を追加しました。', en: 'Added a loading screen.' }
+    ]
+  },
+  {
+    date: '2025-11-16',
+    items: [
+      { ja: '走行中のバスの位置を地図に表示するようにしました。', en: 'Running buses are now shown on the map.' },
+      { ja: 'バス停の時刻表を表示できるようにしました。', en: 'Added timetables for each stop.' },
+      { ja: '地図に現在地を表示できるようにしました。', en: 'The map can now show your current location.' },
+      { ja: 'バスの時刻をカレンダーに登録できるようにしました。', en: 'Bus times can now be added to your calendar.' },
+      { ja: '使い方とお問い合わせのページを追加しました。', en: 'Added the how-to and contact pages.' }
+    ]
+  },
+  {
+    date: '2025-11-15',
+    items: [
+      { ja: '佐賀バスナビを公開しました。佐賀県内のバスの時刻を検索できます。', en: 'Released Saga Bus Navigator, with bus time search for Saga Prefecture.' }
+    ]
   }
 ];
 
